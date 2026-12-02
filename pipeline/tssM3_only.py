@@ -9,7 +9,12 @@ For each contrast in config/tssM3_only_contrasts.tsv whose study has been counte
   * stranded studies: tssM3 sense log2FC (DESeq2 at the called strandedness), antisense log2FC
     (descriptive: mean normalised antisense counts, sense-table size factors, pseudocount 0.5)
     and antisense % of all tssM3 reads in the contrast's samples
-Writes results/tssM3_only/{SUMMARY.md, contrasts.tsv, per_sample_counts.tsv, qc.tsv}.
+  * read-start stack check inside tssM3 (sense strand where the library is stranded): the most
+    common read start among the condition samples, its share of tssM3 reads (+-75 bp) and the
+    descriptive log2FC without those reads. Added after GSE287362, where one read stack inside
+    tssM3 carried almost all of the 'tssM3 up' signal.
+Writes results/tssM3_only/{SUMMARY.md, contrasts.tsv (incl. the stack check columns),
+per_sample_counts.tsv, qc.tsv}.
 
 Reading rules (docs/TASKS.md): tssM3 up together with PP_2628 up (log2FC > 1) fits read-through;
 tssM3 up while PP_2628 is flat argues against it; in a stranded study the sense / antisense split
@@ -20,10 +25,12 @@ Usage: tssM3_only.py      (run from the repository root)
 """
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pysam
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from summarize import qc_table  # noqa: E402
@@ -33,6 +40,9 @@ SAMPLES = Path("config/tssM3_only_samples.tsv")
 OUT = Path("results/tssM3_only")
 GENES = {"PP_2627": "tssM3", "PP_2628": "PP_2628", "PP_2625": "vasI3", "PP_2626": "tssA3"}
 UP, RT, FLAT, ALPHA = 0.5, 1.0, 0.5, 0.05
+CHROM = "NC_002947.4"
+STACK_HALF = 75          # bp either side of the top read start
+STACK_FLAG = 30.0        # % of condition tssM3 reads in the stack window that gets flagged
 LABEL = {"0": "unstranded", "1": "forward (-s 1)", "2": "reverse (-s 2)"}
 
 
@@ -79,6 +89,43 @@ def fmt(lfc: float, padj: float | None = None) -> str:
     return s
 
 
+def read_starts(bam: Path, start: int, end: int, gene_plus: bool, call: str | None) -> Counter:
+    """Leftmost positions of primary MAPQ >= 10 reads starting inside [start, end] on the gene's
+    sense strand (both strands when the library is unstranded). Single-end reads count as R1."""
+    out: Counter = Counter()
+    with pysam.AlignmentFile(str(bam)) as fh:
+        for r in fh.fetch(CHROM, start - 1, end):
+            if r.is_unmapped or r.is_secondary or r.is_supplementary or r.mapping_quality < 10:
+                continue
+            if not (start - 1 <= r.reference_start < end):
+                continue
+            if call in ("1", "2"):
+                first = r.is_read1 or not r.is_paired
+                plus = not r.is_reverse
+                tx_plus = (plus if first else not plus) if call == "1" else \
+                          ((not plus) if first else plus)
+                if tx_plus != gene_plus:
+                    continue
+            out[r.reference_start + 1] += 1
+    return out
+
+
+def stack_check(starts: dict, sf: pd.Series, cond: list, ctrl: list) -> dict:
+    pooled = sum((starts[i] for i in cond), Counter())
+    if not pooled:
+        return {}
+    top = pooled.most_common(1)[0][0]
+    win = lambda c: sum(v for k, v in c.items() if abs(k - top) <= STACK_HALF)  # noqa: E731
+    tot = {i: sum(starts[i].values()) for i in cond + ctrl}
+    st = {i: win(starts[i]) for i in cond + ctrl}
+    share = lambda ids: 100 * sum(st[i] for i in ids) / max(1, sum(tot[i] for i in ids))  # noqa: E731
+    mean = lambda ids, k: np.mean([(tot[i] - k * st[i]) / sf[i] for i in ids])  # noqa: E731
+    lf = lambda k: np.log2((mean(cond, k) + 0.5) / (mean(ctrl, k) + 0.5))  # noqa: E731
+    return {"stack_top_start": top, "stack_share_cond_%": round(share(cond), 1),
+            "stack_share_ctrl_%": round(share(ctrl), 1),
+            "tssM3_reads_log2fc_all": lf(0), "tssM3_reads_log2fc_without_stack": lf(1)}
+
+
 def verdict(r: dict) -> str:
     m3, p28 = r["tssM3_log2fc_s0"], r["PP_2628_log2fc_s0"]
     if pd.isna(m3):
@@ -104,6 +151,11 @@ def verdict(r: dict) -> str:
         else:
             out.append(f"stranded: neither strand clearly up (sense {fmt(se, sp)}, antisense "
                        f"{fmt(an)})")
+    if pd.notna(r.get("stack_share_cond_%")) and r["stack_share_cond_%"] >= STACK_FLAG:
+        out.append(f"caution: {r['stack_share_cond_%']:.0f} % of the condition's tssM3 reads start "
+                   f"within {STACK_HALF} bp of {r['stack_top_start']:,} (one read stack); without "
+                   f"them tssM3 changes {r['tssM3_reads_log2fc_without_stack']:+.2f} instead of "
+                   f"{r['tssM3_reads_log2fc_all']:+.2f}")
     return "; ".join(out)
 
 
@@ -140,6 +192,10 @@ def main() -> None:
             _, cs = fc_table(out / f"counts/fc_s{call}.txt")
             _, ca = fc_table(out / f"counts/fc_s{'2' if call == '1' else '1'}.txt")
         sf = size_factors(c0[ids])
+        tss = annot.loc[lt["PP_2627"]]
+        bam_dir = Path("data/bam") / st
+        starts = {i: read_starts(bam_dir / f"{i}.bam", int(tss["Start"]), int(tss["End"]),
+                                 tss["Strand"] == "+", call) for i in ids}
         for i in ids:
             r = {"study": st, "sample": i, "group": sam.loc[i, "group"], "size_factor_s0": sf[i]}
             for g in ("PP_2627", "PP_2628"):
@@ -182,6 +238,9 @@ def main() -> None:
                 se = cs.loc[lt["PP_2627"], cond_ids + ctrl_ids].sum()
                 an = ca.loc[lt["PP_2627"], cond_ids + ctrl_ids].sum()
                 r["tssM3_antisense_%"] = round(100 * an / (se + an), 1) if se + an else np.nan
+            sfc = pd.Series({i: (ds if stranded else d0)[f"raw_{i}"].div(
+                (ds if stranded else d0)[f"norm_{i}"]).dropna().median() for i in cond_ids + ctrl_ids})
+            r.update(stack_check(starts, sfc, cond_ids, ctrl_ids))
             r["verdict"] = verdict(r)
             rows.append(r)
 
@@ -232,6 +291,22 @@ def main() -> None:
                    "normalised antisense counts (sense-table size factors), log2((cond + 0.5) / "
                    "(ctrl + 0.5)), no test. Antisense %: share of all tssM3 reads in the "
                    "contrast's samples.", "", t2.to_markdown(index=False), ""]
+        if "stack_share_cond_%" in res.columns:
+            t3 = pd.DataFrame({
+                "pair": res["pair_id"], "top read start": res["stack_top_start"].map(
+                    lambda v: f"{int(v):,}" if pd.notna(v) else ""),
+                f"cond reads within ±{STACK_HALF} bp (%)": res["stack_share_cond_%"],
+                f"ctrl reads within ±{STACK_HALF} bp (%)": res["stack_share_ctrl_%"],
+                "tssM3 reads log2FC, all": res["tssM3_reads_log2fc_all"].map(fmt),
+                "without the stack": res["tssM3_reads_log2fc_without_stack"].map(fmt)})
+            md += ["## Read-start stacks inside tssM3", "",
+                   "Primary reads, MAPQ ≥ 10, starting inside tssM3 on its sense strand (both "
+                   "strands for unstranded studies). Top read start = most common start among the "
+                   "condition samples. log2FC here is descriptive (reads / DESeq2 size factors, "
+                   f"pseudocount 0.5). A contrast is flagged when ≥ {STACK_FLAG:.0f} % of the "
+                   "condition's tssM3 reads come from one stack: then the 'tssM3 up' signal is a "
+                   "short RNA (or duplicate) species, not tssM3 mRNA.", "",
+                   t3.to_markdown(index=False), ""]
         md += ["## Reading, per contrast", ""]
         md += [f"- **{r.pair_id}** ({r.study}, {r.contrast}): {r.verdict}." for r in res.itertuples()]
         md += [""]
