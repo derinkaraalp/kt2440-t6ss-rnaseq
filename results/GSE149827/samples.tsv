@@ -1,0 +1,9 @@
+sample	study	group	runs	layout	read_count	instrument	title
+SRX8245732	GSE149827	Evolved_glucose_M9	SRR11684967	PAIRED	10945503	NextSeq 500	evolved Pseudomonas putida KT2440 in the glucose M9 (rep 1)
+SRX8245733	GSE149827	Evolved_glucose_M9	SRR11684968	PAIRED	12043970	NextSeq 500	evolved Pseudomonas putida KT2440 in the glucose M9 (rep 2)
+SRX8245724	GSE149827	WT_glucose_M9_TEA_hydrogen_sulfate	SRR11684959	PAIRED	10079456	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 supplemented with 2 g/L triethylamine hydrogen sulfate (rep 1)
+SRX8245725	GSE149827	WT_glucose_M9_TEA_hydrogen_sulfate	SRR11684960	PAIRED	8961587	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 supplemented with 2 g/L triethylamine hydrogen sulfate (rep 2)
+SRX8245718	GSE149827	WT_glucose_M9_external_reference	SRR11684953	PAIRED	9040990	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 (rep 1)
+SRX8245719	GSE149827	WT_glucose_M9_external_reference	SRR11684954	PAIRED	9044936	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 (rep 2)
+SRX8245720	GSE149827	WT_glucose_M9_external_reference	SRR11684955	PAIRED	13080210	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 (rep 3)
+SRX8245721	GSE149827	WT_glucose_M9_external_reference	SRR11684956	PAIRED	11907587	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 (rep 4)
