@@ -189,8 +189,9 @@ def main() -> None:
     label = {"0": "unstranded", "1": "forward stranded", "2": "reverse stranded (RF / dUTP)"}[call]
     md = [f"# {out.name} recount summary", "",
           f"Strandedness call: **-s {call}** ({label})", "",
-          "## Strandedness (featureCounts assigned pairs)", "", strand.to_markdown(), "",
-          "## QC", "", qc.to_markdown(), "",
+          "## Strandedness (featureCounts assigned pairs)", "",
+          strand.astype(object).to_markdown(), "",          # object: keep integers unrounded
+          "## QC", "", qc.astype(object).to_markdown(), "",
           (f"Samples below {MIN_ALIGN:g} % overall alignment: {', '.join(low)}" if low else
            f"All samples at or above {MIN_ALIGN:g} % overall alignment."), "",
           "## Reproduction of the earlier Colab run (-s 0, prev_indep_s0_log2fc)", "",
@@ -212,7 +213,10 @@ def main() -> None:
            "n/a (library called unstranded)"), "",
           "## hcp2 / hcp3 raw pair counts: all vs MAPQ >= 10", "",
           hp.to_markdown(index=False) if len(hp) else "n/a", "",
-          "Full table: `t6ss_comparison.tsv`; per-gene DE tables: `de/`.", ""]
+          "Full table: `t6ss_comparison.tsv`; per-gene DE tables: `de/`."
+          + (" Follow-up checks (pipeline/strand_checks.py): `checks/`."
+             if (out / "checks").is_dir() else "")
+          + (" Interpretation: `NOTES.md`." if (out / "NOTES.md").exists() else ""), ""]
     (out / "SUMMARY.md").write_text("\n".join(md))
     print("\n".join(md))
 
