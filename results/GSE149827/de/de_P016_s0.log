@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.13 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.11 seconds.
+
+Fitting MAP dispersions...
+... done in 1.46 seconds.
+
+Fitting LFCs...
+... done in 0.70 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.35 seconds.
+
+Log2 fold change & Wald test p-value: group Evolved_glucose_M9 vs WT_glucose_M9_external_reference
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  1334.785167        0.015122  ...  9.340108e-01  9.575622e-01
+PP_RS00010  1217.881284        0.381648  ...  1.181120e-01  2.050640e-01
+PP_RS00015   941.062277        0.278629  ...  1.782928e-01  2.860704e-01
+PP_RS00020  3339.352417        0.282983  ...  1.377959e-01  2.324258e-01
+PP_RS00025   783.803441       -1.452284  ...  6.971275e-09  5.271100e-08
+...                 ...             ...  ...           ...           ...
+PP_RS28225  7535.717422        0.555048  ...  1.187351e-02  2.978461e-02
+PP_RS28230  9713.053334        0.560450  ...  5.409783e-03  1.479559e-02
+PP_RS28235  5167.372826        0.245852  ...  1.618366e-01  2.641226e-01
+PP_RS28240  6512.099284        0.497865  ...  6.794385e-03  1.806963e-02
+PP_RS28245   520.243111        0.193573  ...  2.865440e-01  4.174453e-01
+
+[5687 rows x 6 columns]
+[deseq2:P016_s0] Evolved_glucose_M9 vs WT_glucose_M9_external_reference; genes tested 5687 of 5719; padj<0.05: 2468; size factors {'SRX8245718': 0.7846, 'SRX8245719': 0.7953, 'SRX8245720': 1.1891, 'SRX8245721': 1.0551, 'SRX8245732': 1.0846, 'SRX8245733': 1.2393}
+[deseq2:P016_s0] wrote results/GSE149827/de/de_P016_s0.tsv

@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.09 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+Fitting MAP dispersions...
+... done in 1.32 seconds.
+
+Fitting LFCs...
+... done in 0.86 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.36 seconds.
+
+Log2 fold change & Wald test p-value: group WT_glucose_M9_TEA_hydrogen_sulfate vs WT_glucose_M9_external_reference
+               baseMean  log2FoldChange  ...        pvalue      padj
+Geneid                                   ...                        
+PP_RS00005  1292.047042        0.383886  ...  5.392970e-02  0.252431
+PP_RS00010   955.844254       -0.118657  ...  6.543874e-01  0.855266
+PP_RS00015   793.251335        0.085527  ...  7.219807e-01  0.883036
+PP_RS00020  2959.726312        0.302246  ...  1.540279e-01  0.451197
+PP_RS00025   857.947998       -0.098724  ...  7.047567e-01  0.875369
+...                 ...             ...  ...           ...       ...
+PP_RS28225  5450.181790       -0.294835  ...  2.243675e-01  0.535434
+PP_RS28230  6865.465525       -0.404444  ...  7.859947e-02  0.315170
+PP_RS28235  3920.547403       -0.485396  ...  2.847629e-02  0.176068
+PP_RS28240  4729.064588       -0.311115  ...  1.762400e-01  0.478444
+PP_RS28245   358.657981       -1.183293  ...  3.758810e-08  0.000003
+
+[5634 rows x 6 columns]
+[deseq2:P020_s2] WT_glucose_M9_TEA_hydrogen_sulfate vs WT_glucose_M9_external_reference; genes tested 5634 of 5719; padj<0.05: 394; size factors {'SRX8245718': 0.87, 'SRX8245719': 0.885, 'SRX8245720': 1.3255, 'SRX8245721': 1.1743, 'SRX8245724': 0.9436, 'SRX8245725': 0.9013}
+[deseq2:P020_s2] wrote results/GSE149827/de/de_P020_s2.tsv
