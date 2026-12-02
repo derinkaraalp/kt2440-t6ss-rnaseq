@@ -1,0 +1,5 @@
+sample	study	group	runs	layout	read_count	instrument	title
+SRX17737873	GSE214391	LB_control	SRR21742287	SINGLE	16880349	Illumina HiSeq 2000	KT2440 LB (replicate 1)
+SRX17737874	GSE214391	LB_control	SRR21742286	SINGLE	17354534	Illumina HiSeq 2000	KT2440 LB (replicate 2)
+SRX17737871	GSE214391	Selenite_1mM_1h	SRR21742289	SINGLE	18414429	Illumina HiSeq 2000	KT2440 LB 1 mM selenite (replicate 1)
+SRX17737872	GSE214391	Selenite_1mM_1h	SRR21742288	SINGLE	17933130	Illumina HiSeq 2000	KT2440 LB 1 mM selenite (replicate 2)

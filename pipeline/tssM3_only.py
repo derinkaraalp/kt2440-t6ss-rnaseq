@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Task T2: is PP_2628 up wherever tssM3 is 'up on its own' in João's package?
+
+For each contrast in config/tssM3_only_contrasts.tsv whose study has been counted
+(results/<GSE>/counts/, by pipeline/run_study.sh):
+  * PyDESeq2 (pipeline/deseq2.py, same settings as T1) at -s 0, and also at the called
+    strandedness when the study is stranded -> results/<GSE>/de/de_<pair>_s<k>.tsv
+  * tssM3 (PP_2627), PP_2628, vasI3 (PP_2625), tssA3 (PP_2626) log2FC / padj
+  * stranded studies: tssM3 sense log2FC (DESeq2 at the called strandedness), antisense log2FC
+    (descriptive: mean normalised antisense counts, sense-table size factors, pseudocount 0.5)
+    and antisense % of all tssM3 reads in the contrast's samples
+Writes results/tssM3_only/{SUMMARY.md, contrasts.tsv, per_sample_counts.tsv, qc.tsv}.
+
+Reading rules (docs/TASKS.md): tssM3 up together with PP_2628 up (log2FC > 1) fits read-through;
+tssM3 up while PP_2628 is flat argues against it; in a stranded study the sense / antisense split
+decides. Thresholds used here: 'up' = log2FC > 0.5 for tssM3 (our count), PP_2628 'up' > 1,
+'flat' = |log2FC| < 0.5.
+
+Usage: tssM3_only.py      (run from the repository root)
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from summarize import qc_table  # noqa: E402
+
+CONTRASTS = Path("config/tssM3_only_contrasts.tsv")
+SAMPLES = Path("config/tssM3_only_samples.tsv")
+OUT = Path("results/tssM3_only")
+GENES = {"PP_2627": "tssM3", "PP_2628": "PP_2628", "PP_2625": "vasI3", "PP_2626": "tssA3"}
+UP, RT, FLAT, ALPHA = 0.5, 1.0, 0.5, 0.05
+LABEL = {"0": "unstranded", "1": "forward (-s 1)", "2": "reverse (-s 2)"}
+
+
+def fc_table(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    fc = pd.read_csv(path, sep="\t", comment="#", low_memory=False).set_index("Geneid")
+    cols = [c for c in fc.columns if c.endswith(".bam")]
+    m = fc[cols].astype("int64")
+    m.columns = [Path(c).name.removesuffix(".bam") for c in cols]
+    return fc.drop(columns=cols), m
+
+
+def locus(annot: pd.DataFrame, old: str) -> str:
+    hit = annot.index[annot["old_locus_tag"].astype(str).str.split(",").map(lambda v: old in v)]
+    if not len(hit):
+        raise SystemExit(f"{old} not in annotation")
+    return hit[0]
+
+
+def size_factors(counts: pd.DataFrame) -> pd.Series:
+    """DESeq2 median-of-ratios over genes with a non-zero count in every sample."""
+    c = counts[(counts > 0).all(axis=1)]
+    lg = np.log(c)
+    return np.exp(lg.sub(lg.mean(axis=1), axis=0).median(axis=0))
+
+
+def deseq(counts: Path, sheet: Path, label: str, outdir: Path, ref: str, alt: str) -> pd.DataFrame:
+    dest = outdir / f"de_{label}.tsv"
+    if not dest.exists():
+        outdir.mkdir(parents=True, exist_ok=True)
+        with open(outdir / f"de_{label}.log", "w") as log:
+            subprocess.run([sys.executable, "pipeline/deseq2.py", "--counts", str(counts),
+                            "--samples", str(sheet), "--label", label, "--out", str(outdir),
+                            "--ref", ref, "--alt", alt],
+                           check=True, stdout=log, stderr=subprocess.STDOUT)
+    return pd.read_csv(dest, sep="\t", index_col=0, low_memory=False)
+
+
+def fmt(lfc: float, padj: float | None = None) -> str:
+    if pd.isna(lfc):
+        return "n.t."                                  # not tested (filtered: total < 10)
+    s = f"{lfc:+.2f}"
+    if padj is not None:
+        s += f" ({padj:.2g})" if pd.notna(padj) else " (n.a.)"
+    return s
+
+
+def verdict(r: dict) -> str:
+    m3, p28 = r["tssM3_log2fc_s0"], r["PP_2628_log2fc_s0"]
+    if pd.isna(m3):
+        return "no data"
+    if m3 <= UP:
+        out = [f"tssM3 not up in our -s 0 count ({m3:+.2f})"]
+    elif pd.isna(p28):
+        out = ["tssM3 up; PP_2628 not tested"]
+    elif p28 > RT:
+        out = [f"tssM3 up ({m3:+.2f}) with PP_2628 up ({p28:+.2f}): fits read-through"]
+    elif abs(p28) < FLAT:
+        out = [f"tssM3 up ({m3:+.2f}) while PP_2628 is flat ({p28:+.2f}): argues against read-through"]
+    elif p28 <= -FLAT:
+        out = [f"tssM3 up ({m3:+.2f}) while PP_2628 goes down ({p28:+.2f}): argues against read-through"]
+    else:
+        out = [f"tssM3 up ({m3:+.2f}), PP_2628 only moderately up ({p28:+.2f}): inconclusive"]
+    if r.get("stranded"):
+        se, sp, an = r["tssM3_sense_log2fc"], r["tssM3_sense_padj"], r["tssM3_antisense_log2fc"]
+        if pd.notna(se) and se > UP and pd.notna(sp) and sp < ALPHA:
+            out.append(f"stranded: tssM3 sense itself is up ({se:+.2f}, padj {sp:.2g})")
+        elif pd.notna(an) and an > UP:
+            out.append(f"stranded: the rise is antisense (sense {fmt(se, sp)}, antisense {an:+.2f})")
+        else:
+            out.append(f"stranded: neither strand clearly up (sense {fmt(se, sp)}, antisense "
+                       f"{fmt(an)})")
+    return "; ".join(out)
+
+
+def main() -> None:
+    con = pd.read_csv(CONTRASTS, sep="\t")
+    sam = pd.read_csv(SAMPLES, sep="\t", dtype=str).set_index("sample")
+    OUT.mkdir(parents=True, exist_ok=True)
+    rows, per_sample, qcs, strands, notes = [], [], [], [], []
+
+    for st in dict.fromkeys(con["study"]):
+        out = Path("results") / st
+        ids = list(sam.index[sam["study"] == st])
+        if not (out / "counts/fc_s0.txt.summary").exists():
+            notes.append(f"{st}: not counted (see logs/{st}.log); its contrasts are skipped.")
+            continue
+        layout = (out / "counts/layout.txt").read_text().strip()
+        callf = out / "strandedness_call.txt"
+        call = callf.read_text().strip() if callf.exists() else None
+        stranded = call in ("1", "2")
+        if call is None:
+            notes.append(f"{st}: no consistent strandedness call; -s 0 only.")
+        if (out / "strandedness.tsv").exists():
+            s = pd.read_csv(out / "strandedness.tsv", sep="\t", index_col=0)
+            s.insert(0, "study", st)
+            strands.append(s)
+        q = qc_table(out, ids, call or "0")
+        q.insert(0, "study", st)
+        q.insert(1, "group", sam.loc[q.index, "group"])
+        qcs.append(q)
+
+        annot, c0 = fc_table(out / "counts/fc_s0.txt")
+        lt = {g: locus(annot, g) for g in GENES}
+        if stranded:
+            _, cs = fc_table(out / f"counts/fc_s{call}.txt")
+            _, ca = fc_table(out / f"counts/fc_s{'2' if call == '1' else '1'}.txt")
+        sf = size_factors(c0[ids])
+        for i in ids:
+            r = {"study": st, "sample": i, "group": sam.loc[i, "group"], "size_factor_s0": sf[i]}
+            for g in ("PP_2627", "PP_2628"):
+                r[f"{g}_raw_s0"] = int(c0.loc[lt[g], i])
+                r[f"{g}_norm_s0"] = round(c0.loc[lt[g], i] / sf[i], 1)
+                if stranded:
+                    r[f"{g}_sense_raw"] = int(cs.loc[lt[g], i])
+                    r[f"{g}_antisense_raw"] = int(ca.loc[lt[g], i])
+            per_sample.append(r)
+
+        for _, x in con[con["study"] == st].iterrows():
+            pid = x["pair_id"]
+            cond_ids, ctrl_ids = x["cond_srx"].split(","), x["ctrl_srx"].split(",")
+            alt, ref = sam.loc[cond_ids[0], "group"], sam.loc[ctrl_ids[0], "group"]
+            sheet = out / "contrasts" / f"{pid}.tsv"
+            sheet.parent.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame({"sample": ctrl_ids + cond_ids,
+                          "group": [ref] * len(ctrl_ids) + [alt] * len(cond_ids)}
+                         ).to_csv(sheet, sep="\t", index=False)
+            d0 = deseq(out / "counts/fc_s0.txt", sheet, f"{pid}_s0", out / "de", ref, alt)
+            r = {"pair_id": pid, "study": st, "contrast": x["contrast"],
+                 "n_cond": len(cond_ids), "n_ctrl": len(ctrl_ids), "layout": layout,
+                 "strandedness": LABEL.get(call, "no consistent call"), "stranded": stranded,
+                 "joao_tssM3": x["joao_log2fc_tssM3"], "joao_tssA3": x["joao_log2fc_tssA3"],
+                 "joao_vasI3": x["joao_log2fc_vasI3"]}
+            for g, nm in GENES.items():
+                r[f"{nm}_log2fc_s0"] = d0.loc[lt[g], "log2FoldChange"]
+                r[f"{nm}_padj_s0"] = d0.loc[lt[g], "padj"]
+            if stranded:
+                ds = deseq(out / f"counts/fc_s{call}.txt", sheet, f"{pid}_s{call}", out / "de",
+                           ref, alt)
+                for g, nm in (("PP_2627", "tssM3_sense"), ("PP_2628", "PP_2628_sense")):
+                    r[f"{nm}_log2fc"] = ds.loc[lt[g], "log2FoldChange"]
+                    r[f"{nm}_padj"] = ds.loc[lt[g], "padj"]
+                sfs = pd.Series({i: (ds[f"raw_{i}"] / ds[f"norm_{i}"]).dropna().median()
+                                 for i in cond_ids + ctrl_ids})
+                na = ca.loc[lt["PP_2627"], cond_ids + ctrl_ids] / sfs
+                a_c, a_r = na[cond_ids].mean(), na[ctrl_ids].mean()
+                r["tssM3_antisense_log2fc"] = np.log2((a_c + 0.5) / (a_r + 0.5))
+                se = cs.loc[lt["PP_2627"], cond_ids + ctrl_ids].sum()
+                an = ca.loc[lt["PP_2627"], cond_ids + ctrl_ids].sum()
+                r["tssM3_antisense_%"] = round(100 * an / (se + an), 1) if se + an else np.nan
+            r["verdict"] = verdict(r)
+            rows.append(r)
+
+    res = pd.DataFrame(rows)
+    res.to_csv(OUT / "contrasts.tsv", sep="\t", index=False, float_format="%.4g")
+    ps = pd.DataFrame(per_sample)
+    ps.to_csv(OUT / "per_sample_counts.tsv", sep="\t", index=False, float_format="%.4g")
+    qc = pd.concat(qcs) if qcs else pd.DataFrame()
+    qc.to_csv(OUT / "qc.tsv", sep="\t", float_format="%.4g")
+
+    md = ["# tssM3-only contrasts (task T2): is PP_2628 up as well?", "",
+          "João's package shows tssM3 (PP_2627) up on its own in these six contrasts. In GSE281821 "
+          "the tssM3 signal was antisense, next to the convergent PP_2628 (− strand), which was "
+          "itself up (`results/GSE281821/NOTES.md`). Here each contrast is recounted from the "
+          "FASTQ files with the same pipeline as T1 (featureCounts `-t gene,pseudogene`; "
+          "PyDESeq2 0.5.2, `~group`, total count ≥ 10, no shrinkage).", "",
+          "João's log2FC is log2((mean TPM + 1) ratio) minus the genome-median shift: compare "
+          "direction and rough size, not exact values. Thresholds used for the verdict: tssM3 "
+          f"'up' = our log2FC > {UP}; PP_2628 'up' > {RT}; 'flat' = |log2FC| < {FLAT}. "
+          "n.t. = not tested (total count < 10). padj in brackets.", ""]
+    if len(res):
+        t = pd.DataFrame({
+            "pair": res["pair_id"], "study": res["study"], "contrast": res["contrast"],
+            "n (cond/ctrl)": res["n_cond"].astype(str) + "/" + res["n_ctrl"].astype(str),
+            "layout": res["layout"], "strandedness": res["strandedness"],
+            "João tssM3": res["joao_tssM3"].map(lambda v: f"{v:+.2f}"),
+            "tssM3 s0": [fmt(a, b) for a, b in zip(res["tssM3_log2fc_s0"], res["tssM3_padj_s0"])],
+            "PP_2628 s0": [fmt(a, b) for a, b in zip(res["PP_2628_log2fc_s0"],
+                                                     res["PP_2628_padj_s0"])],
+            "vasI3 s0 (João)": [f"{fmt(a, b)} ({j:+.2f})" for a, b, j in
+                                zip(res["vasI3_log2fc_s0"], res["vasI3_padj_s0"], res["joao_vasI3"])],
+            "tssA3 s0 (João)": [f"{fmt(a, b)} ({j:+.2f})" for a, b, j in
+                                zip(res["tssA3_log2fc_s0"], res["tssA3_padj_s0"], res["joao_tssA3"])],
+        })
+        md += ["## Per contrast (-s 0, unstranded count)", "", t.to_markdown(index=False), ""]
+        sr = res[res["stranded"]]
+        if len(sr):
+            t2 = pd.DataFrame({
+                "pair": sr["pair_id"], "strandedness": sr["strandedness"],
+                "tssM3 sense": [fmt(a, b) for a, b in zip(sr["tssM3_sense_log2fc"],
+                                                          sr["tssM3_sense_padj"])],
+                "tssM3 antisense (descriptive)": sr["tssM3_antisense_log2fc"].map(fmt),
+                "tssM3 antisense %": sr["tssM3_antisense_%"],
+                "PP_2628 sense": [fmt(a, b) for a, b in zip(sr["PP_2628_sense_log2fc"],
+                                                            sr["PP_2628_sense_padj"])]})
+            md += ["## Stranded studies: tssM3 sense vs antisense", "",
+                   "Sense: DESeq2 on the count at the called strandedness. Antisense: mean "
+                   "normalised antisense counts (sense-table size factors), log2((cond + 0.5) / "
+                   "(ctrl + 0.5)), no test. Antisense %: share of all tssM3 reads in the "
+                   "contrast's samples.", "", t2.to_markdown(index=False), ""]
+        md += ["## Reading, per contrast", ""]
+        md += [f"- **{r.pair_id}** ({r.study}, {r.contrast}): {r.verdict}." for r in res.itertuples()]
+        md += [""]
+    if notes:
+        md += ["## Skipped / incomplete", ""] + [f"- {n}" for n in notes] + [""]
+    if strands:
+        md += ["## Strandedness (featureCounts assigned; frac_s1 = s1 / (s1 + s2))", "",
+               pd.concat(strands).astype(object).to_markdown(), ""]
+    if len(qc):
+        md += ["## QC", "", qc.astype(object).to_markdown(), "",
+               "GSE287362 is known to contain non-KT2440 reads; a low alignment rate there is "
+               "expected.", ""]
+    if len(ps):
+        md += ["## PP_2627 (tssM3) and PP_2628 per sample", "",
+               "Raw -s 0 counts (read pairs for paired-end, reads for single-end) and counts "
+               "divided by study-wide DESeq2-style size factors; for stranded studies also sense "
+               "and antisense raw counts.", "",
+               ps.astype(object).to_markdown(index=False), ""]
+    md += ["Tables: `contrasts.tsv`, `per_sample_counts.tsv`, `qc.tsv`; DESeq2 per contrast: "
+           "`results/<GSE>/de/de_<pair>_s<k>.tsv`.", ""]
+    (OUT / "SUMMARY.md").write_text("\n".join(md))
+    print("\n".join(md))
+
+
+if __name__ == "__main__":
+    main()
