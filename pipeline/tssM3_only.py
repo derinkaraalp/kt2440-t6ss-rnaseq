@@ -182,11 +182,25 @@ def main() -> None:
             s.insert(0, "study", st)
             strands.append(s)
         q = qc_table(out, ids, call or "0")
-        q.insert(0, "study", st)
-        q.insert(1, "group", sam.loc[q.index, "group"])
-        qcs.append(q)
-
         annot, c0 = fc_table(out / "counts/fc_s0.txt")
+        paired = layout == "PAIRED"
+        pick = lambda pe, se: q[pe if paired else se] if (pe if paired else se) in q else np.nan  # noqa: E731
+        u = pd.DataFrame(index=q.index)
+        u["study"], u["group"], u["layout"] = st, sam.loc[q.index, "group"], layout
+        u["input (pairs / reads)"] = pick("read_pairs_raw", "reads_raw")
+        u["after fastp"] = pick("read_pairs_trimmed", "reads_trimmed")
+        u["runs"] = q["runs"].fillna(1) if "runs" in q else 1
+        u["aligned_%"] = q["bowtie2_overall_%"]
+        u["aligned_once_%"] = pick("concordant_1x_%", "aligned_1x_%")
+        u["assigned_s0_%"] = q["assigned_s0_%"]
+        u["assigned_called_s_%"] = q[f"assigned_s{call}_%"] if call and f"assigned_s{call}_%" in q \
+            else np.nan
+        rrna = annot.index[annot["gene_biotype"].astype(str) == "rRNA"]
+        u["rRNA_%_of_assigned_s0"] = (100 * c0.loc[rrna, ids].sum() / c0[ids].sum()).round(1)
+        for k in ("input (pairs / reads)", "after fastp", "runs"):
+            u[k] = pd.to_numeric(u[k], errors="coerce").round().astype("Int64")
+        qcs.append(u)
+
         lt = {g: locus(annot, g) for g in GENES}
         if stranded:
             _, cs = fc_table(out / f"counts/fc_s{call}.txt")
@@ -342,9 +356,13 @@ def main() -> None:
         md += ["## Strandedness (featureCounts assigned; frac_s1 = s1 / (s1 + s2))", "",
                pd.concat(strands).astype(object).to_markdown(), ""]
     if len(qc):
-        md += ["## QC", "", qc.astype(object).to_markdown(), "",
-               "GSE287362 is known to contain non-KT2440 reads; a low alignment rate there is "
-               "expected.", ""]
+        md += ["## QC", "",
+               "Paired-end: read pairs, `aligned_once_%` = concordantly exactly once; single-end: "
+               "reads, aligned exactly once. `assigned_called_s_%` = featureCounts at the called "
+               "strandedness. GSE287362 is known to contain non-KT2440 reads, so a low alignment "
+               "rate there is expected. A high rRNA share (GSE118554: > 90 %) leaves few mRNA reads "
+               "and many multi-mapped reads (rRNA operons), hence the low `aligned_once_%`.", "",
+               qc.astype(object).to_markdown(), ""]
     if len(ps):
         md += ["## PP_2627 (tssM3) and PP_2628 per sample", "",
                "Raw -s 0 counts (read pairs for paired-end, reads for single-end) and counts "

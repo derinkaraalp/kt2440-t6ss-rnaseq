@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.96 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+Fitting MAP dispersions...
+... done in 1.07 seconds.
+
+Fitting LFCs...
+... done in 0.91 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.27 seconds.
+
+Log2 fold change & Wald test p-value: group Citrate_sole_carbon vs Glucose_sole_carbon_control
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   324.050012       -0.836728  0.193629 -4.321303  0.000016  0.000107
+PP_RS00010   267.817467       -0.519860  0.218621 -2.377905  0.017411  0.050383
+PP_RS00015   230.973637       -0.573723  0.214905 -2.669657  0.007593  0.025065
+PP_RS00020   461.775331       -0.630001  0.199346 -3.160336  0.001576  0.006421
+PP_RS00025   125.181315        1.038366  0.229226  4.529879  0.000006  0.000045
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  2456.745947       -0.610793  0.162949 -3.748374  0.000178  0.000948
+PP_RS28230  2574.801007       -0.385888  0.180617 -2.136493  0.032639  0.084361
+PP_RS28235   681.887086       -0.165297  0.174386 -0.947880  0.343191  0.503615
+PP_RS28240   897.204272       -0.578722  0.180557 -3.205212  0.001350  0.005586
+PP_RS28245   647.345699       -0.156389  0.222748 -0.702089  0.482624  0.637831
+
+[5577 rows x 6 columns]
+[deseq2:P013_s2] Citrate_sole_carbon vs Glucose_sole_carbon_control; genes tested 5577 of 5719; padj<0.05: 1813; size factors {'SRX4552619': 1.3699, 'SRX4552620': 0.4397, 'SRX4552621': 0.4409, 'SRX4552613': 1.4875, 'SRX4552614': 1.4549, 'SRX4552615': 1.8217}
+[deseq2:P013_s2] wrote results/GSE118554/de/de_P013_s2.tsv

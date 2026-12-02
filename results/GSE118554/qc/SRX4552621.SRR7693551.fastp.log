@@ -1,0 +1,31 @@
+Detecting adapter sequence for read1...
+>Illumina TruSeq Adapter Read 1
+AGATCGGAAGAGCACACGTCTGAACTCCAGTCA
+
+Read1 before filtering:
+total reads: 11265647
+total bases: 1126564700
+Q20 bases: 1083571569(96.1837%)
+Q30 bases: 1035860583(91.9486%)
+
+Read1 after filtering:
+total reads: 11243579
+total bases: 1028970141
+Q20 bases: 992199608(96.4265%)
+Q30 bases: 949758045(92.3018%)
+
+Filtering result:
+reads passed filter: 11243579
+reads failed due to low quality: 11268
+reads failed due to too many N: 1531
+reads failed due to too short: 9269
+reads with adapter trimmed: 4065467
+bases trimmed due to adapters: 95695171
+
+Duplication rate (may be overestimated since this is SE data): 87.1297%
+
+JSON report: data/qc_tmp/GSE118554/SRX4552621.SRR7693551.fastp.json
+HTML report: data/qc_tmp/GSE118554/SRX4552621.SRR7693551.fastp.html
+
+fastp -i data/fastq/SRR7693551.fastq.gz -o data/fastq/SRR7693551.trim.fastq.gz --thread 4 --json data/qc_tmp/GSE118554/SRX4552621.SRR7693551.fastp.json --html data/qc_tmp/GSE118554/SRX4552621.SRR7693551.fastp.html 
+fastp v0.23.4, time used: 26 seconds
