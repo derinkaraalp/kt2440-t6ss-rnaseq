@@ -22,7 +22,8 @@ THREADS="${THREADS:-4}"
 FQ_DIR="${FQ_DIR:-data/fastq}"
 BAM_DIR="data/bam/$(basename "$OUT")"   # BAMs are large: kept under data/ (git-ignored)
 QC_DIR="$OUT/qc"
-mkdir -p "$FQ_DIR" "$BAM_DIR" "$QC_DIR"
+QW="data/qc_tmp/$(basename "$OUT")"     # QC files are written here and moved to QC_DIR when
+mkdir -p "$FQ_DIR" "$BAM_DIR" "$QC_DIR" "$QW"   # the sample is finished (flagstat last)
 
 bam="$BAM_DIR/${ID}.bam"
 if [[ -s "$bam" && -s "$bam.bai" && -s "$QC_DIR/${ID}.flagstat.txt" ]]; then
@@ -53,7 +54,7 @@ fq() { awk -F'\t' -v r="$1" -v m="$2" '$1==r && $3==m {print $4}' "$man"; }
 # 2) fastp per run (same flags as the Colab run for paired-end)
 trimmed1=(); trimmed2=(); trimmed0=()
 for run in "${runs[@]}"; do
-  if [[ "${#runs[@]}" -eq 1 ]]; then q="$QC_DIR/${ID}"; else q="$QC_DIR/${ID}.${run}"; fi
+  if [[ "${#runs[@]}" -eq 1 ]]; then q="$QW/${ID}"; else q="$QW/${ID}.${run}"; fi
   if [[ "$layout" == "PAIRED" ]]; then
     t1="$FQ_DIR/${run}_1.trim.fastq.gz"; t2="$FQ_DIR/${run}_2.trim.fastq.gz"
     fastp -i "$(fq "$run" 1)" -I "$(fq "$run" 2)" -o "$t1" -O "$t2" --detect_adapter_for_pe \
@@ -75,12 +76,16 @@ else
   reads=(-U "$(join "${trimmed0[@]}")")
 fi
 bowtie2 --very-sensitive -p "$THREADS" -x "$REF_DIR/KT2440" "${reads[@]}" \
-        2> "$QC_DIR/${ID}.bowtie2.log" \
+        2> "$QW/${ID}.bowtie2.log" \
   | samtools sort -@ 2 -m 1G -o "$bam.tmp.bam" -
 mv "$bam.tmp.bam" "$bam"
 samtools index "$bam"
-samtools flagstat "$bam" > "$QC_DIR/${ID}.flagstat.txt"
-echo "[$ID] $layout, runs: ${runs[*]}; overall alignment: $(tail -n1 "$QC_DIR/${ID}.bowtie2.log")"
+samtools flagstat "$bam" > "$QW/${ID}.flagstat.txt"
+echo "[$ID] $layout, runs: ${runs[*]}; overall alignment: $(tail -n1 "$QW/${ID}.bowtie2.log")"
+for f in "$QW/${ID}".*; do                # QC into results/; flagstat (= finished) last
+  [[ "$f" == *.flagstat.txt ]] || mv -f "$f" "$QC_DIR/"
+done
+mv -f "$QW/${ID}.flagstat.txt" "$QC_DIR/"
 
 # 4) free disk
 if [[ "${KEEP_FASTQ:-0}" != "1" ]]; then
