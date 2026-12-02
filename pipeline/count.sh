@@ -7,6 +7,9 @@
 #                          as 'pseudogene' features; '-t gene' silently dropped them.
 #   --extraAttributes      old_locus_tag (PP_xxxx) and Name are carried into the table.
 #   -s 0/1/2               the earlier run used -s 0 without checking the library type.
+# Single-end studies: layout is read from each sample's flagstat ('paired in sequencing' = 0);
+# the pair options (-p --countReadPairs -B -C) are then left out. All samples of a study must
+# have the same layout.
 #
 # Usage: pipeline/count.sh SAMPLES_TSV OUT_DIR [REF_DIR]
 set -euo pipefail
@@ -19,16 +22,24 @@ CNT="$OUT/counts"
 mkdir -p "$CNT"
 
 mapfile -t ids < <(tail -n +2 "$SAMPLES" | cut -f1)
-bams=()
+bams=(); layouts=()
 for id in "${ids[@]}"; do
   b="$BAM_DIR/${id}.bam"
   [[ -s "$b" ]] || { echo "[count] missing BAM: $b" >&2; exit 1; }
   bams+=("$b")
+  fs="$OUT/qc/${id}.flagstat.txt"
+  [[ -s "$fs" ]] || { echo "[count] missing flagstat: $fs" >&2; exit 1; }
+  if [[ "$(awk '/paired in sequencing/ {print $1}' "$fs")" -gt 0 ]]; then layouts+=(PAIRED)
+  else layouts+=(SINGLE); fi
 done
+layout=$(printf '%s\n' "${layouts[@]}" | sort -u)
+[[ "$(wc -l <<< "$layout")" -eq 1 ]] || { echo "[count] mixed layouts in $SAMPLES" >&2; exit 1; }
+if [[ "$layout" == "PAIRED" ]]; then pair_opts=(-p --countReadPairs -B -C); else pair_opts=(); fi
+echo "$layout" > "$CNT/layout.txt"
 
 fc() {  # fc OUTFILE extra-args...
   local out="$1"; shift
-  featureCounts -T "$THREADS" -p --countReadPairs -B -C \
+  featureCounts -T "$THREADS" "${pair_opts[@]}" \
     -t gene,pseudogene -g locus_tag --extraAttributes old_locus_tag,Name,gene_biotype \
     -a "$REF_DIR/annotation.gff" -o "$out" "$@" "${bams[@]}" > "${out%.txt}.log" 2>&1
 }
