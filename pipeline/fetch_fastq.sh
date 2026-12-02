@@ -19,14 +19,26 @@ man="$FQ_DIR/${ID}.manifest.tsv"
 
 md5_of() { md5sum "$1" | cut -d' ' -f1; }
 
-# ENA file report (retried; curl -f prints nothing on HTTP errors)
+# Already fetched (e.g. by a prefetch): every file in the manifest still has its md5 -> done.
+if [[ -s "$man" ]]; then
+  ok=1
+  while IFS=$'\t' read -r _run _layout _mate path md5; do
+    [[ -s "$path" && "$(md5_of "$path")" == "$md5" ]] || { ok=0; break; }
+  done < "$man"
+  if [[ $ok -eq 1 ]]; then echo "[$ID] all files present, md5 ok (manifest)"; exit 0; fi
+fi
+
+# ENA file report (retried; curl -f prints nothing on HTTP errors; a report without data rows,
+# seen once as a transient API answer, counts as a failed attempt too)
 api="https://www.ebi.ac.uk/ena/portal/api/filereport?accession=${ID}&result=read_run&fields=run_accession,library_layout,fastq_ftp,fastq_md5&format=tsv"
 report=""
-for ((k = 1; k <= 5; k++)); do
-  if report=$(curl -fsSL "$api"); then break; fi
-  echo "[$ID] ENA file report: attempt $k failed" >&2; report=""; sleep $((20 * k))
+for ((k = 1; k <= 6; k++)); do
+  if report=$(curl -fsSL "$api") && [[ "$(tail -n +2 <<< "$report" | grep -c .)" -gt 0 ]]; then
+    break
+  fi
+  echo "[$ID] ENA file report: attempt $k failed or empty" >&2; report=""; sleep $((20 * k))
 done
-[[ -n "$report" ]] || { echo "[$ID] no ENA file report" >&2; exit 1; }
+[[ -n "$report" ]] || { echo "[$ID] no usable ENA file report after 6 attempts" >&2; exit 1; }
 
 rows=()        # run \t layout \t mate \t url \t md5
 layouts=()
