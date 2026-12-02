@@ -1,46 +1,104 @@
 # Tasks
 
-## T1 — GSE281821 recount with strandedness check  (DONE 2026-12-02)
+Active: **T2 → T3 → T4**, in this order. Commit and push after each task, so finished work is
+saved even if the session stops. If one dataset or step cannot be done (download blocked, data
+not on ENA, unexpected format), write down why, skip it, and continue with the rest.
+At the end, one short Turkish report to the owner covering all three tasks.
 
-Result: `results/GSE281821/SUMMARY.md` and `results/GSE281821/NOTES.md`. Library is reverse
-stranded (-s 2); the earlier -s 0 run is reproduced exactly at `-t gene`; the tssM3 'up' signal
-was antisense (read-through from the convergent PP_2628). Follow-up checks:
-`pipeline/strand_checks.py results/GSE281821 config/GSE281821_samples.tsv`.
+Background for all three: in GSE281821 the tssM3 (PP_2627) "up in ppGpp0" signal turned out to
+be antisense, concentrated over the 3′ end of tssM3 and the 77 bp gap to the convergent gene
+PP_2628 (− strand, 3,007,118–3,008,971), which is itself strongly up (log2FC +2.58). Working
+hypothesis: transcription read-through past the PP_2628 stop codon into tssM3. In João's
+126-sample package (unstranded, TPM-based) six contrasts show tssM3 up on its own; his package
+contains no PP_2628 values. See `results/GSE281821/NOTES.md`.
 
-**Why.** The earlier independent count used `featureCounts -s 0` without checking the library
-type, and `-t gene`, which dropped RefSeq pseudogenes (tssC2 PP_4075, vgrG2 PP_4083, hcp4
-PP_0655). In GSE333645 most hcp3 reads were antisense, so unstranded counts of low-expressed
-K2/K3 genes may be measuring antisense transcription. hcp2/hcp3 also need a MAPQ ≥ 10 check.
+## T2 — the "tssM3-only" contrasts: is PP_2628 up as well?  (ACTIVE, 1st)
+
+Contrasts and João's values: `config/tssM3_only_contrasts.tsv` (P013, P016, P020, P021, P025,
+P026; 26 distinct SRX). P016 and P020 share the same four controls. João's log2FC is
+log2((mean TPM cond + 1)/(mean TPM ctrl + 1)) minus the genome-median shift, so compare
+direction and rough size with ours, not exact values.
 
 **Steps**
-1. `bash setup/cloud_setup.sh` (if needed), then `bash tests/run_test.sh` → all PASS.
-2. `bash pipeline/get_reference.sh` → md5 ok, index built.
-3. For each SRR in `config/GSE281821_samples.tsv`:
-   `bash pipeline/run_sample.sh <SRR> results/GSE281821` → md5 ok, Bowtie2 overall alignment
-   reported. Flag any sample below 90 %.
-4. `bash pipeline/run_all.sh` → counts at -s 0/1/2, strandedness call, MAPQ ≥ 10 count at the
-   called strandedness, PyDESeq2 for s0 / s<call> / s<call>_Q10, `results/GSE281821/SUMMARY.md`.
-5. Check the "Reproduction" line in SUMMARY.md: the new `log2fc_s0` should be close to
-   `prev_indep_s0_log2fc` (small shifts are expected because pseudogenes are now counted).
-   Investigate anything above ~0.2 before going on.
-6. Commit `results/GSE281821/` and push.
+1. Resolve each SRX to its runs and library layout with the ENA portal API
+   (`filereport?accession=<SRX>&result=read_run&fields=run_accession,library_layout,read_count,fastq_ftp,fastq_md5`).
+   Write `config/tssM3_only_samples.tsv` (one row per SRX: study, runs, layout, read count).
+   An SRX with several runs is one sample (concatenate its runs).
+2. Extend the pipeline only as far as needed, keeping paired-end behaviour unchanged:
+   single-end support in `run_sample.sh` (fastp single, `bowtie2 -U`) and in counting
+   (no `-p --countReadPairs -B -C` for single-end); several runs per sample. `tests/run_test.sh`
+   must still PASS; add a small single-end case to the test if it is straightforward.
+3. Process study by study into `results/<GSE>/` (one sample at a time; FASTQ deleted after the
+   BAM). Count at -s 0/1/2 and call strandedness per study (all samples of a study must agree).
+   GSE287362 is known to contain non-KT2440 reads: a low alignment rate there is expected —
+   report it, do not stop.
+4. PyDESeq2 per contrast (same settings as T1) at -s 0, and also at the called strandedness when
+   the study is stranded.
+5. Write `results/tssM3_only/SUMMARY.md` with one row per contrast: layout · strandedness ·
+   João's tssM3 · our tssM3 log2FC (s0) · PP_2628 log2FC (s0) and padj · vasI3 and tssA3 (s0).
+   For stranded studies add: tssM3 sense and antisense log2FC, tssM3 antisense %.
+   Also the raw and normalised PP_2627 / PP_2628 counts per sample.
 
-**Report to the owner (Turkish, short)**
-- Strandedness call and the per-sample fractions behind it.
-- QC: read pairs, alignment rate, assigned rate.
-- Whether the s0 run reproduces the earlier numbers.
-- K2 and K3 genes: old (s0) vs new (called strandedness) log2FC and padj. Name every gene
-  whose significance (padj < 0.05) or direction changed; always include hcp2, hcp3, tssM3,
-  tssF3, Tke4 (PP_4085), and the newly counted pseudogenes tssC2 and vgrG2.
-- hcp2 / hcp3: fraction of reads kept at MAPQ ≥ 10 and whether their log2FC changes.
-- Anything that looks wrong or was not done.
+**Reading the result** (state it per contrast, plainly): tssM3 up together with PP_2628 up
+(log2FC > 1) fits read-through; tssM3 up while PP_2628 is flat argues against it for that
+contrast. If a study is stranded, the sense/antisense split decides it directly.
+
+## T3 — test read-through directly in GSE281821  (ACTIVE, 2nd)
+
+BAMs from T1 were on a temporary VM; regenerate them with `bash pipeline/run_sample.sh <SRR>
+results/GSE281821` (resumes, md5-checked; QC files will be rewritten — keep the committed ones
+if they are identical). Region: NC_002947.4:3,002,000–3,010,500. tssM3 3,003,420–3,007,040 (+);
+gap 3,007,041–3,007,117; PP_2628 3,007,118–3,008,971 (−, its stop codon is at the left end).
+
+**Steps** (properly paired, primary, MAPQ ≥ 10 fragments; library is RF, so the fragment's
+strand = the strand of R2; minus-strand fragments = PP_2628 sense = tssM3 antisense)
+1. Classify minus-strand fragments by their span: inside PP_2628 · crossing the PP_2628 stop
+   (left end < 3,007,118 ≤ right end) · inside the gap or crossing into tssM3 (left end
+   ≤ 3,007,040) · entirely inside tssM3. Count per sample; same classes for plus-strand
+   fragments as a comparison. → `results/GSE281821/checks/readthrough_fragments.tsv`
+2. Strand-specific fragment coverage in 25 bp bins across the region, per sample, divided by the
+   DESeq2 size factors from `de/de_s2.tsv` → `checks/readthrough_coverage.tsv` and a PNG
+   (WT and ppGpp0 means, both strands; mark tssM3, the gap and PP_2628).
+3. Add a short section to `results/GSE281821/NOTES.md`: does minus-strand coverage fall off
+   continuously from PP_2628 into tssM3, and are there fragments spanning the PP_2628 stop in
+   proportion to PP_2628 expression (supports read-through)? Or does the signal start sharply at
+   a point inside tssM3 (suggests a separate antisense promoter)? Say which way the data point
+   and what remains uncertain.
+
+## T4 — GSE333645 through the same pipeline  (ACTIVE, 3rd)
+
+Samples: `config/GSE333645_samples.tsv` (Gluconate, RBDO, R3HB × 2; stranded RF by RSeQC
+95.8–98.4 %). FASTQ from ENA. n = 2 per condition: descriptive only, no significance tests.
+This replaces the Colab notebook `notebooks/hcp2_hcp3_mappability_GSE333645.ipynb` (mark it as
+superseded in its first cell or in the README if the results agree).
+
+**Steps**
+1. Run the pipeline into `results/GSE333645/` (the strandedness call must come out as -s 2;
+   if not, stop and report). The two-group DESeq2 step does not fit three conditions: produce
+   counts and DESeq2-normalised counts per sample instead, and skip the test.
+2. hcp2 (PP_4082) and hcp3 (PP_2615): per sample, sense and antisense, all reads vs MAPQ ≥ 10.
+   Reproduction check against the earlier audit (R2 reads, MAPQ ≥ 10, proper pairs;
+   sense/antisense for hcp3): SRR38883650 1/42, SRR38883649 4/59, SRR38883648 5/127,
+   SRR38883647 4/121, SRR38883646 0/56, SRR38883645 0/92. Use the same read definition when
+   comparing.
+3. tssM3 / PP_2628: the T3 fragment classes and coverage profile per sample, plus sense and
+   antisense counts for PP_2627 and PP_2628. Is there antisense signal at the tssM3 3′ end here,
+   and does it follow PP_2628 expression across the six samples?
+4. `results/GSE333645/SUMMARY.md` with these tables and a few plain sentences.
+
+**Report to the owner (Turkish, short, after T4)**
+- T2: per contrast, whether PP_2628 rises with tssM3; which studies turned out stranded.
+- T3: what the fragment classes and the coverage profile say about read-through.
+- T4: hcp2/hcp3 multi-mapping and sense/antisense; whether the tssM3/PP_2628 pattern is there.
+- Anything skipped, failed or uncertain.
+
+## Done
+- T1 — GSE281821 recount with strandedness check (2026-12-02). Reverse stranded (-s 2); the
+  earlier -s 0 run reproduced exactly at `-t gene`; tssM3 'up' was antisense; hcp2, hcp3, Tke4
+  down more strongly at -s 2. `results/GSE281821/SUMMARY.md`, `NOTES.md`.
 
 ## Backlog (not started)
-- T2 — hcp2/hcp3 mappability on the GSE333645 BAMs: run by the owner in Colab with
-  `notebooks/hcp2_hcp3_mappability_GSE333645.ipynb`; results (summary.txt, PNG) come back here.
-- T3 — Email to João: SRX2012748 bookkeeping, ALE cross-study contrast (A6-specific signal),
-  GSE281821 provenance, hcp2/hcp3 cross-mapping result.
-- T4 — Heatmap from the GSE333645 BigWigs after QC; compare with João's heatmap.
-- T5 (proposed) — tssM3 / PP_2628 antisense: check whether the tssM3 signal in GSE333645 and in
-  João's 126-sample package (unstranded TPM?) is also antisense read-through from PP_2628.
-  Add to the T3 email.
+- T5 — Email to João (owner, with chat Claude): a draft exists; update it with T2–T4 before
+  sending. Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control,
+  DESeq2 offer.
+- T6 — Heatmap from the GSE333645 BigWigs after QC; compare with João's heatmap.

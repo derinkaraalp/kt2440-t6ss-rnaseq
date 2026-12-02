@@ -30,6 +30,9 @@
 - In GSE333645 (stranded RF), hcp3 reads were mostly **antisense** (e.g. sense/antisense R2
   counts 5/127 in one RBDO replicate). Unstranded counting can therefore mostly measure
   antisense transcription for low-expressed K2/K3 genes.
+- In GSE281821 the tssM3 "up in ppGpp0" signal is antisense, at the tssM3 3′ end next to the
+  convergent PP_2628 (− strand, 3,007,118–3,008,971; itself up +2.58). Working hypothesis:
+  read-through past the PP_2628 stop into tssM3 (inferred from coverage; tested in T3).
 
 ## Reference and annotation
 - `pipeline/get_reference.sh` downloads GCF_000007565.2 FASTA + GFF from NCBI (md5-checked)
@@ -40,14 +43,15 @@
   Count with `-t gene,pseudogene` (the earlier Colab run used `-t gene` and lost them).
 
 ## Datasets
-- **GSE333645** — 6 samples (Glucose, RBDO, R3HB × 2). Stranded reverse (RF): RSeQC
+- **GSE333645** — 6 samples (Gluconate, RBDO, R3HB × 2). Stranded reverse (RF): RSeQC
   95.8–98.4 %; R2 is the sense read. Its BAMs live in the owner's Google Drive and are analysed
   in Colab (`notebooks/hcp2_hcp3_mappability_GSE333645.ipynb`), not in this repo.
 - **GSE281821** — ppGpp0 mutant vs WT_KT2440tel, 3 v 3, paired-end, ~200–260 MB per FASTQ mate
   on ENA. Samples: `config/GSE281821_samples.tsv`. Earlier independent run (Colab): fastp →
   Bowtie2 --very-sensitive → `featureCounts -p --countReadPairs -B -C -s 0 -t gene -g locus_tag`
   → PyDESeq2 0.5.2. Its results are in `config/t6ss_targets.tsv` (prev_indep_s0_*), with the
-  GEO authors' values (prev_geo_*). Strandedness was never checked → current task.
+  GEO authors' values (prev_geo_*). Recounted on 2026-12-02 (T1): reverse stranded (RF,
+  -s 2); results in `results/GSE281821/`.
 - João's package (126 samples, log2FC = log2((mean TPM cond + 1)/(mean TPM ctrl + 1)) minus the
   genome-median shift) is not in this repo yet.
 
