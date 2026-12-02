@@ -3,7 +3,11 @@
 
 Usage: summarize.py OUT_DIR SAMPLES_TSV TARGETS_TSV
 Expects OUT/strandedness_call.txt, OUT/de/de_s0.tsv, OUT/de/de_s<call>.tsv,
-OUT/de/de_s<call>_Q10.tsv, OUT/qc/*, OUT/counts/*.summary.
+OUT/de/de_s<call>_Q10.tsv, OUT/qc/*, OUT/counts/*.summary, OUT/counts/fc_s{1,2}.txt.
+
+Besides the tables, SUMMARY.md lists the K2/K3 genes whose significance (padj < 0.05) or
+direction (sign of log2FC) changed between s0 and s<call>, and between s<call> and
+s<call>_Q10, and gives per-gene sense / antisense pair counts (stranded libraries only).
 """
 import json
 import re
@@ -16,6 +20,40 @@ import pandas as pd
 # T6SS clusters by legacy locus range (inclusive). See CLAUDE.md.
 CLUSTERS = {"K1": (3088, 3110), "K2": (4071, 4085), "K3": (2610, 2627)}
 PARALOGS = {"PP_4082": "hcp2", "PP_2615": "hcp3"}
+ALPHA = 0.05
+REPRO_TOL = 0.2          # |log2FC(s0) - prev_indep_s0_log2fc| worth a closer look (docs/TASKS.md)
+MIN_ALIGN = 90.0         # flag samples below this Bowtie2 overall alignment rate (%)
+
+
+def fc_raw(path: Path) -> pd.DataFrame:
+    """Raw pair counts (genes x samples) from a featureCounts table."""
+    fc = pd.read_csv(path, sep="\t", comment="#", low_memory=False).set_index("Geneid")
+    cols = [c for c in fc.columns if c.endswith(".bam")]
+    m = fc[cols].astype("int64")
+    m.columns = [Path(c).name.removesuffix(".bam") for c in cols]
+    return m
+
+
+def changes(df: pd.DataFrame, a: str, b: str) -> pd.DataFrame:
+    """Genes whose significance (padj < ALPHA) or log2FC sign differs between runs a and b.
+    Untested genes (padj NaN) count as not significant."""
+    sa = df[f"padj_{a}"].lt(ALPHA)
+    sb = df[f"padj_{b}"].lt(ALPHA)
+    fa, fb = df[f"log2fc_{a}"], df[f"log2fc_{b}"]
+    flip = fa.notna() & fb.notna() & (np.sign(fa) != np.sign(fb))
+    sig = sa != sb
+    out = df.loc[sig | flip, ["cluster", "gene", "old_locus_tag", f"log2fc_{a}", f"padj_{a}",
+                              f"log2fc_{b}", f"padj_{b}"]].copy()
+    what = []
+    for i in out.index:
+        w = []
+        if sig[i]:
+            w.append(f"significance {'gained' if sb[i] else 'lost'}")
+        if flip[i]:
+            w.append("direction flipped")
+        what.append("; ".join(w))
+    out["change"] = what
+    return out
 
 
 def cluster_of(tag: str) -> str:
@@ -64,6 +102,11 @@ def main() -> None:
           for k in dict.fromkeys(["s0", lab, labq])}
     base = de[lab]
     tgt = pd.read_csv(targets, sep="\t", dtype={"old_locus_tag": str})
+    # sense / antisense raw pair counts (only meaningful for a stranded call)
+    sense = anti = None
+    if call in ("1", "2"):
+        sense = fc_raw(out / f"counts/fc_s{call}.txt")
+        anti = fc_raw(out / f"counts/fc_s{'2' if call == '1' else '1'}.txt")
 
     # all genes in K1/K2/K3 ranges + every listed target
     b = base.reset_index()
@@ -88,7 +131,13 @@ def main() -> None:
             raw = de[lab].loc[g["locus_tag"], [f"raw_{i}" for i in ids]].sum()
             rawq = de[labq].loc[g["locus_tag"], [f"raw_{i}" for i in ids]].sum()
             r["raw_total"] = raw
+            r["raw_total_s0"] = de["s0"].loc[g["locus_tag"], [f"raw_{i}" for i in ids]].sum()
             r["mapq10_retained_%"] = round(100 * rawq / raw, 1) if raw else np.nan
+            if sense is not None:
+                se = int(sense.loc[g["locus_tag"], ids].sum())
+                an = int(anti.loc[g["locus_tag"], ids].sum())
+                r["sense_raw"], r["antisense_raw"] = se, an
+                r["antisense_%"] = round(100 * an / (se + an), 1) if se + an else np.nan
         else:
             r["locus_tag"] = "NOT IN GFF"
         if len(t):
@@ -101,8 +150,11 @@ def main() -> None:
     # reproduction of the earlier -s 0 run
     rep = comp.dropna(subset=["prev_indep_s0_log2fc", "log2fc_s0"]).copy()
     rep["diff"] = (rep["log2fc_s0"] - rep["prev_indep_s0_log2fc"]).abs()
+    rep_big = rep[rep["diff"] > REPRO_TOL]
 
     qc = qc_table(out, ids, call)
+    low = qc.index[qc["bowtie2_overall_%"] < MIN_ALIGN].tolist() \
+        if "bowtie2_overall_%" in qc.columns else []
     strand = pd.read_csv(out / "strandedness.tsv", sep="\t", index_col=0)
 
     # hcp2 / hcp3 per-sample raw counts, all reads vs MAPQ>=10
@@ -118,23 +170,46 @@ def main() -> None:
     hp = pd.DataFrame(hp)
 
     cols = ["cluster", "gene", "old_locus_tag", "biotype", "strand", f"baseMean_{lab}",
-            "prev_indep_s0_log2fc", "log2fc_s0", f"log2fc_{lab}", f"padj_{lab}",
-            f"log2fc_{labq}", f"padj_{labq}", "mapq10_retained_%"]
+            "prev_indep_s0_log2fc", "log2fc_s0", "padj_s0", f"log2fc_{lab}", f"padj_{lab}",
+            f"log2fc_{labq}", f"padj_{labq}", "mapq10_retained_%", "antisense_%"]
     cols = list(dict.fromkeys(c for c in cols if c in comp.columns))
     core = comp[comp["cluster"].isin(["K2", "K3"]) | comp["old_locus_tag"].isin(PARALOGS)]
+    ch_strand = changes(core, "s0", lab) if lab != "s0" else core.iloc[0:0]
+    ch_q10 = changes(core, lab, labq)
+    sa_cols = [c for c in ["cluster", "gene", "old_locus_tag", "strand", "raw_total_s0",
+                           "sense_raw", "antisense_raw", "antisense_%"] if c in core.columns]
+    sa_tab = core[sa_cols].copy()
+    for c in ("raw_total_s0", "sense_raw", "antisense_raw"):
+        if c in sa_tab.columns:
+            sa_tab[c] = sa_tab[c].round().astype("Int64")       # integers, not 1.5e+03
+
+    def md_or(df: pd.DataFrame, empty: str) -> str:
+        return df.to_markdown(index=False, floatfmt=".3g") if len(df) else empty
 
     label = {"0": "unstranded", "1": "forward stranded", "2": "reverse stranded (RF / dUTP)"}[call]
     md = [f"# {out.name} recount summary", "",
           f"Strandedness call: **-s {call}** ({label})", "",
           "## Strandedness (featureCounts assigned pairs)", "", strand.to_markdown(), "",
           "## QC", "", qc.to_markdown(), "",
+          (f"Samples below {MIN_ALIGN:g} % overall alignment: {', '.join(low)}" if low else
+           f"All samples at or above {MIN_ALIGN:g} % overall alignment."), "",
           "## Reproduction of the earlier Colab run (-s 0, prev_indep_s0_log2fc)", "",
           "Expected: small differences only (pseudogenes are now counted, which shifts size factors "
           "slightly). A large difference means something else changed.", "",
           f"Targets compared: {len(rep)}; max |log2FC difference|: "
           f"{rep['diff'].max():.3f}; median: {rep['diff'].median():.3f}" if len(rep) else
           "No overlapping targets to compare.", "",
+          f"Targets with |difference| > {REPRO_TOL}:", "",
+          md_or(rep_big[["gene", "old_locus_tag", "prev_indep_s0_log2fc", "log2fc_s0", "padj_s0",
+                         "diff"]].sort_values("diff", ascending=False), "none"), "",
           "## K2 / K3 genes", "", core[cols].to_markdown(index=False, floatfmt=".3g"), "",
+          f"### Significance (padj < {ALPHA}) or direction changed: s0 -> {lab}", "",
+          md_or(ch_strand, "none"), "",
+          f"### Significance or direction changed: {lab} -> {labq} (MAPQ >= 10)", "",
+          md_or(ch_q10, "none"), "",
+          "### Sense / antisense raw pair counts (sum over all samples)", "",
+          (md_or(sa_tab, "n/a") if "sense_raw" in core.columns else
+           "n/a (library called unstranded)"), "",
           "## hcp2 / hcp3 raw pair counts: all vs MAPQ >= 10", "",
           hp.to_markdown(index=False) if len(hp) else "n/a", "",
           "Full table: `t6ss_comparison.tsv`; per-gene DE tables: `de/`.", ""]
