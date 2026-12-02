@@ -1,0 +1,17 @@
+sample	group	strand	PP_2628_body	PP_2628_last100	gap	tssM3_last100	tssM3_-600_-500	tssM3_-1200_-1100	tssM3_5prime_half
+SRX8245732	Evolved_glucose_M9	+	8.28	6.87	6.99	8.16	8.88	14.09	19.78
+SRX8245732	Evolved_glucose_M9	-	769.59	718.23	611.15	537.03	177.65	8.94	2.26
+SRX8245733	Evolved_glucose_M9	+	5.5	4.04	3.4	3.23	7.55	18.17	21.01
+SRX8245733	Evolved_glucose_M9	-	732.89	680.14	598.79	527.22	186.44	14.44	1.68
+SRX8245724	WT_glucose_M9_TEA_hydrogen_sulfate	+	7.24	6.41	7.54	13.65	15.25	9.19	26.81
+SRX8245724	WT_glucose_M9_TEA_hydrogen_sulfate	-	179.8	200.35	147.07	105.81	29.81	4.5	2.75
+SRX8245725	WT_glucose_M9_TEA_hydrogen_sulfate	+	6.33	7.92	10.47	13.23	13.35	24.72	33.88
+SRX8245725	WT_glucose_M9_TEA_hydrogen_sulfate	-	188.36	249.59	241.59	214.08	47.84	6.97	2.79
+SRX8245718	WT_glucose_M9_external_reference	+	2.33	7.81	11.27	13.13	3.66	13.35	28.35
+SRX8245718	WT_glucose_M9_external_reference	-	42.49	38.42	26.02	22.27	7.52	0.31	1.48
+SRX8245719	WT_glucose_M9_external_reference	+	3.0	0.32	0.3	2.63	10.85	19.14	30.69
+SRX8245719	WT_glucose_M9_external_reference	-	42.25	50.82	50.15	37.27	12.35	1.61	2.5
+SRX8245720	WT_glucose_M9_external_reference	+	4.18	7.68	6.82	6.92	7.94	15.82	30.75
+SRX8245720	WT_glucose_M9_external_reference	-	52.87	44.25	37.6	36.14	26.07	8.26	2.68
+SRX8245721	WT_glucose_M9_external_reference	+	2.25	3.04	1.87	4.43	9.86	19.86	23.25
+SRX8245721	WT_glucose_M9_external_reference	-	51.84	50.42	39.91	35.9	14.08	3.18	2.98

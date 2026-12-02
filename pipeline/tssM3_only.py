@@ -307,6 +307,32 @@ def main() -> None:
                    "condition's tssM3 reads come from one stack: then the 'tssM3 up' signal is a "
                    "short RNA (or duplicate) species, not tssM3 mRNA.", "",
                    t3.to_markdown(index=False), ""]
+        rt = []
+        for st in dict.fromkeys(res["study"]):
+            ck = Path("results") / st / "checks"
+            if not (ck / "readthrough_fragments.tsv").exists():
+                continue
+            f = pd.read_csv(ck / "readthrough_fragments.tsv", sep="\t")
+            w = pd.read_csv(ck / "readthrough_windows.tsv", sep="\t")
+            m = f[f["strand"] == "-"].set_index("sample")
+            pl = f[f["strand"] == "+"].set_index("sample")
+            wm = w[w["strand"] == "-"].set_index("sample")
+            d = pd.DataFrame({"study": st, "group": m["group"],
+                              "PP_2628 3' end depth": wm["PP_2628_last100"],
+                              "cross / inside": m["across_PP_2628_stop_total"] / m["inside_PP_2628"],
+                              "gap / PP_2628 end": wm["gap"] / wm["PP_2628_last100"],
+                              "tssM3 last 100 bp / PP_2628 end": wm["tssM3_last100"] / wm["PP_2628_last100"],
+                              "plus-strand crossing": pl["across_PP_2628_stop_total"]})
+            rt.append(d.groupby(["study", "group"], sort=False).mean().round(3).reset_index())
+        if rt:
+            md += ["## Read-through fragment test (paired-end stranded studies)", "",
+                   "`pipeline/readthrough.py` (as in T3): minus-strand fragments (PP_2628 sense = "
+                   "tssM3 antisense), proper pairs, both mates MAPQ ≥ 10; group means. cross / "
+                   "inside = fragments crossing the PP_2628 stop per fragment inside PP_2628; depth "
+                   "ratios relative to the last 100 bp of PP_2628. Read-through predicts a similar "
+                   "cross / inside ratio in every group and gap depth close to the PP_2628 end. "
+                   "Figure: `results/<GSE>/checks/readthrough_coverage.png`.", "",
+                   pd.concat(rt).to_markdown(index=False, floatfmt=".3g"), ""]
         md += ["## Reading, per contrast", ""]
         md += [f"- **{r.pair_id}** ({r.study}, {r.contrast}): {r.verdict}." for r in res.itertuples()]
         md += [""]

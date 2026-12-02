@@ -38,6 +38,16 @@ Primary reads, MAPQ ≥ 10, starting inside tssM3 on its sense strand (both stra
 | P025   |        3,005,146 |                           68.2 |                            4.8 |                      1.98 |                0.31 |
 | P026   |        3,005,146 |                           66.1 |                           18.2 |                      1.81 |                0.5  |
 
+## Read-through fragment test (paired-end stranded studies)
+
+`pipeline/readthrough.py` (as in T3): minus-strand fragments (PP_2628 sense = tssM3 antisense), proper pairs, both mates MAPQ ≥ 10; group means. cross / inside = fragments crossing the PP_2628 stop per fragment inside PP_2628; depth ratios relative to the last 100 bp of PP_2628. Read-through predicts a similar cross / inside ratio in every group and gap depth close to the PP_2628 end. Figure: `results/<GSE>/checks/readthrough_coverage.png`.
+
+| study     | group                              |   PP_2628 3' end depth |   cross / inside |   gap / PP_2628 end |   tssM3 last 100 bp / PP_2628 end |   plus-strand crossing |
+|:----------|:-----------------------------------|-----------------------:|-----------------:|--------------------:|----------------------------------:|-----------------------:|
+| GSE149827 | Evolved_glucose_M9                 |                    699 |            0.183 |               0.866 |                             0.761 |                   7.5  |
+| GSE149827 | WT_glucose_M9_TEA_hydrogen_sulfate |                    225 |            0.205 |               0.851 |                             0.693 |                   8    |
+| GSE149827 | WT_glucose_M9_external_reference   |                     46 |            0.169 |               0.826 |                             0.71  |                   5.25 |
+
 ## Reading, per contrast
 
 - **P016** (GSE149827, Evolved_glucose_M9 vs WT_glucose_M9_external_reference): tssM3 up (+1.39) with PP_2628 up (+3.89): fits read-through; stranded: the rise is antisense (sense -0.44 (0.069), antisense +3.34).

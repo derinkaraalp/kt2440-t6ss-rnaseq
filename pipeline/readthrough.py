@@ -190,7 +190,9 @@ def main() -> None:
         ax.grid(axis="y", color="#e6e6e6", lw=0.6)
         for sp in ("top", "right"):
             ax.spines[sp].set_visible(False)
-    axes[0].legend(frameon=False, fontsize=9, loc="upper left")
+    h, lab = axes[0].get_legend_handles_labels()       # one legend row above the panels
+    fig.legend(h, lab, loc="lower left", bbox_to_anchor=(0.12, 0.905), ncol=len(lab),
+               frameon=False, fontsize=8.5, handlelength=1.6, columnspacing=1.4)
     tr = axes[2]
     for x in genes:
         y = 0.65 if x["strand"] == "+" else 0.15
@@ -216,7 +218,7 @@ def main() -> None:
                   f"PP_2628", color="#333333")
     tr.set_xlim(REGION[0] / 1000, REGION[1] / 1000)
     fig.suptitle(f"{out.name}: strand-specific fragment coverage, MAPQ ≥ {MIN_MAPQ}, {BIN} bp bins",
-                 x=0.125, ha="left", fontsize=11)
+                 x=0.125, y=0.985, ha="left", fontsize=11)
     fig.savefig(chk / "readthrough_coverage.png", dpi=150, bbox_inches="tight")
     print(fr.to_string(index=False))
     print(wn.to_string(index=False))
