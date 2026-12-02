@@ -1,0 +1,20 @@
+# large or temporary data: never commit
+data/
+logs/
+*.fastq
+*.fastq.gz
+*.fq.gz
+*.sam
+*.bam
+*.bai
+*.bt2
+*.bt2l
+*.fna
+*.fna.gz
+*.gff.gz
+results/**/qc/*.fastp.html
+
+# python / notebooks
+__pycache__/
+.ipynb_checkpoints/
+.venv/
