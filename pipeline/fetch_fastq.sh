@@ -19,6 +19,11 @@ man="$FQ_DIR/${ID}.manifest.tsv"
 
 md5_of() { md5sum "$1" | cut -d' ' -f1; }
 
+# One fetch per sample at a time (a prefetch and run_sample may ask for the same sample):
+# a second caller waits here, then finds the files ready via the manifest check below.
+exec 9> "$FQ_DIR/${ID}.lock"
+flock 9
+
 # Already fetched (e.g. by a prefetch): every file in the manifest still has its md5 -> done.
 if [[ -s "$man" ]]; then
   ok=1
