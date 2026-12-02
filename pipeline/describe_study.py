@@ -193,6 +193,8 @@ def main() -> None:
           f"- Correlation across the {len(ids)} samples between PP_2628 sense and tssM3 antisense "
           f"(normalised): Spearman ρ = {rho:.2f}, Pearson r on log2(x + 1) = {pear:.2f} "
           "(descriptive).", ""]
+    if (out / "NOTES.md").exists():
+        md += ["Interpretation: `NOTES.md`.", ""]
     (out / "SUMMARY.md").write_text("\n".join(md))
     print("\n".join(md))
 

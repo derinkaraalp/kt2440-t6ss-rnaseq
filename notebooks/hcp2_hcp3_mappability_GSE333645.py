@@ -1,4 +1,7 @@
 # %% [markdown]
+# > **Superseded (2026-12-02, task T4).** GSE333645 now goes through the repository pipeline from the ENA FASTQ files: see `results/GSE333645/SUMMARY.md` (`pipeline/run_study.sh`, `pipeline/describe_study.py`, `pipeline/readthrough.py`). The earlier audit's hcp3 counts (R2 reads, proper pairs, MAPQ ≥ 10, sense/antisense) are reproduced exactly in all six samples, and hcp2/hcp3 sense/antisense counts with all reads vs MAPQ ≥ 10 are in `results/GSE333645/hcp2_hcp3.tsv`. Not redone by the pipeline: the sequence identity and read-window uniqueness checks (items 1–2 below) and the AS = XS tie rate (item 3). Run this notebook only if those are needed.
+
+# %% [markdown]
 # # hcp2 / hcp3 ayrışma testi — GSE333645
 #
 # **Soru.** Hcp2 (K2, PP_4082) ve Hcp3 (K3, PP_2615) protein düzeyinde %99.4 özdeş ve ikisi de 516 bp. Kısa okumalar bu iki lokus arasında ayrışabiliyor mu? Ayrışmıyorsa K2/K3 hcp karşılaştırmaları ve hcp3'ün "antisense baskın" sonucu yeniden yorumlanmalı.

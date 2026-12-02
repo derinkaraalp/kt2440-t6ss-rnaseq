@@ -1,0 +1,86 @@
+
+        ==========     _____ _    _ ____  _____  ______          _____  
+        =====         / ____| |  | |  _ \|  __ \|  ____|   /\   |  __ \ 
+          =====      | (___ | |  | | |_) | |__) | |__     /  \  | |  | |
+            ====      \___ \| |  | |  _ <|  _  /|  __|   / /\ \ | |  | |
+              ====    ____) | |__| | |_) | | \ \| |____ / ____ \| |__| |
+        ==========   |_____/ \____/|____/|_|  \_\______/_/    \_\_____/
+	  v2.0.6
+
+//========================== featureCounts setting ===========================\\
+||                                                                            ||
+||             Input files : 6 BAM files                                      ||
+||                                                                            ||
+||                           SRR38883650.bam                                  ||
+||                           SRR38883649.bam                                  ||
+||                           SRR38883648.bam                                  ||
+||                           SRR38883647.bam                                  ||
+||                           SRR38883646.bam                                  ||
+||                           SRR38883645.bam                                  ||
+||                                                                            ||
+||             Output file : fc_s0.txt                                        ||
+||                 Summary : fc_s0.txt.summary                                ||
+||              Paired-end : yes                                              ||
+||        Count read pairs : yes                                              ||
+||              Annotation : annotation.gff (GTF)                             ||
+||      Dir for temp files : results/GSE333645/counts                         ||
+||                                                                            ||
+||                 Threads : 4                                                ||
+||                   Level : meta-feature level                               ||
+||      Multimapping reads : not counted                                      ||
+|| Multi-overlapping reads : not counted                                      ||
+||   Min overlapping bases : 1                                                ||
+||                                                                            ||
+\\============================================================================//
+
+//================================= Running ==================================\\
+||                                                                            ||
+|| Load annotation file annotation.gff ...                                    ||
+||    Features : 5719                                                         ||
+||    Meta-features : 5719                                                    ||
+||    Chromosomes/contigs : 1                                                 ||
+||                                                                            ||
+|| Process BAM file SRR38883650.bam...                                        ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 10545454                                             ||
+||    Successfully assigned alignments : 9499866 (90.1%)                      ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR38883649.bam...                                        ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 15981091                                             ||
+||    Successfully assigned alignments : 14684429 (91.9%)                     ||
+||    Running time : 0.23 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR38883648.bam...                                        ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 16666724                                             ||
+||    Successfully assigned alignments : 15153883 (90.9%)                     ||
+||    Running time : 0.26 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR38883647.bam...                                        ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 16812052                                             ||
+||    Successfully assigned alignments : 15233046 (90.6%)                     ||
+||    Running time : 0.23 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR38883646.bam...                                        ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 15273264                                             ||
+||    Successfully assigned alignments : 13873119 (90.8%)                     ||
+||    Running time : 0.18 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRR38883645.bam...                                        ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 15151341                                             ||
+||    Successfully assigned alignments : 13720083 (90.6%)                     ||
+||    Running time : 0.20 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "results/GSE333645/count  ||
+|| s/fc_s0.txt.summary"                                                       ||
+||                                                                            ||
+\\============================================================================//
+
