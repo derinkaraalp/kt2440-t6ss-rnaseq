@@ -57,4 +57,12 @@ if [[ ! -s "$CNT/fc_s${s}_Q10.txt.summary" ]]; then
   echo "[count] featureCounts -s $s -Q 10"
   fc "$CNT/fc_s${s}_Q10.txt" -s "$s" -Q 10
 fi
+# stranded: the opposite strand at MAPQ >= 10 too (antisense counts of near-identical paralogs)
+if [[ "$s" != "0" ]]; then
+  a=$((3 - s))
+  if [[ ! -s "$CNT/fc_s${a}_Q10.txt.summary" ]]; then
+    echo "[count] featureCounts -s $a -Q 10 (antisense)"
+    fc "$CNT/fc_s${a}_Q10.txt" -s "$a" -Q 10
+  fi
+fi
 echo "[count] done; strandedness call: -s $s"
