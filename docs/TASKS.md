@@ -1,6 +1,11 @@
 # Tasks
 
-## T1 — GSE281821 recount with strandedness check  (ACTIVE)
+## T1 — GSE281821 recount with strandedness check  (DONE 2026-12-02)
+
+Result: `results/GSE281821/SUMMARY.md` and `results/GSE281821/NOTES.md`. Library is reverse
+stranded (-s 2); the earlier -s 0 run is reproduced exactly at `-t gene`; the tssM3 'up' signal
+was antisense (read-through from the convergent PP_2628). Follow-up checks:
+`pipeline/strand_checks.py results/GSE281821 config/GSE281821_samples.tsv`.
 
 **Why.** The earlier independent count used `featureCounts -s 0` without checking the library
 type, and `-t gene`, which dropped RefSeq pseudogenes (tssC2 PP_4075, vgrG2 PP_4083, hcp4
@@ -36,3 +41,6 @@ K2/K3 genes may be measuring antisense transcription. hcp2/hcp3 also need a MAPQ
 - T3 — Email to João: SRX2012748 bookkeeping, ALE cross-study contrast (A6-specific signal),
   GSE281821 provenance, hcp2/hcp3 cross-mapping result.
 - T4 — Heatmap from the GSE333645 BigWigs after QC; compare with João's heatmap.
+- T5 (proposed) — tssM3 / PP_2628 antisense: check whether the tssM3 signal in GSE333645 and in
+  João's 126-sample package (unstranded TPM?) is also antisense read-through from PP_2628.
+  Add to the T3 email.

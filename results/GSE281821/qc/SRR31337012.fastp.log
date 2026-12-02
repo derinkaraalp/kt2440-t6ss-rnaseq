@@ -1,0 +1,47 @@
+Detecting adapter sequence for read1...
+No adapter detected for read1
+
+Detecting adapter sequence for read2...
+No adapter detected for read2
+
+Read1 before filtering:
+total reads: 5155058
+total bases: 378848174
+Q20 bases: 347177456(91.6403%)
+Q30 bases: 333099346(87.9242%)
+
+Read2 before filtering:
+total reads: 5155058
+total bases: 378575422
+Q20 bases: 348502373(92.0563%)
+Q30 bases: 334865002(88.454%)
+
+Read1 after filtering:
+total reads: 4954541
+total bases: 364117339
+Q20 bases: 337139728(92.591%)
+Q30 bases: 324118925(89.015%)
+
+Read2 after filtering:
+total reads: 4954541
+total bases: 363838067
+Q20 bases: 339772075(93.3855%)
+Q30 bases: 327338471(89.9682%)
+
+Filtering result:
+reads passed filter: 9909082
+reads failed due to low quality: 400694
+reads failed due to too many N: 340
+reads failed due to too short: 0
+reads with adapter trimmed: 3736
+bases trimmed due to adapters: 50705
+
+Duplication rate: 30.9188%
+
+Insert size peak (evaluated by paired-end reads): 113
+
+JSON report: results/GSE281821/qc/SRR31337012.fastp.json
+HTML report: results/GSE281821/qc/SRR31337012.fastp.html
+
+fastp -i data/fastq/SRR31337012_1.fastq.gz -I data/fastq/SRR31337012_2.fastq.gz -o data/fastq/SRR31337012_1.trim.fastq.gz -O data/fastq/SRR31337012_2.trim.fastq.gz --detect_adapter_for_pe --thread 4 --json results/GSE281821/qc/SRR31337012.fastp.json --html results/GSE281821/qc/SRR31337012.fastp.html 
+fastp v0.23.4, time used: 22 seconds
