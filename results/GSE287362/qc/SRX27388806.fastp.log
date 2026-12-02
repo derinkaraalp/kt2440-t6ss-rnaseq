@@ -1,0 +1,30 @@
+Detecting adapter sequence for read1...
+CTGTAAGCCTGTGAAGGTGAGTTGAGAAGCTTGCTGGAGGTATCAGAAGTGCGAATGCTG
+
+Read1 before filtering:
+total reads: 12001190
+total bases: 612060690
+Q20 bases: 603821561(98.6539%)
+Q30 bases: 582004068(95.0893%)
+
+Read1 after filtering:
+total reads: 11914158
+total bases: 606333931
+Q20 bases: 598385841(98.6892%)
+Q30 bases: 576741947(95.1195%)
+
+Filtering result:
+reads passed filter: 11914158
+reads failed due to low quality: 6552
+reads failed due to too many N: 33
+reads failed due to too short: 80447
+reads with adapter trimmed: 140509
+bases trimmed due to adapters: 5865588
+
+Duplication rate (may be overestimated since this is SE data): 76.5116%
+
+JSON report: results/GSE287362/qc/SRX27388806.fastp.json
+HTML report: results/GSE287362/qc/SRX27388806.fastp.html
+
+fastp -i data/fastq/SRR32039397.fastq.gz -o data/fastq/SRR32039397.trim.fastq.gz --thread 4 --json results/GSE287362/qc/SRX27388806.fastp.json --html results/GSE287362/qc/SRX27388806.fastp.html 
+fastp v0.23.4, time used: 18 seconds
