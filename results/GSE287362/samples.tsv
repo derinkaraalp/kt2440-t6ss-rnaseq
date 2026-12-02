@@ -1,0 +1,9 @@
+sample	study	group	runs	layout	read_count	instrument	title
+SRX27388800	GSE287362	Liquid_M9_citrate_12h_control	SRR32039403	SINGLE	14962091	Illumina HiSeq 2500	Pseudomonas putida KT2440, liquid media, 12 hours, rep1
+SRX27388801	GSE287362	Liquid_M9_citrate_12h_control	SRR32039402	SINGLE	14488551	Illumina HiSeq 2500	Pseudomonas putida KT2440, liquid media, 12 hours, rep2
+SRX27388804	GSE287362	Liquid_M9_citrate_24h_control	SRR32039399	SINGLE	12468214	Illumina HiSeq 2500	Pseudomonas putida KT2440, liquid media, 24 hours, rep1
+SRX27388805	GSE287362	Liquid_M9_citrate_24h_control	SRR32039398	SINGLE	12579146	Illumina HiSeq 2500	Pseudomonas putida KT2440, liquid media, 24 hours, rep2
+SRX27388802	GSE287362	Solid_surface_M9_citrate_12h	SRR32039401	SINGLE	15652042	Illumina HiSeq 2500	Pseudomonas putida KT2440, solid media, 12 hours, rep1
+SRX27388803	GSE287362	Solid_surface_M9_citrate_12h	SRR32039400	SINGLE	15659539	Illumina HiSeq 2500	Pseudomonas putida KT2440, solid media, 12 hours, rep2
+SRX27388806	GSE287362	Solid_surface_M9_citrate_24h	SRR32039397	SINGLE	12001190	Illumina HiSeq 2500	Pseudomonas putida KT2440, solid media, 24 hours, rep1
+SRX27388807	GSE287362	Solid_surface_M9_citrate_24h	SRR32039396	SINGLE	17174482	Illumina HiSeq 2500	Pseudomonas putida KT2440, solid media, 24 hours, rep2
