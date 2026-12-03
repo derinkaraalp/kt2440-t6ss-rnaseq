@@ -1,0 +1,15 @@
+Status	data/bam/GSE118554/SRX4552613.bam	data/bam/GSE118554/SRX4552614.bam	data/bam/GSE118554/SRX4552615.bam	data/bam/GSE118554/SRX4552619.bam	data/bam/GSE118554/SRX4552620.bam	data/bam/GSE118554/SRX4552621.bam
+Assigned	137290	132638	173071	114911	144239	77305
+Unassigned_Unmapped	197936	158185	207170	155216	48778	53612
+Unassigned_Read_Type	0	0	0	0	0	0
+Unassigned_Singleton	0	0	0	0	0	0
+Unassigned_MappingQuality	52122008	53593926	63613336	63589122	19249086	20435068
+Unassigned_Chimera	0	0	0	0	0	0
+Unassigned_FragmentLength	0	0	0	0	0	0
+Unassigned_Duplicate	0	0	0	0	0	0
+Unassigned_MultiMapping	0	0	0	0	0	0
+Unassigned_Secondary	0	0	0	0	0	0
+Unassigned_NonSplit	0	0	0	0	0	0
+Unassigned_NoFeatures	5304184	4609041	7009487	6487922	1599917	1389724
+Unassigned_Overlapping_Length	0	0	0	0	0	0
+Unassigned_Ambiguity	2629	2507	3357	2359	2933	1665

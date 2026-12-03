@@ -1,0 +1,15 @@
+9026748 reads; of these:
+  9026748 (100.00%) were paired; of these:
+    531800 (5.89%) aligned concordantly 0 times
+    7868511 (87.17%) aligned concordantly exactly 1 time
+    626437 (6.94%) aligned concordantly >1 times
+    ----
+    531800 pairs aligned concordantly 0 times; of these:
+      427214 (80.33%) aligned discordantly 1 time
+    ----
+    104586 pairs aligned 0 times concordantly or discordantly; of these:
+      209172 mates make up the pairs; of these:
+        80475 (38.47%) aligned 0 times
+        63148 (30.19%) aligned exactly 1 time
+        65549 (31.34%) aligned >1 times
+99.55% overall alignment rate

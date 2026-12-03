@@ -1,0 +1,15 @@
+Status	data/bam/GSE333645/SRR38883650.bam	data/bam/GSE333645/SRR38883649.bam	data/bam/GSE333645/SRR38883648.bam	data/bam/GSE333645/SRR38883647.bam	data/bam/GSE333645/SRR38883646.bam	data/bam/GSE333645/SRR38883645.bam
+Assigned	9241375	14246595	14709355	14793874	13491396	13333932
+Unassigned_Unmapped	39618	48691	47500	50911	15240	21248
+Unassigned_Read_Type	0	0	0	0	0	0
+Unassigned_Singleton	39739	57541	50449	54413	133525	102052
+Unassigned_MappingQuality	0	0	0	0	0	0
+Unassigned_Chimera	7867	11133	19429	16252	45242	36700
+Unassigned_FragmentLength	0	0	0	0	0	0
+Unassigned_Duplicate	0	0	0	0	0	0
+Unassigned_MultiMapping	0	0	0	0	0	0
+Unassigned_Secondary	0	0	0	0	0	0
+Unassigned_NonSplit	0	0	0	0	0	0
+Unassigned_NoFeatures	486572	779221	822362	808665	800679	927816
+Unassigned_Overlapping_Length	0	0	0	0	0	0
+Unassigned_Ambiguity	730283	837910	1017629	1087937	787182	729593

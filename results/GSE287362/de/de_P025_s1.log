@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.08 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.17 seconds.
+
+Fitting LFCs...
+... done in 0.72 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.35 seconds.
+
+Log2 fold change & Wald test p-value: group Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control
+              baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                        
+PP_RS00005   71.854650        0.034631  0.539220  0.064225  0.948791  0.976764
+PP_RS00010   48.335622        0.548107  0.584809  0.937241  0.348634  0.595448
+PP_RS00015   56.242566        0.335803  0.550185  0.610347  0.541632  0.752814
+PP_RS00020  246.014958        1.344538  0.494185  2.720719  0.006514  0.040648
+PP_RS00025  179.106237       -0.623627  0.460278 -1.354890  0.175453  0.395261
+...                ...             ...       ...       ...       ...       ...
+PP_RS28225  238.337721        0.282695  0.447588  0.631596  0.527651  0.742977
+PP_RS28230  118.673495        0.134712  0.488206  0.275932  0.782600  0.901785
+PP_RS28235   21.054872        0.942214  0.724622  1.300283  0.193504  0.421358
+PP_RS28240   92.136298        0.867061  0.511105  1.696444  0.089802  0.262092
+PP_RS28245   93.519640        1.806305  0.521252  3.465320  0.000530  0.006080
+
+[5556 rows x 6 columns]
+[deseq2:P025_s1] Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control; genes tested 5556 of 5719; padj<0.05: 864; size factors {'SRX27388800': 0.8717, 'SRX27388801': 1.1442, 'SRX27388802': 1.4643, 'SRX27388803': 0.7074}
+[deseq2:P025_s1] wrote results/GSE287362/de/de_P025_s1.tsv

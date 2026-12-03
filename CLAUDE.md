@@ -58,10 +58,12 @@
 ## Repository layout
 ```
 config/      sample sheets; t6ss_targets.tsv (59 T6SS genes/effectors + earlier results)
-pipeline/    get_reference.sh, run_sample.sh, count.sh, infer_strand.py, deseq2.py,
-             summarize.py, run_all.sh (orchestrator; every step is resumable)
+pipeline/    get_reference.sh, fetch_fastq.sh, run_sample.sh (paired/single-end, SRR or SRX),
+             count.sh, infer_strand.py, deseq2.py, summarize.py, run_study.sh, run_all.sh
+             (orchestrator; every step is resumable); strand_checks.py, readthrough.py,
+             tssM3_only.py + run_tssM3_only.sh (T2), describe_study.py (T4)
 setup/       cloud_setup.sh (apt: bowtie2 samtools subread fastp; venv /opt/t6ss-venv)
-tests/       run_test.sh: offline synthetic end-to-end test (~1 min)
+tests/       run_test.sh: offline synthetic end-to-end test, paired + single-end (~2 min)
 results/     committed outputs (small tables, QC, SUMMARY.md)
 notebooks/   Colab notebooks (run by the owner)
 docs/        TASKS.md (current task and backlog)

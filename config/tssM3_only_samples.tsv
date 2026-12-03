@@ -1,0 +1,27 @@
+sample	study	group	runs	layout	read_count	instrument	title
+SRX4552613	GSE118554	Citrate_sole_carbon	SRR7693534,SRR7693535	SINGLE	57982776	Illumina HiSeq 2000	Cit1
+SRX4552614	GSE118554	Citrate_sole_carbon	SRR7693536,SRR7693537	SINGLE	58705659	Illumina HiSeq 2000	Cit2
+SRX4552615	GSE118554	Citrate_sole_carbon	SRR7693538,SRR7693539	SINGLE	71184603	Illumina HiSeq 2000	Cit3
+SRX4552619	GSE118554	Glucose_sole_carbon_control	SRR7693546,SRR7693547	SINGLE	70657144	Illumina HiSeq 2000	Glu1
+SRX4552620	GSE118554	Glucose_sole_carbon_control	SRR7693548,SRR7693549	SINGLE	21089297	Illumina HiSeq 2000	Glu2
+SRX4552621	GSE118554	Glucose_sole_carbon_control	SRR7693550,SRR7693551	SINGLE	21996209	Illumina HiSeq 2000	Glu3
+SRX8245732	GSE149827	Evolved_glucose_M9	SRR11684967	PAIRED	10945503	NextSeq 500	evolved Pseudomonas putida KT2440 in the glucose M9 (rep 1)
+SRX8245733	GSE149827	Evolved_glucose_M9	SRR11684968	PAIRED	12043970	NextSeq 500	evolved Pseudomonas putida KT2440 in the glucose M9 (rep 2)
+SRX8245724	GSE149827	WT_glucose_M9_TEA_hydrogen_sulfate	SRR11684959	PAIRED	10079456	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 supplemented with 2 g/L triethylamine hydrogen sulfate (rep 1)
+SRX8245725	GSE149827	WT_glucose_M9_TEA_hydrogen_sulfate	SRR11684960	PAIRED	8961587	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 supplemented with 2 g/L triethylamine hydrogen sulfate (rep 2)
+SRX8245718	GSE149827	WT_glucose_M9_external_reference	SRR11684953	PAIRED	9040990	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 (rep 1)
+SRX8245719	GSE149827	WT_glucose_M9_external_reference	SRR11684954	PAIRED	9044936	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 (rep 2)
+SRX8245720	GSE149827	WT_glucose_M9_external_reference	SRR11684955	PAIRED	13080210	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 (rep 3)
+SRX8245721	GSE149827	WT_glucose_M9_external_reference	SRR11684956	PAIRED	11907587	NextSeq 500	wildtype Pseudomonas putida KT2440 in the glucose M9 (rep 4)
+SRX17737873	GSE214391	LB_control	SRR21742287	SINGLE	16880349	Illumina HiSeq 2000	KT2440 LB (replicate 1)
+SRX17737874	GSE214391	LB_control	SRR21742286	SINGLE	17354534	Illumina HiSeq 2000	KT2440 LB (replicate 2)
+SRX17737871	GSE214391	Selenite_1mM_1h	SRR21742289	SINGLE	18414429	Illumina HiSeq 2000	KT2440 LB 1 mM selenite (replicate 1)
+SRX17737872	GSE214391	Selenite_1mM_1h	SRR21742288	SINGLE	17933130	Illumina HiSeq 2000	KT2440 LB 1 mM selenite (replicate 2)
+SRX27388800	GSE287362	Liquid_M9_citrate_12h_control	SRR32039403	SINGLE	14962091	Illumina HiSeq 2500	Pseudomonas putida KT2440, liquid media, 12 hours, rep1
+SRX27388801	GSE287362	Liquid_M9_citrate_12h_control	SRR32039402	SINGLE	14488551	Illumina HiSeq 2500	Pseudomonas putida KT2440, liquid media, 12 hours, rep2
+SRX27388804	GSE287362	Liquid_M9_citrate_24h_control	SRR32039399	SINGLE	12468214	Illumina HiSeq 2500	Pseudomonas putida KT2440, liquid media, 24 hours, rep1
+SRX27388805	GSE287362	Liquid_M9_citrate_24h_control	SRR32039398	SINGLE	12579146	Illumina HiSeq 2500	Pseudomonas putida KT2440, liquid media, 24 hours, rep2
+SRX27388802	GSE287362	Solid_surface_M9_citrate_12h	SRR32039401	SINGLE	15652042	Illumina HiSeq 2500	Pseudomonas putida KT2440, solid media, 12 hours, rep1
+SRX27388803	GSE287362	Solid_surface_M9_citrate_12h	SRR32039400	SINGLE	15659539	Illumina HiSeq 2500	Pseudomonas putida KT2440, solid media, 12 hours, rep2
+SRX27388806	GSE287362	Solid_surface_M9_citrate_24h	SRR32039397	SINGLE	12001190	Illumina HiSeq 2500	Pseudomonas putida KT2440, solid media, 24 hours, rep1
+SRX27388807	GSE287362	Solid_surface_M9_citrate_24h	SRR32039396	SINGLE	17174482	Illumina HiSeq 2500	Pseudomonas putida KT2440, solid media, 24 hours, rep2

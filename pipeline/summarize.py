@@ -64,6 +64,15 @@ def cluster_of(tag: str) -> str:
     return next((k for k, (lo, hi) in CLUSTERS.items() if lo <= n <= hi), "")
 
 
+def is_paired(out: Path, sample: str) -> bool:
+    """Paired-end if flagstat reports reads 'paired in sequencing' (True when flagstat is missing)."""
+    fs = out / f"qc/{sample}.flagstat.txt"
+    if not fs.exists():
+        return True
+    m = re.search(r"^(\d+) \+ \d+ paired in sequencing", fs.read_text(), re.M)
+    return bool(m and int(m.group(1)) > 0)
+
+
 def qc_table(out: Path, ids: list[str], call: str) -> pd.DataFrame:
     rows = []
     summ = {s: pd.read_csv(out / f"counts/fc_s{s}.txt.summary", sep="\t", index_col=0)
@@ -72,18 +81,30 @@ def qc_table(out: Path, ids: list[str], call: str) -> pd.DataFrame:
         df.columns = [Path(c).name.removesuffix(".bam") for c in df.columns]
     for i in ids:
         r = {"sample": i}
-        fj = out / f"qc/{i}.fastp.json"
-        if fj.exists():
-            j = json.loads(fj.read_text())["summary"]
-            r["read_pairs_raw"] = j["before_filtering"]["total_reads"] // 2
-            r["read_pairs_trimmed"] = j["after_filtering"]["total_reads"] // 2
+        paired = is_paired(out, i)
+        # one fastp JSON per run: qc/<ID>.fastp.json (one run) or qc/<ID>.<RUN>.fastp.json
+        js = sorted(out.glob(f"qc/{i}.fastp.json")) or sorted(out.glob(f"qc/{i}.*.fastp.json"))
+        if js:
+            sm = [json.loads(f.read_text())["summary"] for f in js]
+            raw = sum(j["before_filtering"]["total_reads"] for j in sm)
+            trm = sum(j["after_filtering"]["total_reads"] for j in sm)
+            if paired:
+                r["read_pairs_raw"], r["read_pairs_trimmed"] = raw // 2, trm // 2
+            else:
+                r["reads_raw"], r["reads_trimmed"] = raw, trm
+            if len(js) > 1:
+                r["runs"] = len(js)
         bl = out / f"qc/{i}.bowtie2.log"
         if bl.exists():
             txt = bl.read_text()
             m = re.search(r"([\d.]+)% overall alignment rate", txt)
             r["bowtie2_overall_%"] = float(m.group(1)) if m else np.nan
-            m = re.search(r"\(([\d.]+)%\) aligned concordantly exactly 1 time", txt)
-            r["concordant_1x_%"] = float(m.group(1)) if m else np.nan
+            if paired:
+                m = re.search(r"\(([\d.]+)%\) aligned concordantly exactly 1 time", txt)
+                r["concordant_1x_%"] = float(m.group(1)) if m else np.nan
+            else:
+                m = re.search(r"\(([\d.]+)%\) aligned exactly 1 time", txt)
+                r["aligned_1x_%"] = float(m.group(1)) if m else np.nan
         for s, df in summ.items():
             tot = df[i].sum()
             r[f"assigned_s{s}_%"] = round(100 * df.loc["Assigned", i] / tot, 2) if tot else np.nan

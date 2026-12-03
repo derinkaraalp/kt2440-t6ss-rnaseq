@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.05 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.13 seconds.
+
+Fitting LFCs...
+... done in 0.65 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.31 seconds.
+
+Log2 fold change & Wald test p-value: group Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control
+              baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                  ...                            
+PP_RS00005   76.992301        0.390401  ...  3.156628e-01  4.907387e-01
+PP_RS00010   80.297313        1.123953  ...  5.223684e-03  2.037198e-02
+PP_RS00015   69.719572        0.253635  ...  5.517062e-01  7.047286e-01
+PP_RS00020  414.219710        1.328504  ...  1.341219e-05  1.155750e-04
+PP_RS00025  187.778655       -0.723262  ...  3.407446e-02  9.474668e-02
+...                ...             ...  ...           ...           ...
+PP_RS28225  243.185151        1.098861  ...  6.141836e-04  3.306461e-03
+PP_RS28230  151.684787        1.325656  ...  2.135026e-04  1.332032e-03
+PP_RS28235   52.275408        0.729135  ...  1.087908e-01  2.317949e-01
+PP_RS28240  235.162525        2.253600  ...  6.179799e-11  1.494024e-09
+PP_RS28245  267.062513        3.567181  ...  3.221204e-22  3.738028e-20
+
+[5662 rows x 6 columns]
+[deseq2:P026_s0] Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control; genes tested 5662 of 5719; padj<0.05: 1627; size factors {'SRX27388804': 0.8114, 'SRX27388805': 0.6345, 'SRX27388806': 1.1316, 'SRX27388807': 1.7563}
+[deseq2:P026_s0] wrote results/GSE287362/de/de_P026_s0.tsv

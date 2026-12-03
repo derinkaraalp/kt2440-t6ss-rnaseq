@@ -1,6 +1,7 @@
 # Tasks
 
-Active: **T2 → T3 → T4**, in this order. Commit and push after each task, so finished work is
+Active: none. T2, T3 and T4 were done on 2026-12-02 (see Done); the task descriptions are kept
+below for reference. Commit and push after each task, so finished work is
 saved even if the session stops. If one dataset or step cannot be done (download blocked, data
 not on ENA, unexpected format), write down why, skip it, and continue with the rest.
 At the end, one short Turkish report to the owner covering all three tasks.
@@ -12,7 +13,7 @@ hypothesis: transcription read-through past the PP_2628 stop codon into tssM3. I
 126-sample package (unstranded, TPM-based) six contrasts show tssM3 up on its own; his package
 contains no PP_2628 values. See `results/GSE281821/NOTES.md`.
 
-## T2 — the "tssM3-only" contrasts: is PP_2628 up as well?  (ACTIVE, 1st)
+## T2 — the "tssM3-only" contrasts: is PP_2628 up as well?  (DONE 2026-12-02)
 
 Contrasts and João's values: `config/tssM3_only_contrasts.tsv` (P013, P016, P020, P021, P025,
 P026; 26 distinct SRX). P016 and P020 share the same four controls. João's log2FC is
@@ -43,7 +44,7 @@ direction and rough size with ours, not exact values.
 (log2FC > 1) fits read-through; tssM3 up while PP_2628 is flat argues against it for that
 contrast. If a study is stranded, the sense/antisense split decides it directly.
 
-## T3 — test read-through directly in GSE281821  (ACTIVE, 2nd)
+## T3 — test read-through directly in GSE281821  (DONE 2026-12-02)
 
 BAMs from T1 were on a temporary VM; regenerate them with `bash pipeline/run_sample.sh <SRR>
 results/GSE281821` (resumes, md5-checked; QC files will be rewritten — keep the committed ones
@@ -65,7 +66,7 @@ strand = the strand of R2; minus-strand fragments = PP_2628 sense = tssM3 antise
    a point inside tssM3 (suggests a separate antisense promoter)? Say which way the data point
    and what remains uncertain.
 
-## T4 — GSE333645 through the same pipeline  (ACTIVE, 3rd)
+## T4 — GSE333645 through the same pipeline  (DONE 2026-12-02)
 
 Samples: `config/GSE333645_samples.tsv` (Gluconate, RBDO, R3HB × 2; stranded RF by RSeQC
 95.8–98.4 %). FASTQ from ENA. n = 2 per condition: descriptive only, no significance tests.
@@ -96,9 +97,24 @@ superseded in its first cell or in the README if the results agree).
 - T1 — GSE281821 recount with strandedness check (2026-12-02). Reverse stranded (-s 2); the
   earlier -s 0 run reproduced exactly at `-t gene`; tssM3 'up' was antisense; hcp2, hcp3, Tke4
   down more strongly at -s 2. `results/GSE281821/SUMMARY.md`, `NOTES.md`.
+- T2 — tssM3-only contrasts (2026-12-02). All four studies are stranded (GSE287362 forward,
+  the others reverse). P013, P016, P020, P021: tssM3 up with PP_2628 up (+1.4 to +3.9), and the
+  rise is antisense (sense +0.25 to -0.44) -> read-through. P025, P026 (GSE287362): PP_2628 flat;
+  the tssM3 rise is one sense read stack at 3,005,146 (66-68 % of reads; without it +0.31/+0.50).
+  `results/tssM3_only/SUMMARY.md`. Pipeline now handles single-end and multi-run samples.
+- T3 — read-through test in GSE281821 (2026-12-02). Minus-strand coverage continues across the
+  PP_2628 stop and fades within ~1 kb of tssM3; stop-crossing fragments scale with PP_2628
+  (ratio 0.107 WT vs 0.102 ppGpp0) -> read-through. `results/GSE281821/NOTES.md` section 8.
+- T4 — GSE333645 (2026-12-02). -s 2; audit reproduced exactly; hcp2/hcp3 ~98 % antisense,
+  ~40 % of antisense pairs kept at MAPQ >= 10; tssM3 antisense follows PP_2628 (highest in RBDO),
+  plus a PP_2628-independent antisense component. `results/GSE333645/SUMMARY.md`, `NOTES.md`.
+  The Colab notebook is marked as superseded.
 
 ## Backlog (not started)
 - T5 — Email to João (owner, with chat Claude): a draft exists; update it with T2–T4 before
   sending. Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control,
   DESeq2 offer.
 - T6 — Heatmap from the GSE333645 BigWigs after QC; compare with João's heatmap.
+- T7 (proposed) — Two features found in T2/T4, not explained yet: the sense read stack at
+  3,005,146 inside tssM3 on solid surface (GSE287362), and the PP_2628-independent antisense
+  peak at 3,005.2-3,005.5 kb (GSE333645). Check them in other stranded datasets.

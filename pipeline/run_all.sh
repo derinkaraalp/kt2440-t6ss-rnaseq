@@ -19,15 +19,8 @@ fi
 export PY
 mkdir -p "$OUT" logs
 
-echo "== reference"; bash pipeline/get_reference.sh "$REF_DIR"
-
-echo "== samples"
-for id in $(tail -n +2 "$SAMPLES" | cut -f1); do
-  echo "-- $id  (free disk: $(df -h . | awk 'NR==2{print $4}'))"
-  bash pipeline/run_sample.sh "$id" "$OUT" "$REF_DIR"
-done
-
-echo "== counting"; bash pipeline/count.sh "$SAMPLES" "$OUT" "$REF_DIR"
+# reference, samples (next one downloaded while the current one aligns), featureCounts
+REF_DIR="$REF_DIR" bash pipeline/run_study.sh "$SAMPLES" "$OUT"
 s=$(cat "$OUT/strandedness_call.txt")
 
 echo "== DESeq2"

@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.05 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.15 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.47 seconds.
+
+Fitting LFCs...
+... done in 0.82 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.38 seconds.
+
+Log2 fold change & Wald test p-value: group Selenite_1mM_1h vs LB_control
+                baseMean  log2FoldChange  ...         pvalue           padj
+Geneid                                    ...                              
+PP_RS00005   3325.244205       -0.252704  ...   7.476917e-04   2.249517e-03
+PP_RS00010   3200.369470       -0.079215  ...   2.811913e-01   4.092386e-01
+PP_RS00015   1626.909089        0.113996  ...   1.941969e-01   3.047343e-01
+PP_RS00020   4354.983749        0.331357  ...   9.855617e-07   4.366640e-06
+PP_RS00025   1599.181145       -0.099751  ...   2.424835e-01   3.639858e-01
+...                  ...             ...  ...            ...            ...
+PP_RS28225  12054.675596       -1.787379  ...  3.797219e-158  3.721940e-156
+PP_RS28230  15920.449386       -1.782645  ...  5.648636e-136  4.152490e-134
+PP_RS28235   9602.127018       -1.734725  ...  8.230988e-166  8.676704e-164
+PP_RS28240   4227.586146       -0.994935  ...   5.409184e-47   1.064124e-45
+PP_RS28245   1027.492936       -0.555109  ...   1.420939e-08   7.269949e-08
+
+[5698 rows x 6 columns]
+[deseq2:P021_s2] Selenite_1mM_1h vs LB_control; genes tested 5698 of 5719; padj<0.05: 2555; size factors {'SRX17737873': 0.9024, 'SRX17737874': 0.8793, 'SRX17737871': 1.1386, 'SRX17737872': 1.1169}
+[deseq2:P021_s2] wrote results/GSE214391/de/de_P021_s2.tsv

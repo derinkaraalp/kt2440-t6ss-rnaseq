@@ -1,0 +1,108 @@
+
+        ==========     _____ _    _ ____  _____  ______          _____  
+        =====         / ____| |  | |  _ \|  __ \|  ____|   /\   |  __ \ 
+          =====      | (___ | |  | | |_) | |__) | |__     /  \  | |  | |
+            ====      \___ \| |  | |  _ <|  _  /|  __|   / /\ \ | |  | |
+              ====    ____) | |__| | |_) | | \ \| |____ / ____ \| |__| |
+        ==========   |_____/ \____/|____/|_|  \_\______/_/    \_\_____/
+	  v2.0.6
+
+//========================== featureCounts setting ===========================\\
+||                                                                            ||
+||             Input files : 8 BAM files                                      ||
+||                                                                            ||
+||                           SRX27388800.bam                                  ||
+||                           SRX27388801.bam                                  ||
+||                           SRX27388804.bam                                  ||
+||                           SRX27388805.bam                                  ||
+||                           SRX27388802.bam                                  ||
+||                           SRX27388803.bam                                  ||
+||                           SRX27388806.bam                                  ||
+||                           SRX27388807.bam                                  ||
+||                                                                            ||
+||             Output file : fc_s2_Q10.txt                                    ||
+||                 Summary : fc_s2_Q10.txt.summary                            ||
+||              Paired-end : no                                               ||
+||        Count read pairs : no                                               ||
+||              Annotation : annotation.gff (GTF)                             ||
+||      Dir for temp files : results/GSE287362/counts                         ||
+||                                                                            ||
+||                 Threads : 4                                                ||
+||                   Level : meta-feature level                               ||
+||      Multimapping reads : not counted                                      ||
+|| Multi-overlapping reads : not counted                                      ||
+||   Min overlapping bases : 1                                                ||
+||                                                                            ||
+\\============================================================================//
+
+//================================= Running ==================================\\
+||                                                                            ||
+|| Load annotation file annotation.gff ...                                    ||
+||    Features : 5719                                                         ||
+||    Meta-features : 5719                                                    ||
+||    Chromosomes/contigs : 1                                                 ||
+||                                                                            ||
+|| Process BAM file SRX27388800.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 14820501                                             ||
+||    Successfully assigned alignments : 203975 (1.4%)                        ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX27388801.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 14427497                                             ||
+||    Successfully assigned alignments : 357704 (2.5%)                        ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX27388804.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 12401804                                             ||
+||    Successfully assigned alignments : 322174 (2.6%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX27388805.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 12502467                                             ||
+||    Successfully assigned alignments : 223145 (1.8%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX27388802.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 15641024                                             ||
+||    Successfully assigned alignments : 455586 (2.9%)                        ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX27388803.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 15654004                                             ||
+||    Successfully assigned alignments : 146666 (0.9%)                        ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX27388806.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 11914158                                             ||
+||    Successfully assigned alignments : 298588 (2.5%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX27388807.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 17164075                                             ||
+||    Successfully assigned alignments : 444716 (2.6%)                        ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "results/GSE287362/count  ||
+|| s/fc_s2_Q10.txt.summary"                                                   ||
+||                                                                            ||
+\\============================================================================//
+

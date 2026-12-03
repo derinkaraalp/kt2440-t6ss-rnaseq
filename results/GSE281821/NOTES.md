@@ -84,3 +84,57 @@ show no change.
 - Downloads for five of the six samples hit transient connection resets (and once an HTTP 500
   from the ENA API). `run_sample.sh` was simply re-run (resume + md5 check); all 12 FASTQ files
   passed md5. The pipeline itself was not changed for this.
+
+## 8. Read-through test at tssM3 / PP_2628 (task T3, 2026-12-02)
+`pipeline/readthrough.py results/GSE281821 config/GSE281821_samples.tsv --de results/GSE281821/de/de_s2.tsv`
+on the T1 BAMs (still on the VM, so not regenerated).
+- Fragments: properly paired, primary, both mates MAPQ ≥ 10. The library is RF, so fragment
+  strand = R2 strand.
+- Median fragment length is 190 bp (IQR 146–240; SRR31337013, inside PP_2628), so the profile
+  is smoothed by about ±100 bp around any boundary.
+- Outputs (`checks/`):
+  - `readthrough_fragments.tsv`: fragment classes per sample and strand
+  - `readthrough_windows.tsv`: mean normalised depth in fixed windows
+  - `readthrough_coverage.tsv`: 25 bp bins, normalised by DESeq2 size factors from `de/de_s2.tsv`
+  - `readthrough_coverage.png`
+
+Minus-strand fragments (PP_2628 sense = tssM3 antisense), per sample:
+
+| sample | group | inside PP_2628 | crossing the PP_2628 stop | of these spanning the whole gap | crossing / inside | gap depth / PP_2628 last 100 bp | tssM3 last 100 bp / PP_2628 end | tssM3 −600…−500 / PP_2628 end | plus-strand fragments crossing the stop |
+|---|---|---|---|---|---|---|---|---|---|
+| SRR31337015 | WT | 430 | 37 | 28 | 0.086 | 0.95 | 0.98 | 0.22 | 3 |
+| SRR31337016 | WT | 431 | 52 | 32 | 0.121 | 0.78 | 0.83 | 0.05 | 2 |
+| SRR31337012 | WT | 346 | 39 | 24 | 0.113 | 0.82 | 0.69 | 0.14 | 0 |
+| SRR31337013 | ppGpp0 | 3,139 | 350 | 212 | 0.112 | 0.81 | 0.80 | 0.20 | 0 |
+| SRR31337014 | ppGpp0 | 2,346 | 233 | 137 | 0.099 | 0.86 | 0.80 | 0.12 | 3 |
+| SRR31337017 | ppGpp0 | 2,135 | 206 | 139 | 0.096 | 0.92 | 0.94 | 0.22 | 2 |
+
+**What the data show:**
+- **Coverage continues past the PP_2628 stop.** Minus-strand depth in the 77 bp gap is
+  0.78–0.95 × the depth over the last 100 bp of PP_2628. It is still 0.69–0.98 × over the last
+  100 bp of tssM3. There is no drop at the stop codon.
+- **The signal fades gradually inside tssM3.** Depth falls to 0.05–0.22 × at 500–600 bp into
+  tssM3 and 0.02–0.13 × at 1.1–1.2 kb. The 5′ half of tssM3 is at background (≤ 0.02 ×). On the
+  log plot this is a smooth decline, with no step at any point inside tssM3.
+- **Fragments span the stop codon in proportion to PP_2628 expression.**
+  - 37–52 fragments per WT sample and 206–350 per mutant sample cross the PP_2628 stop.
+  - Most of them (60–76 %) start inside tssM3 and so cover the whole gap.
+  - The crossing / inside-PP_2628 ratio is the same in both groups: 0.107 (WT) and 0.102
+    (ppGpp0), although PP_2628 expression differs about 6-fold.
+  - Plus-strand fragments crossing the same point: 0–3 per sample.
+- **The plus strand (tssM3 sense) does not change.** It is highest at the tssM3 5′ end and
+  identical in WT and ppGpp0.
+
+**Conclusion.** The data point to read-through: PP_2628 transcription does not stop at its stop
+codon but continues across the gap and fades within about the first kilobase of tssM3
+(antisense). The alternative was a separate antisense promoter inside tssM3; that would give a
+sharp rise at one point inside tssM3 and few fragments across the PP_2628 stop. The data show
+neither. This fully accounts for the "tssM3 up in ppGpp0" signal of the unstranded counts.
+
+**Still uncertain:**
+- Coverage alone cannot tell read-through of the PP_2628 primary transcript from a long PP_2628
+  3′ UTR. Either way, there is no efficient terminator at the PP_2628 stop.
+- A weak extra promoter inside PP_2628 or the gap cannot be excluded. It would have to be
+  co-regulated with PP_2628 to keep the ratio constant.
+- The gradual decline inside tssM3 could be termination spread over a region, or 3′→5′ decay
+  of the RNA. This was not tested (no 3′-end mapping or transcript-end data).
