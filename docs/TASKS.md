@@ -1,6 +1,6 @@
 # Tasks
 
-Active: none. T2, T3 and T4 were done on 2026-12-02 (see Done); the task descriptions are kept
+Active: none. T2, T3 and T4 were done on 2026-12-02 and T7 on 2026-12-13 (see Done); the task descriptions are kept
 below for reference. Commit and push after each task, so finished work is
 saved even if the session stops. If one dataset or step cannot be done (download blocked, data
 not on ENA, unexpected format), write down why, skip it, and continue with the rest.
@@ -109,12 +109,14 @@ superseded in its first cell or in the README if the results agree).
   ~40 % of antisense pairs kept at MAPQ >= 10; tssM3 antisense follows PP_2628 (highest in RBDO),
   plus a PP_2628-independent antisense component. `results/GSE333645/SUMMARY.md`, `NOTES.md`.
   The Colab notebook is marked as superseded.
+- T7 — two signals inside tssM3, checked in all six stranded datasets (2026-12-13; chosen by
+  the owner from the backlog). The sense stack at 3,005,146 occurs only in GSE287362 (solid
+  surface; weaker in 24 h liquid). The minus-strand signal is a discrete ~185-225 nt antisense
+  RNA (5' ends 3,005,438 / 3,005,451-456, 3' ends 3,005,230-233 / 3,005,270-273), present in all
+  six datasets and not following PP_2628. `results/t7_signals/SUMMARY.md`, `NOTES.md`.
 
 ## Backlog (not started)
 - T5 — Email to João (owner, with chat Claude): a draft exists; update it with T2–T4 before
   sending. Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control,
   DESeq2 offer.
 - T6 — Heatmap from the GSE333645 BigWigs after QC; compare with João's heatmap.
-- T7 (proposed) — Two features found in T2/T4, not explained yet: the sense read stack at
-  3,005,146 inside tssM3 on solid surface (GSE287362), and the PP_2628-independent antisense
-  peak at 3,005.2-3,005.5 kb (GSE333645). Check them in other stranded datasets.

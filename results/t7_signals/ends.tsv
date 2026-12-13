@@ -1,0 +1,49 @@
+study	protocol	group	end	window	fragments with an end in window	most common positions (count)
+GSE281821	paired-end, -s 2	WT_KT2440tel	+5'	3,005,100-3,005,250	18.0	3,005,155 (3), 3,005,113 (2), 3,005,150 (1)
+GSE281821	paired-end, -s 2	WT_KT2440tel	-5'	3,005,400-3,005,500	15.0	3,005,456 (4), 3,005,439 (2), 3,005,441 (1)
+GSE281821	paired-end, -s 2	WT_KT2440tel	-3'	3,005,200-3,005,300	11.0	3,005,232 (4), 3,005,270 (2), 3,005,272 (2)
+GSE281821	paired-end, -s 2	ppGpp0_mutant	+5'	3,005,100-3,005,250	14.0	3,005,204 (2), 3,005,232 (2), 3,005,154 (1)
+GSE281821	paired-end, -s 2	ppGpp0_mutant	-5'	3,005,400-3,005,500	10.0	3,005,439 (3), 3,005,457 (1), 3,005,449 (1)
+GSE281821	paired-end, -s 2	ppGpp0_mutant	-3'	3,005,200-3,005,300	11.0	3,005,270 (4), 3,005,232 (3), 3,005,272 (2)
+GSE333645	paired-end, -s 2	Gluconate	+5'	3,005,100-3,005,250	52.0	3,005,146 (7), 3,005,123 (6), 3,005,166 (6)
+GSE333645	paired-end, -s 2	Gluconate	-5'	3,005,400-3,005,500	116.0	3,005,453 (26), 3,005,438 (19), 3,005,451 (13)
+GSE333645	paired-end, -s 2	Gluconate	-3'	3,005,200-3,005,300	75.0	3,005,271 (21), 3,005,263 (6), 3,005,273 (6)
+GSE333645	paired-end, -s 2	RBDO	+5'	3,005,100-3,005,250	60.0	3,005,158 (4), 3,005,168 (4), 3,005,201 (4)
+GSE333645	paired-end, -s 2	RBDO	-5'	3,005,400-3,005,500	77.0	3,005,455 (12), 3,005,453 (11), 3,005,454 (11)
+GSE333645	paired-end, -s 2	RBDO	-3'	3,005,200-3,005,300	60.0	3,005,231 (9), 3,005,271 (6), 3,005,232 (6)
+GSE333645	paired-end, -s 2	R3HB	+5'	3,005,100-3,005,250	54.0	3,005,166 (8), 3,005,114 (5), 3,005,156 (5)
+GSE333645	paired-end, -s 2	R3HB	-5'	3,005,400-3,005,500	91.0	3,005,454 (15), 3,005,451 (14), 3,005,448 (11)
+GSE333645	paired-end, -s 2	R3HB	-3'	3,005,200-3,005,300	83.0	3,005,230 (19), 3,005,257 (7), 3,005,229 (6)
+GSE149827	paired-end, -s 2	Evolved_glucose_M9	+5'	3,005,100-3,005,250	20.0	3,005,233 (3), 3,005,237 (2), 3,005,121 (2)
+GSE149827	paired-end, -s 2	Evolved_glucose_M9	-5'	3,005,400-3,005,500	9.0	3,005,438 (3), 3,005,451 (1), 3,005,443 (1)
+GSE149827	paired-end, -s 2	Evolved_glucose_M9	-3'	3,005,200-3,005,300	1.0	3,005,271 (1)
+GSE149827	paired-end, -s 2	WT_glucose_M9_TEA_hydrogen_sulfate	+5'	3,005,100-3,005,250	22.0	3,005,233 (4), 3,005,155 (2), 3,005,249 (2)
+GSE149827	paired-end, -s 2	WT_glucose_M9_TEA_hydrogen_sulfate	-5'	3,005,400-3,005,500	19.0	3,005,438 (6), 3,005,443 (4), 3,005,451 (2)
+GSE149827	paired-end, -s 2	WT_glucose_M9_TEA_hydrogen_sulfate	-3'	3,005,200-3,005,300	9.0	3,005,233 (6), 3,005,229 (1), 3,005,271 (1)
+GSE149827	paired-end, -s 2	WT_glucose_M9_external_reference	+5'	3,005,100-3,005,250	33.0	3,005,208 (5), 3,005,140 (3), 3,005,159 (2)
+GSE149827	paired-end, -s 2	WT_glucose_M9_external_reference	-5'	3,005,400-3,005,500	29.0	3,005,438 (9), 3,005,454 (4), 3,005,449 (3)
+GSE149827	paired-end, -s 2	WT_glucose_M9_external_reference	-3'	3,005,200-3,005,300	12.0	3,005,233 (2), 3,005,232 (2), 3,005,225 (1)
+GSE214391	single-end, -s 2	LB_control	+5'	3,005,100-3,005,250		not observable
+GSE214391	single-end, -s 2	LB_control	-5'	3,005,400-3,005,500		not observable
+GSE214391	single-end, -s 2	LB_control	-3'	3,005,200-3,005,300	24.0	3,005,233 (5), 3,005,222 (3), 3,005,229 (3)
+GSE214391	single-end, -s 2	Selenite_1mM_1h	+5'	3,005,100-3,005,250		not observable
+GSE214391	single-end, -s 2	Selenite_1mM_1h	-5'	3,005,400-3,005,500		not observable
+GSE214391	single-end, -s 2	Selenite_1mM_1h	-3'	3,005,200-3,005,300	77.0	3,005,233 (13), 3,005,232 (7), 3,005,271 (7)
+GSE118554	single-end, -s 2	Citrate_sole_carbon	+5'	3,005,100-3,005,250		not observable
+GSE118554	single-end, -s 2	Citrate_sole_carbon	-5'	3,005,400-3,005,500		not observable
+GSE118554	single-end, -s 2	Citrate_sole_carbon	-3'	3,005,200-3,005,300	22.0	3,005,233 (8), 3,005,273 (5), 3,005,271 (2)
+GSE118554	single-end, -s 2	Glucose_sole_carbon_control	+5'	3,005,100-3,005,250		not observable
+GSE118554	single-end, -s 2	Glucose_sole_carbon_control	-5'	3,005,400-3,005,500		not observable
+GSE118554	single-end, -s 2	Glucose_sole_carbon_control	-3'	3,005,200-3,005,300	11.0	3,005,233 (5), 3,005,271 (3), 3,005,238 (1)
+GSE287362	single-end, -s 1	Liquid_M9_citrate_12h_control	+5'	3,005,100-3,005,250	10.0	3,005,123 (2), 3,005,144 (2), 3,005,146 (2)
+GSE287362	single-end, -s 1	Liquid_M9_citrate_12h_control	-5'	3,005,400-3,005,500	13.0	3,005,454 (4), 3,005,445 (2), 3,005,455 (2)
+GSE287362	single-end, -s 1	Liquid_M9_citrate_12h_control	-3'	3,005,200-3,005,300		not observable
+GSE287362	single-end, -s 1	Liquid_M9_citrate_24h_control	+5'	3,005,100-3,005,250	60.0	3,005,146 (39), 3,005,144 (7), 3,005,245 (4)
+GSE287362	single-end, -s 1	Liquid_M9_citrate_24h_control	-5'	3,005,400-3,005,500	6.0	3,005,429 (2), 3,005,451 (1), 3,005,454 (1)
+GSE287362	single-end, -s 1	Liquid_M9_citrate_24h_control	-3'	3,005,200-3,005,300		not observable
+GSE287362	single-end, -s 1	Solid_surface_M9_citrate_12h	+5'	3,005,100-3,005,250	751.0	3,005,146 (524), 3,005,144 (104), 3,005,143 (29)
+GSE287362	single-end, -s 1	Solid_surface_M9_citrate_12h	-5'	3,005,400-3,005,500	17.0	3,005,458 (6), 3,005,460 (3), 3,005,405 (2)
+GSE287362	single-end, -s 1	Solid_surface_M9_citrate_12h	-3'	3,005,200-3,005,300		not observable
+GSE287362	single-end, -s 1	Solid_surface_M9_citrate_24h	+5'	3,005,100-3,005,250	1360.0	3,005,146 (957), 3,005,144 (170), 3,005,143 (47)
+GSE287362	single-end, -s 1	Solid_surface_M9_citrate_24h	-5'	3,005,400-3,005,500	12.0	3,005,458 (3), 3,005,484 (2), 3,005,420 (1)
+GSE287362	single-end, -s 1	Solid_surface_M9_citrate_24h	-3'	3,005,200-3,005,300		not observable
