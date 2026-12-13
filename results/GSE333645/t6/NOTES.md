@@ -23,8 +23,8 @@ Figure: `heatmap.png`. Values: `t6_values.tsv`. Tables: `SUMMARY.md`.
   - R3HB is close to Gluconate for K1. The largest changes there are tssC1 −0.98 and tssK1 −0.99.
 - **K2 and K3 are essentially silent on the sense strand.** Sense TPM is 0.1–18.6 (most below 2),
   and the median antisense share of their reads is 87 %.
-  - Unstranded, nine genes look expressed at TPM 5–19 while their sense TPM is below 1, with
-    92–99 % of their reads antisense: tssF2, tssG2, tssJ2, tssL2, hcp2, hcp3, tssL3, tssF3.
+  - Unstranded, eight K2/K3 genes look expressed at TPM 6–19 while their sense TPM is below 1,
+    with 92–99 % of their reads antisense: tssF2, tssG2, tssJ2, tssL2, hcp2, hcp3, tssL3, tssF3.
   - The orphan effector Tke10 looks the same way unstranded, but less extremely (sense TPM 3.5,
     31 % antisense).
   - So an unstranded heatmap of absolute expression would show these as expressed when it is
