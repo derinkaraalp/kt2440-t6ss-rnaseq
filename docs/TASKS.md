@@ -1,6 +1,6 @@
 # Tasks
 
-Active: none. T2, T3 and T4 were done on 2026-12-02 and T7 on 2026-12-13 (see Done); the task descriptions are kept
+Active: none. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13 (see Done); the task descriptions are kept
 below for reference. Commit and push after each task, so finished work is
 saved even if the session stops. If one dataset or step cannot be done (download blocked, data
 not on ENA, unexpected format), write down why, skip it, and continue with the rest.
@@ -114,9 +114,14 @@ superseded in its first cell or in the README if the results agree).
   surface; weaker in 24 h liquid). The minus-strand signal is a discrete ~185-225 nt antisense
   RNA (5' ends 3,005,438 / 3,005,451-456, 3' ends 3,005,230-233 / 3,005,270-273), present in all
   six datasets and not following PP_2628. `results/t7_signals/SUMMARY.md`, `NOTES.md`.
+- T6 — T6SS heatmap for GSE333645 (2026-12-13): 59 targets, João-style log2FC from unstranded
+  and sense-only counts, sense TPM and antisense share. K1 is the only expressed cluster (RBDO:
+  tssB1/C1/E1 up, Tke2/Tke3 down); K2/K3 are sense-silent and 8 of their genes look expressed
+  only through antisense reads. `results/GSE333645/t6/`. Comparison with João's heatmap: open.
 
 ## Backlog (not started)
 - T5 — Email to João (owner, with chat Claude): a draft exists; update it with T2–T4 before
   sending. Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control,
   DESeq2 offer.
-- T6 — Heatmap from the GSE333645 BigWigs after QC; compare with João's heatmap.
+- T6 — comparison with João's heatmap still open (his GSE333645 values are not in the repo or
+  the owner's Drive). The heatmap itself is done (see Done).
