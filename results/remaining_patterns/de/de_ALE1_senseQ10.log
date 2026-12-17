@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.97 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+Fitting MAP dispersions...
+... done in 1.06 seconds.
+
+Fitting LFCs...
+... done in 0.80 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.32 seconds.
+
+Log2 fold change & Wald test p-value: group GalactoseA6 vs WT_glucose_M9_external_reference
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  1422.291408       -0.161750  ...  3.719219e-01  4.685120e-01
+PP_RS00010  1181.842665       -0.187649  ...  4.417699e-01  5.395269e-01
+PP_RS00015   868.417581       -0.578897  ...  6.277409e-03  1.318536e-02
+PP_RS00020  3557.341252        0.132764  ...  4.968100e-01  5.918947e-01
+PP_RS00025   840.766456       -1.817532  ...  1.878781e-12  1.204727e-11
+...                 ...             ...  ...           ...           ...
+PP_RS28225  6324.088040       -0.728254  ...  9.274993e-04  2.319159e-03
+PP_RS28230  7733.299333       -1.076961  ...  5.834322e-08  2.573483e-07
+PP_RS28235  4622.573404       -0.869776  ...  4.771491e-07  1.897172e-06
+PP_RS28240  5717.768071       -0.511981  ...  4.523838e-03  9.823689e-03
+PP_RS28245   765.840578        1.114639  ...  1.643791e-10  9.125706e-10
+
+[5647 rows x 6 columns]
+[deseq2:ALE1_senseQ10] GalactoseA6 vs WT_glucose_M9_external_reference; genes tested 5647 of 5719; padj<0.05: 3129; size factors {'SRX8245718': 0.6979, 'SRX8245719': 0.691, 'SRX8245720': 1.0571, 'SRX8245721': 0.9409, 'SRX8894565': 1.4647, 'SRX8894566': 1.5331}
+[deseq2:ALE1_senseQ10] wrote results/remaining_patterns/de/de_ALE1_senseQ10.tsv

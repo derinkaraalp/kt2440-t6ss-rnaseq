@@ -1,0 +1,116 @@
+
+        ==========     _____ _    _ ____  _____  ______          _____  
+        =====         / ____| |  | |  _ \|  __ \|  ____|   /\   |  __ \ 
+          =====      | (___ | |  | | |_) | |__) | |__     /  \  | |  | |
+            ====      \___ \| |  | |  _ <|  _  /|  __|   / /\ \ | |  | |
+              ====    ____) | |__| | |_) | | \ \| |____ / ____ \| |__| |
+        ==========   |_____/ \____/|____/|_|  \_\______/_/    \_\_____/
+	  v2.0.6
+
+//========================== featureCounts setting ===========================\\
+||                                                                            ||
+||             Input files : 9 BAM files                                      ||
+||                                                                            ||
+||                           SRX2012752.bam                                   ||
+||                           SRX2012754.bam                                   ||
+||                           SRX2012756.bam                                   ||
+||                           SRX2012751.bam                                   ||
+||                           SRX2012753.bam                                   ||
+||                           SRX2012755.bam                                   ||
+||                           SRX2012748.bam                                   ||
+||                           SRX2012749.bam                                   ||
+||                           SRX2012750.bam                                   ||
+||                                                                            ||
+||             Output file : fc_s1_Q10.txt                                    ||
+||                 Summary : fc_s1_Q10.txt.summary                            ||
+||              Paired-end : no                                               ||
+||        Count read pairs : no                                               ||
+||              Annotation : annotation.gff (GTF)                             ||
+||      Dir for temp files : results/GSE85475/counts                          ||
+||                                                                            ||
+||                 Threads : 4                                                ||
+||                   Level : meta-feature level                               ||
+||      Multimapping reads : not counted                                      ||
+|| Multi-overlapping reads : not counted                                      ||
+||   Min overlapping bases : 1                                                ||
+||                                                                            ||
+\\============================================================================//
+
+//================================= Running ==================================\\
+||                                                                            ||
+|| Load annotation file annotation.gff ...                                    ||
+||    Features : 5719                                                         ||
+||    Meta-features : 5719                                                    ||
+||    Chromosomes/contigs : 1                                                 ||
+||                                                                            ||
+|| Process BAM file SRX2012752.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 10956723                                             ||
+||    Successfully assigned alignments : 284346 (2.6%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012754.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 11898694                                             ||
+||    Successfully assigned alignments : 304191 (2.6%)                        ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012756.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 9450429                                              ||
+||    Successfully assigned alignments : 272875 (2.9%)                        ||
+||    Running time : 0.03 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012751.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 11790311                                             ||
+||    Successfully assigned alignments : 118913 (1.0%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012753.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 16043208                                             ||
+||    Successfully assigned alignments : 166347 (1.0%)                        ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012755.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 12138429                                             ||
+||    Successfully assigned alignments : 125037 (1.0%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012748.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 16420288                                             ||
+||    Successfully assigned alignments : 48438 (0.3%)                         ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012749.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 12871120                                             ||
+||    Successfully assigned alignments : 166566 (1.3%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012750.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 14985713                                             ||
+||    Successfully assigned alignments : 220213 (1.5%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "results/GSE85475/counts  ||
+|| /fc_s1_Q10.txt.summary"                                                    ||
+||                                                                            ||
+\\============================================================================//
+

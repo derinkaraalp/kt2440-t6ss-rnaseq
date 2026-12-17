@@ -1,0 +1,5 @@
+sample	study	group	runs	layout	read_count	instrument	title
+SRX7584765	HNS_protein	Control_ex	SRR10917479	PAIRED	6400729	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584787	HNS_protein	Control_ex	SRR10917457	PAIRED	7073130	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584773	HNS_protein	WT_pCAR1_Del_turA_ex	SRR10917470	PAIRED	5753192	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584775	HNS_protein	WT_pCAR1_Del_turA_ex	SRR10917472	PAIRED	6457778	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440

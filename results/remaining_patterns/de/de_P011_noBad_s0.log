@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.04 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.10 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.20 seconds.
+
+Fitting LFCs...
+... done in 0.80 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.29 seconds.
+
+Log2 fold change & Wald test p-value: group NaCl_60min vs WT_control_0min
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   869.437516       -0.025760  ...  9.007565e-01  9.232350e-01
+PP_RS00010   857.583604       -0.072625  ...  7.068802e-01  7.615737e-01
+PP_RS00015   861.372225        0.407199  ...  8.882477e-02  1.286078e-01
+PP_RS00020  2345.652594        0.628094  ...  2.262383e-03  4.589888e-03
+PP_RS00025   301.346604        0.274963  ...  2.326608e-01  3.001041e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  4880.559710       -1.511285  ...  7.640718e-11  3.809682e-10
+PP_RS28230  5950.069838       -1.706943  ...  1.135525e-13  7.227105e-13
+PP_RS28235  2204.491650       -1.487562  ...  1.060605e-11  5.638721e-11
+PP_RS28240  3119.367856       -0.969714  ...  3.804010e-07  1.312211e-06
+PP_RS28245  1139.655216       -0.737078  ...  1.260678e-03  2.666621e-03
+
+[5709 rows x 6 columns]
+[deseq2:P011_noBad_s0] NaCl_60min vs WT_control_0min; genes tested 5709 of 5719; padj<0.05: 3515; size factors {'SRX2012749': 1.003, 'SRX2012750': 1.458, 'SRX2012752': 0.9064, 'SRX2012754': 0.9542, 'SRX2012756': 0.8194}
+[deseq2:P011_noBad_s0] wrote results/remaining_patterns/de/de_P011_noBad_s0.tsv
