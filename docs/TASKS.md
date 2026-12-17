@@ -13,6 +13,16 @@ hypothesis: transcription read-through past the PP_2628 stop codon into tssM3. I
 126-sample package (unstranded, TPM-based) six contrasts show tssM3 up on its own; his package
 contains no PP_2628 values. See `results/GSE281821/NOTES.md`.
 
+Confirmed by João on 2026-12-17 (email, forwarded by the owner): he ran featureCounts **without
+strand information** (-s 0) because he took the libraries to be unstranded. T2 showed that all
+four studies behind the tssM3-only contrasts are in fact stranded, so that assumption does not
+hold for them. Until then the repo treated his package as unstranded by inference; it is now
+stated by the author. He also confirmed the K3 strand layout we read from the GFF
+(PP_2610-PP_2624 minus, PP_2625-PP_2627 plus, PP_2628 minus, 77 bp from the end of tssM3) and
+noted that, because the two K3 units are on opposite strands, any ratio between them (his
+"downstream/upstream" metric) has to be built from sense reads only. The same holds for K2
+(PP_4071-PP_4073 minus, PP_4074-PP_4085 plus).
+
 ## T2 — the "tssM3-only" contrasts: is PP_2628 up as well?  (DONE 2026-12-02)
 
 Contrasts and João's values: `config/tssM3_only_contrasts.tsv` (P013, P016, P020, P021, P025,
@@ -120,8 +130,10 @@ superseded in its first cell or in the README if the results agree).
   only through antisense reads. `results/GSE333645/t6/`. Comparison with João's heatmap: open.
 
 ## Backlog (not started)
-- T5 — Email to João (owner, with chat Claude): a draft exists; update it with T2–T4 before
-  sending. Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control,
-  DESeq2 offer.
+- T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
+  with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
+  the suggested SeqHub regions. Still open from his reply: a sense-only version of his
+  downstream/upstream unit ratio, and his GSE333645 values for the T6 comparison (not attached).
+  Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control, DESeq2 offer.
 - T6 — comparison with João's heatmap still open (his GSE333645 values are not in the repo or
   the owner's Drive). The heatmap itself is done (see Done).
