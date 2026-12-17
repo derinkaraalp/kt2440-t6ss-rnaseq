@@ -52,25 +52,37 @@ Value: log2 of (unit A reads per kb / unit B reads per kb), within one sample, s
 
 The ratio above is an absolute level; what a contrast reports is the change in it. `delta` = condition group minus control group, so a positive value means unit A rises against unit B in that condition. `change` = sense delta minus unstranded delta: how much the reported effect moves when the strand is respected.
 
-| cluster   | study     | contrast                                                               |   delta_unstranded |   delta_sense |   change | sign_flip   | near_floor   |
-|:----------|:----------|:-----------------------------------------------------------------------|-------------------:|--------------:|---------:|:------------|:-------------|
-| K2        | GSE281821 | ppGpp0_mutant vs WT_KT2440tel                                          |               0.35 |          0.91 |     0.56 | False       | False        |
-| K2        | GSE333645 | RBDO vs Gluconate                                                      |              -0.54 |         -0.64 |    -0.1  | False       | False        |
-| K2        | GSE333645 | R3HB vs Gluconate                                                      |               0.23 |          0.13 |    -0.1  | False       | False        |
-| K2        | GSE149827 | Evolved_glucose_M9 vs WT_glucose_M9_external_reference                 |               0.26 |          0.21 |    -0.06 | False       | False        |
-| K2        | GSE149827 | WT_glucose_M9_TEA_hydrogen_sulfate vs WT_glucose_M9_external_reference |               0.28 |          0.23 |    -0.06 | False       | False        |
-| K2        | GSE214391 | Selenite_1mM_1h vs LB_control                                          |              -1.08 |         -0.8  |     0.28 | False       | False        |
-| K2        | GSE118554 | Citrate_sole_carbon vs Glucose_sole_carbon_control                     |               0.57 |          0.77 |     0.2  | False       | False        |
-| K2        | GSE287362 | Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control          |              -0.17 |         -0.09 |     0.08 | False       | False        |
-| K2        | GSE287362 | Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control          |               0.17 |          0.73 |     0.56 | False       | False        |
-| K3        | GSE281821 | ppGpp0_mutant vs WT_KT2440tel                                          |               1.55 |          0.86 |    -0.69 | False       | False        |
-| K3        | GSE333645 | RBDO vs Gluconate                                                      |              -0.39 |         -0.38 |     0.01 | False       | False        |
-| K3        | GSE333645 | R3HB vs Gluconate                                                      |              -0.16 |          0.75 |     0.91 | True        | False        |
-| K3        | GSE149827 | Evolved_glucose_M9 vs WT_glucose_M9_external_reference                 |               1.56 |         -0.42 |    -1.98 | True        | False        |
-| K3        | GSE149827 | WT_glucose_M9_TEA_hydrogen_sulfate vs WT_glucose_M9_external_reference |               0.64 |          0.11 |    -0.53 | False       | False        |
-| K3        | GSE214391 | Selenite_1mM_1h vs LB_control                                          |               1.85 |          1.15 |    -0.7  | False       | False        |
-| K3        | GSE118554 | Citrate_sole_carbon vs Glucose_sole_carbon_control                     |               0.27 |         -0.15 |    -0.42 | True        | True         |
-| K3        | GSE287362 | Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control          |               1.26 |          0.65 |    -0.61 | False       | False        |
-| K3        | GSE287362 | Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control          |               1.86 |          1.84 |    -0.02 | False       | False        |
+| cluster   | study     | contrast                                                               |   delta_unstranded |   delta_sense |   change | sign_flip   | near_floor   | cross_study   |
+|:----------|:----------|:-----------------------------------------------------------------------|-------------------:|--------------:|---------:|:------------|:-------------|:--------------|
+| K2        | GSE281821 | ppGpp0_mutant vs WT_KT2440tel                                          |               0.35 |          0.91 |     0.56 | False       | False        | False         |
+| K2        | GSE333645 | RBDO vs Gluconate                                                      |              -0.54 |         -0.64 |    -0.1  | False       | False        | False         |
+| K2        | GSE333645 | R3HB vs Gluconate                                                      |               0.23 |          0.13 |    -0.1  | False       | False        | False         |
+| K2        | GSE149827 | Evolved_glucose_M9 vs WT_glucose_M9_external_reference                 |               0.26 |          0.21 |    -0.06 | False       | False        | False         |
+| K2        | GSE149827 | WT_glucose_M9_TEA_hydrogen_sulfate vs WT_glucose_M9_external_reference |               0.28 |          0.23 |    -0.06 | False       | False        | False         |
+| K2        | GSE214391 | Selenite_1mM_1h vs LB_control                                          |              -1.08 |         -0.8  |     0.28 | False       | False        | False         |
+| K2        | GSE118554 | Citrate_sole_carbon vs Glucose_sole_carbon_control                     |               0.57 |          0.77 |     0.2  | False       | False        | False         |
+| K2        | GSE287362 | Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control          |              -0.17 |         -0.09 |     0.08 | False       | False        | False         |
+| K2        | GSE287362 | Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control          |               0.17 |          0.73 |     0.56 | False       | False        | False         |
+| K3        | GSE281821 | ppGpp0_mutant vs WT_KT2440tel                                          |               1.55 |          0.86 |    -0.69 | False       | False        | False         |
+| K3        | GSE333645 | RBDO vs Gluconate                                                      |              -0.39 |         -0.38 |     0.01 | False       | False        | False         |
+| K3        | GSE333645 | R3HB vs Gluconate                                                      |              -0.16 |          0.75 |     0.91 | True        | False        | False         |
+| K3        | GSE149827 | Evolved_glucose_M9 vs WT_glucose_M9_external_reference                 |               1.56 |         -0.42 |    -1.98 | True        | False        | False         |
+| K3        | GSE149827 | WT_glucose_M9_TEA_hydrogen_sulfate vs WT_glucose_M9_external_reference |               0.64 |          0.11 |    -0.53 | False       | False        | False         |
+| K3        | GSE214391 | Selenite_1mM_1h vs LB_control                                          |               1.85 |          1.15 |    -0.7  | False       | False        | False         |
+| K3        | GSE118554 | Citrate_sole_carbon vs Glucose_sole_carbon_control                     |               0.27 |         -0.15 |    -0.42 | True        | True         | False         |
+| K3        | GSE287362 | Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control          |               1.26 |          0.65 |    -0.61 | False       | False        | False         |
+| K3        | GSE287362 | Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control          |               1.86 |          1.84 |    -0.02 | False       | False        | False         |
 
 Sign flips (the effect points the other way once sense reads are used): 3 of 18 contrasts, 3 of them in K3. Median |change|: 0.35; largest: 1.98.
+
+## Notes
+
+- HNS_protein: not processed yet; skipped.
+- ALE: not processed yet; skipped.
+- GSE322955: not processed yet; skipped.
+- GSE85475: not processed yet; skipped.
+- GSE85475: group NaCl_7min or GSE85475/WT_control_0min not counted; contrast skipped.
+- GSE85475: group NaCl_60min or GSE85475/WT_control_0min not counted; contrast skipped.
+- GSE322955: group M9_glucose_NaCl or GSE322955/M9_glucose not counted; contrast skipped.
+- HNS_protein: group WT_pCAR1_Del_turA_ex or HNS_protein/Control_ex not counted; contrast skipped.
+- ALE: group GalactoseA6 or GSE149827/WT_glucose_M9_external_reference not counted; contrast skipped.
