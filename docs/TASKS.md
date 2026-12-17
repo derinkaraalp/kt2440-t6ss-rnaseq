@@ -1,6 +1,6 @@
 # Tasks
 
-Active: none. T2, T3 and T4 were done on 2026-12-02 (see Done); the task descriptions are kept
+Active: none. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13 (see Done); the task descriptions are kept
 below for reference. Commit and push after each task, so finished work is
 saved even if the session stops. If one dataset or step cannot be done (download blocked, data
 not on ENA, unexpected format), write down why, skip it, and continue with the rest.
@@ -12,6 +12,16 @@ PP_2628 (− strand, 3,007,118–3,008,971), which is itself strongly up (log2FC
 hypothesis: transcription read-through past the PP_2628 stop codon into tssM3. In João's
 126-sample package (unstranded, TPM-based) six contrasts show tssM3 up on its own; his package
 contains no PP_2628 values. See `results/GSE281821/NOTES.md`.
+
+Confirmed by João on 2026-12-17 (email, forwarded by the owner): he ran featureCounts **without
+strand information** (-s 0) because he took the libraries to be unstranded. T2 showed that all
+four studies behind the tssM3-only contrasts are in fact stranded, so that assumption does not
+hold for them. Until then the repo treated his package as unstranded by inference; it is now
+stated by the author. He also confirmed the K3 strand layout we read from the GFF
+(PP_2610-PP_2624 minus, PP_2625-PP_2627 plus, PP_2628 minus, 77 bp from the end of tssM3) and
+noted that, because the two K3 units are on opposite strands, any ratio between them (his
+"downstream/upstream" metric) has to be built from sense reads only. The same holds for K2
+(PP_4071-PP_4073 minus, PP_4074-PP_4085 plus).
 
 ## T2 — the "tssM3-only" contrasts: is PP_2628 up as well?  (DONE 2026-12-02)
 
@@ -109,12 +119,21 @@ superseded in its first cell or in the README if the results agree).
   ~40 % of antisense pairs kept at MAPQ >= 10; tssM3 antisense follows PP_2628 (highest in RBDO),
   plus a PP_2628-independent antisense component. `results/GSE333645/SUMMARY.md`, `NOTES.md`.
   The Colab notebook is marked as superseded.
+- T7 — two signals inside tssM3, checked in all six stranded datasets (2026-12-13; chosen by
+  the owner from the backlog). The sense stack at 3,005,146 occurs only in GSE287362 (solid
+  surface; weaker in 24 h liquid). The minus-strand signal is a discrete ~185-225 nt antisense
+  RNA (5' ends 3,005,438 / 3,005,451-456, 3' ends 3,005,230-233 / 3,005,270-273), present in all
+  six datasets and not following PP_2628. `results/t7_signals/SUMMARY.md`, `NOTES.md`.
+- T6 — T6SS heatmap for GSE333645 (2026-12-13): 59 targets, João-style log2FC from unstranded
+  and sense-only counts, sense TPM and antisense share. K1 is the only expressed cluster (RBDO:
+  tssB1/C1/E1 up, Tke2/Tke3 down); K2/K3 are sense-silent and 8 of their genes look expressed
+  only through antisense reads. `results/GSE333645/t6/`. Comparison with João's heatmap: open.
 
 ## Backlog (not started)
-- T5 — Email to João (owner, with chat Claude): a draft exists; update it with T2–T4 before
-  sending. Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control,
-  DESeq2 offer.
-- T6 — Heatmap from the GSE333645 BigWigs after QC; compare with João's heatmap.
-- T7 (proposed) — Two features found in T2/T4, not explained yet: the sense read stack at
-  3,005,146 inside tssM3 on solid surface (GSE287362), and the PP_2628-independent antisense
-  peak at 3,005.2-3,005.5 kb (GSE333645). Check them in other stranded datasets.
+- T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
+  with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
+  the suggested SeqHub regions. Still open from his reply: a sense-only version of his
+  downstream/upstream unit ratio, and his GSE333645 values for the T6 comparison (not attached).
+  Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control, DESeq2 offer.
+- T6 — comparison with João's heatmap still open (his GSE333645 values are not in the repo or
+  the owner's Drive). The heatmap itself is done (see Done).
