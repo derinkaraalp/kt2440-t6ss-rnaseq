@@ -1,0 +1,19 @@
+cluster	study	contrast	delta_unstranded	delta_sense	change	sign_flip	near_floor
+K2	GSE281821	ppGpp0_mutant vs WT_KT2440tel	0.3481	0.9059	0.5578	False	False
+K2	GSE333645	RBDO vs Gluconate	-0.5424	-0.6446	-0.1022	False	False
+K2	GSE333645	R3HB vs Gluconate	0.227	0.1316	-0.09547	False	False
+K2	GSE149827	Evolved_glucose_M9 vs WT_glucose_M9_external_reference	0.2639	0.2063	-0.05764	False	False
+K2	GSE149827	WT_glucose_M9_TEA_hydrogen_sulfate vs WT_glucose_M9_external_reference	0.2844	0.2263	-0.05817	False	False
+K2	GSE214391	Selenite_1mM_1h vs LB_control	-1.076	-0.797	0.2788	False	False
+K2	GSE118554	Citrate_sole_carbon vs Glucose_sole_carbon_control	0.5739	0.772	0.1981	False	False
+K2	GSE287362	Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control	-0.1739	-0.09308	0.08078	False	False
+K2	GSE287362	Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control	0.1711	0.7348	0.5638	False	False
+K3	GSE281821	ppGpp0_mutant vs WT_KT2440tel	1.553	0.8633	-0.6901	False	False
+K3	GSE333645	RBDO vs Gluconate	-0.3858	-0.3784	0.007392	False	False
+K3	GSE333645	R3HB vs Gluconate	-0.1568	0.752	0.9088	True	False
+K3	GSE149827	Evolved_glucose_M9 vs WT_glucose_M9_external_reference	1.561	-0.4186	-1.98	True	False
+K3	GSE149827	WT_glucose_M9_TEA_hydrogen_sulfate vs WT_glucose_M9_external_reference	0.6387	0.1102	-0.5285	False	False
+K3	GSE214391	Selenite_1mM_1h vs LB_control	1.849	1.148	-0.7013	False	False
+K3	GSE118554	Citrate_sole_carbon vs Glucose_sole_carbon_control	0.2743	-0.1494	-0.4236	True	True
+K3	GSE287362	Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control	1.261	0.6521	-0.6094	False	False
+K3	GSE287362	Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control	1.861	1.841	-0.01966	False	False

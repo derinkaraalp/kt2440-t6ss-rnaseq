@@ -1,6 +1,7 @@
 # Tasks
 
-Active: none. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13 (see Done); the task descriptions are kept
+Active: none. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13, T8 on
+2026-12-17 (see Done); the task descriptions are kept
 below for reference. Commit and push after each task, so finished work is
 saved even if the session stops. If one dataset or step cannot be done (download blocked, data
 not on ENA, unexpected format), write down why, skip it, and continue with the rest.
@@ -124,6 +125,11 @@ superseded in its first cell or in the README if the results agree).
   surface; weaker in 24 h liquid). The minus-strand signal is a discrete ~185-225 nt antisense
   RNA (5' ends 3,005,438 / 3,005,451-456, 3' ends 3,005,230-233 / 3,005,270-273), present in all
   six datasets and not following PP_2628. `results/t7_signals/SUMMARY.md`, `NOTES.md`.
+- T8 — sense-only unit ratio for K2 and K3 (2026-12-17; raised by João). log2(unit A per kb /
+  unit B per kb) across the six stranded datasets, unstranded vs sense only. K2: the condition
+  effect is stable (no sign flips in 9 contrasts). K3: 3 of 9 contrasts flip sign, the largest
+  change being GSE149827 evolved vs WT (+1.56 unstranded -> -0.42 sense). The size of the change
+  tracks PP_2628 (Spearman -0.75, n = 7), i.e. the read-through of T3. `results/unit_ratio/`.
 - T6 — T6SS heatmap for GSE333645 (2026-12-13): 59 targets, João-style log2FC from unstranded
   and sense-only counts, sense TPM and antisense share. K1 is the only expressed cluster (RBDO:
   tssB1/C1/E1 up, Tke2/Tke3 down); K2/K3 are sense-silent and 8 of their genes look expressed
@@ -132,8 +138,9 @@ superseded in its first cell or in the README if the results agree).
 ## Backlog (not started)
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
-  the suggested SeqHub regions. Still open from his reply: a sense-only version of his
-  downstream/upstream unit ratio, and his GSE333645 values for the T6 comparison (not attached).
+  the suggested SeqHub regions. The sense-only unit ratio he raised is now done (see Done).
+  Still open from his reply: his GSE333645 values for the T6 comparison (not attached), and his
+  own definition of the unit ratio, so ours can be aligned with it.
   Older open points: SRX2012748 bookkeeping, ALE cross-study control, HNS control, DESeq2 offer.
 - T6 — comparison with João's heatmap still open (his GSE333645 values are not in the repo or
   the owner's Drive). The heatmap itself is done (see Done).
