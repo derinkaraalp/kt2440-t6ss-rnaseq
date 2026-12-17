@@ -12,6 +12,8 @@
 # have the same layout.
 #
 # Usage: pipeline/count.sh SAMPLES_TSV OUT_DIR [REF_DIR]
+#   env STRAND_EXCLUDE=SAMPLE[,SAMPLE...]  leave those samples out of the strandedness consensus
+#   (for a run already shown to be bad on other grounds; see pipeline/infer_strand.py).
 set -euo pipefail
 
 SAMPLES="$1"; OUT="$2"; REF_DIR="${3:-data/reference}"
@@ -51,7 +53,7 @@ for s in 0 1 2; do
   fi
 done
 
-"$PY" pipeline/infer_strand.py "$CNT" "$OUT"
+"$PY" pipeline/infer_strand.py "$CNT" "$OUT" ${STRAND_EXCLUDE:+--exclude "$STRAND_EXCLUDE"}
 s=$(cat "$OUT/strandedness_call.txt")
 if [[ ! -s "$CNT/fc_s${s}_Q10.txt.summary" ]]; then
   echo "[count] featureCounts -s $s -Q 10"
