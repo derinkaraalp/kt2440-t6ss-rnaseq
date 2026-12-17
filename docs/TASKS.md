@@ -1,6 +1,6 @@
 # Tasks
 
-Active: none. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13, T8 on
+Active: **T9**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13, T8 on
 2026-12-17 (see Done); the task descriptions are kept
 below for reference. Commit and push after each task, so finished work is
 saved even if the session stops. If one dataset or step cannot be done (download blocked, data
@@ -102,6 +102,67 @@ superseded in its first cell or in the README if the results agree).
 - T2: per contrast, whether PP_2628 rises with tssM3; which studies turned out stranded.
 - T3: what the fragment classes and the coverage profile say about read-through.
 - T4: hcp2/hcp3 multi-mapping and sense/antisense; whether the tssM3/PP_2628 pattern is there.
+- Anything skipped, failed or uncertain.
+
+## T9 — the other two K3 patterns: do they survive strand-aware counting?  (ACTIVE)
+
+**Why.** Of the three K3 patterns in João's package, the "tssM3 only" one turned out not to be
+tssM3 mRNA (T2, T3). Two patterns are left, and both rest on the same unstranded counts:
+- **both units up** — ALE GalactoseA6 and HNS_protein ΔturA. These are the main support for an
+  internal promoter around PP_2624/PP_2625.
+- **unit B only** — NaCl, in two independent studies (GSE85475 at 7 and 60 min, GSE322955),
+  with the peak at tssB3 (PP_2624) itself.
+
+K3 unit A (PP_2625–2627, + strand) and unit B (PP_2610–2624, − strand) are on opposite strands,
+and in GSE333645 8 of the K2/K3 genes look expressed only through antisense reads (T6), so an
+unstranded count can produce either pattern without any sense transcription. T8 did the
+sense-only unit ratio for the six datasets already processed; these studies were not among them.
+
+Contrasts, their SRX and João's values: `config/remaining_patterns_contrasts.tsv`.
+19 new samples: GSE85475 9 (SRX2012748–2012756), GSE322955 4 (SRX32368478, 32368479, 32368486,
+32368487), ALE 2 (SRX8894565, SRX8894566), HNS_protein 4 (SRX7584765, 7584773, 7584775,
+7584787). João's log2FC is log2((mean TPM cond + 1)/(mean TPM ctrl + 1)) minus the genome-median
+shift: compare direction and rough size, not exact values.
+
+**Steps**
+1. Resolve each SRX to runs and library layout with the ENA portal API, as in T2, and write
+   `config/remaining_patterns_samples.tsv`. An SRX with several runs is one sample.
+2. Process study by study into `results/<study>/` with the existing pipeline (one sample at a
+   time; FASTQ deleted after the BAM). Count at -s 0/1/2 and call strandedness per study.
+   **If a study really is unstranded, say so and stop there for that study**: sense and antisense
+   cannot be separated, so its pattern can be neither confirmed nor refuted. That is a result,
+   not a failure.
+3. PyDESeq2 per contrast (settings as in T1/T2) at -s 0, and at the called strandedness when the
+   study is stranded.
+4. For every stranded study: sense and antisense counts for all 18 K3 genes, the 15 K2 genes and
+   PP_2628; `pipeline/unit_ratio.py` for both clusters (extend `results/unit_ratio/`, don't
+   overwrite the six studies already there); `pipeline/readthrough.py` where paired-end; and
+   `pipeline/t7_signals.py`, to see whether the antisense RNA at ~3,005.2–3,005.5 kb is present
+   here too.
+5. `results/remaining_patterns/SUMMARY.md`: per contrast, João's value next to ours at -s 0 and
+   at the called strandedness, per gene and per unit, with the antisense share; the unit ratio
+   unstranded vs sense only; and for the NaCl contrasts tssB3 (PP_2624) separately, since that is
+   where their peak sits.
+
+**Two things to be careful about**
+- **SRX2012748** is the shared control of both GSE85475 contrasts and is a known bad run:
+  45.77 % alignment in João's processing, 48.05 % in the owner's. João excluded it, so his
+  GSE85475 contrasts are 3 v 2. Report its alignment rate from our own run, and give the
+  contrasts both with and without it.
+- **ALE1 is a cross-study contrast**: a galactose-evolved isolate (SRX8894565/66) against the
+  GSE149827 WT glucose M9 samples (SRX8245718–21), which are already processed in
+  `results/GSE149827/`. Reuse those counts rather than re-running them, and state in SUMMARY.md
+  that condition and control come from different studies and differ in carbon source as well as
+  in strain, so the contrast is confounded.
+
+**Reading the result** (state it per contrast): both units up in sense reads → the internal
+promoter reading holds; up only in unstranded counts and flat in sense → it was antisense, like
+tssM3. Same for unit B and for tssB3 in the NaCl contrasts.
+
+**Report to the owner (Turkish, short)**
+- Which studies are stranded and which are not.
+- Per contrast: does the pattern survive in sense reads?
+- What this leaves of the internal-promoter idea at PP_2624/PP_2625.
 - Anything skipped, failed or uncertain.
 
 ## Done
