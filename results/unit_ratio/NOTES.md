@@ -28,10 +28,12 @@ antisense, but not equally:
 
 - **Unit B is antisense-heavy almost everywhere** (43–94 % of its reads across the groups;
   hcp3/hcp2 and their neighbours). This inflates B, so the unstranded A/B ratio is **too low**.
-- **Unit A collects antisense only where PP_2628 is active**, through the read-through into the
-  tssM3 3′ end documented in T3. Where PP_2628 is high the unit A antisense share reaches 79–85 %
-  (GSE281821 ppGpp0 79 %, GSE149827 evolved 85 %, GSE214391 selenite 85 %). This inflates A, so
-  the ratio is **too high**.
+- **Unit A's antisense share rises sharply only where PP_2628 is active**, through the
+  read-through into the tssM3 3′ end documented in T3: it reaches 79–85 % there (GSE281821
+  ppGpp0 79 %, GSE149827 evolved 85 %, GSE214391 selenite 85 %). This inflates A, so the ratio is
+  **too high**. Unit A is not otherwise antisense-free: it carries a background of 7–59 % across
+  the other groups, and K2 unit A carries 19–59 % although K2 has no PP_2628. Only the extreme
+  values track the read-through.
 
 Which error wins depends on the condition, so the unstranded ratio is not off by a constant: it
 is shifted by a different amount in each sample. That is what makes it unusable for comparing
@@ -47,9 +49,12 @@ evolved (−0.84), GSE214391 selenite (−0.89), GSE281821 ppGpp0 (−0.33).
 This is the part that matters for a contrast. `delta` = condition minus control
 (`per_contrast.tsv`):
 
-- **K2: the effect is stable.** Change between −0.10 and +0.56 log2 units, no sign flips in
-  9 contrasts. K2 has no PP_2628 equivalent, so only the unit B error applies, and it largely
-  cancels between condition and control.
+- **K2: the effect is stable in these contrasts.** Change between −0.10 and +0.56 log2 units, no
+  sign flips in 9 contrasts. This is not immunity by construction: K2 has the same architecture,
+  with PP_4070 (4,595,533–4,596,048, + strand) convergent on the tssM2 3′ end and 133 bp from it,
+  the counterpart of PP_2628. PP_4070 simply moves less — in GSE281821 its sense counts go from
+  31/41/33 (WT) to 78/70/130 (ppGpp0), about 2.4×, against about 6× for PP_2628 — so the unit A
+  error stays small here. An unstranded K2 ratio is not safe in an untested contrast.
 - **K3: the effect is not stable.** 3 of 9 contrasts flip sign, and the change reaches 1.98.
   - **GSE149827, evolved vs WT:** unstranded says unit A rises by +1.56; sense only says it
     **falls** by −0.42. This is the contrast with the largest PP_2628 rise in T2 (+3.89).
@@ -58,14 +63,20 @@ This is the part that matters for a contrast. `delta` = condition minus control
   - GSE118554 citrate: +0.27 → −0.15 (flip, but its control group is near the read floor).
   - GSE333645 R3HB: −0.16 → +0.75 (flip; n = 2 per condition, descriptive).
 
-Across the 7 K3 contrasts where a PP_2628 log2FC is on record (T1 and T2 tables), the size of
-the change tracks PP_2628: Spearman −0.75, Pearson −0.80 (descriptive, n = 7). The more PP_2628
-rises in a contrast, the more an unstranded unit ratio overstates "K3 unit A up".
+Across the 7 K3 contrasts where a PP_2628 log2FC is on record (T1 and T2 tables), the signed
+change runs against PP_2628: Spearman −0.75, Pearson −0.80 (descriptive, n = 7). In words: the
+more PP_2628 rises in a contrast, the more an unstranded unit ratio overstates "K3 unit A up".
+Said of the magnitude alone the sign would be the other way round (Spearman +0.75 on |change|),
+so the direction matters more than the coefficient here. The relation is also not clean:
+GSE287362 at 12 h shifts by −0.61 while its PP_2628 is flat (−0.19), so PP_2628 marks where the
+bias is largest but does not predict its size.
 
 ## Reading
-A sense-only unit ratio is not a refinement here; for K3 it can reverse the answer. The three
-contrasts that keep a clear positive effect on sense reads are GSE214391 selenite (+1.15),
-GSE287362 solid surface 24 h (+1.84) and 12 h (+0.65), and GSE281821 ppGpp0 (+0.86).
+A sense-only unit ratio is not a refinement here; for K3 it can reverse the answer. It does not
+erase the signal either: on sense reads unit A still rises against unit B in six of the nine K3
+contrasts. Largest first: GSE287362 solid surface 24 h (+1.84), GSE214391 selenite (+1.15),
+GSE281821 ppGpp0 (+0.86), GSE333645 R3HB (+0.75, n = 2), GSE287362 solid surface 12 h (+0.65),
+and GSE149827 TEA (+0.11, effectively flat).
 
 ## Caveats
 - The absolute ratio depends on the unit boundaries; only the per-kb normalisation and the

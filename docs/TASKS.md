@@ -123,7 +123,7 @@ superseded in its first cell or in the README if the results agree).
 - T7 — two signals inside tssM3, checked in all six stranded datasets (2026-12-13; chosen by
   the owner from the backlog). The sense stack at 3,005,146 occurs only in GSE287362 (solid
   surface; weaker in 24 h liquid). The minus-strand signal is a discrete ~185-225 nt antisense
-  RNA (5' ends 3,005,438 / 3,005,451-456, 3' ends 3,005,230-233 / 3,005,270-273), present in all
+  RNA (5' ends 3,005,438 / 3,005,451-456, 3' ends 3,005,229-233 / 3,005,270-273), present in all
   six datasets and not following PP_2628. `results/t7_signals/SUMMARY.md`, `NOTES.md`.
 - T8 — sense-only unit ratio for K2 and K3 (2026-12-17; raised by João). log2(unit A per kb /
   unit B per kb) across the six stranded datasets, unstranded vs sense only. K2: the condition
