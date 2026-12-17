@@ -8,6 +8,10 @@ K2	GSE214391	Selenite_1mM_1h vs LB_control	-1.076	-0.797	0.2788	False	False	Fals
 K2	GSE118554	Citrate_sole_carbon vs Glucose_sole_carbon_control	0.5739	0.772	0.1981	False	False	False
 K2	GSE287362	Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control	-0.1739	-0.09308	0.08078	False	False	False
 K2	GSE287362	Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control	0.1711	0.7348	0.5638	False	False	False
+K2	GSE85475	NaCl_7min vs WT_control_0min	-0.6573	-0.8848	-0.2275	False	False	False
+K2	GSE85475	NaCl_60min vs WT_control_0min	-0.2753	-0.8771	-0.6018	False	False	False
+K2	GSE322955	M9_glucose_NaCl vs M9_glucose	-0.219	-0.3554	-0.1364	False	False	False
+K2	ALE	GalactoseA6 vs WT_glucose_M9_external_reference [GSE149827]	0.7824	0.1289	-0.6535	False	False	True
 K3	GSE281821	ppGpp0_mutant vs WT_KT2440tel	1.553	0.8633	-0.6901	False	False	False
 K3	GSE333645	RBDO vs Gluconate	-0.3858	-0.3784	0.007392	False	False	False
 K3	GSE333645	R3HB vs Gluconate	-0.1568	0.752	0.9088	True	False	False
@@ -17,3 +21,7 @@ K3	GSE214391	Selenite_1mM_1h vs LB_control	1.849	1.148	-0.7013	False	False	False
 K3	GSE118554	Citrate_sole_carbon vs Glucose_sole_carbon_control	0.2743	-0.1494	-0.4236	True	True	False
 K3	GSE287362	Solid_surface_M9_citrate_12h vs Liquid_M9_citrate_12h_control	1.261	0.6521	-0.6094	False	False	False
 K3	GSE287362	Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control	1.861	1.841	-0.01966	False	False	False
+K3	GSE85475	NaCl_7min vs WT_control_0min	-0.9725	-1.678	-0.7055	False	False	False
+K3	GSE85475	NaCl_60min vs WT_control_0min	-2.345	-3.591	-1.246	False	False	False
+K3	GSE322955	M9_glucose_NaCl vs M9_glucose	0.3617	0.26	-0.1017	False	False	False
+K3	ALE	GalactoseA6 vs WT_glucose_M9_external_reference [GSE149827]	1.072	0.2305	-0.8414	False	False	True

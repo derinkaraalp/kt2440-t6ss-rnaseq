@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.77 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 0.91 seconds.
+
+Fitting LFCs...
+... done in 0.48 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.23 seconds.
+
+Log2 fold change & Wald test p-value: group NaCl_7min vs WT_control_0min
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   649.074481       -0.215639  0.179954 -1.198303  0.230799  0.495734
+PP_RS00010   647.949427       -0.258429  0.195554 -1.321522  0.186327  0.440069
+PP_RS00015   486.357711       -0.486352  0.211423 -2.300378  0.021427  0.109009
+PP_RS00020  1227.231245       -0.388292  0.181193 -2.142978  0.032115  0.141684
+PP_RS00025   216.763106        0.019416  0.206828  0.093877  0.925207  0.974200
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  5350.641572       -0.516682  0.177494 -2.910983  0.003603  0.028309
+PP_RS28230  8066.908453       -0.075893  0.183239 -0.414172  0.678748  0.859834
+PP_RS28235  3737.220806        0.549958  0.190975  2.879739  0.003980  0.030503
+PP_RS28240  3726.055318        0.079486  0.184428  0.430989  0.666476  0.855220
+PP_RS28245  1033.912374       -0.435866  0.181307 -2.404023  0.016216  0.091324
+
+[5605 rows x 6 columns]
+[deseq2:P012_noBad_sense] NaCl_7min vs WT_control_0min; genes tested 5605 of 5719; padj<0.05: 760; size factors {'SRX2012749': 1.1953, 'SRX2012750': 1.8238, 'SRX2012751': 0.6463, 'SRX2012753': 0.9373, 'SRX2012755': 0.7795}
+[deseq2:P012_noBad_sense] wrote results/remaining_patterns/de/de_P012_noBad_sense.tsv

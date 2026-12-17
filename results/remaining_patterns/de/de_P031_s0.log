@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.92 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.22 seconds.
+
+Fitting LFCs...
+... done in 0.66 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.24 seconds.
+
+Log2 fold change & Wald test p-value: group M9_glucose_NaCl vs M9_glucose
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   394.528858       -0.109632  ...  7.035971e-01  8.237446e-01
+PP_RS00010   546.855991       -0.029389  ...  9.219735e-01  9.609732e-01
+PP_RS00015   733.528931        0.540047  ...  5.564977e-02  1.537426e-01
+PP_RS00020  1511.188537        0.881876  ...  1.182678e-03  7.319189e-03
+PP_RS00025   216.037074        0.553539  ...  5.417965e-02  1.508908e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  2256.508707       -1.464257  ...  2.171516e-06  2.866938e-05
+PP_RS28230  1973.333939       -1.518639  ...  3.943313e-07  6.093900e-06
+PP_RS28235  2285.569860       -1.636291  ...  8.588153e-09  1.882002e-07
+PP_RS28240  1085.864665       -1.673916  ...  1.768768e-10  4.850053e-09
+PP_RS28245   371.502576       -1.008599  ...  6.296708e-04  4.267237e-03
+
+[5678 rows x 6 columns]
+[deseq2:P031_s0] M9_glucose_NaCl vs M9_glucose; genes tested 5678 of 5719; padj<0.05: 1346; size factors {'SRX32368478': 1.4772, 'SRX32368479': 0.8094, 'SRX32368486': 0.5775, 'SRX32368487': 1.4744}
+[deseq2:P031_s0] wrote results/remaining_patterns/de/de_P031_s0.tsv

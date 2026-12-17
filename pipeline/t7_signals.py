@@ -209,7 +209,7 @@ def main() -> None:
     cor = pd.DataFrame(cor)
 
     # figure: rows = studies, columns = plus / minus strand, group means
-    studies = list(STUDIES)
+    studies = [st for st in STUDIES if st in set(ps["study"])]   # skipped studies have no rows
     fig, axes = plt.subplots(len(studies), 2, figsize=(11, 2.3 * len(studies)), sharex=True,
                              gridspec_kw={"hspace": 0.55, "wspace": 0.12})
     for row, st in enumerate(studies):

@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.81 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.25 seconds.
+
+Fitting LFCs...
+... done in 0.64 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.21 seconds.
+
+Log2 fold change & Wald test p-value: group M9_glucose_NaCl vs M9_glucose
+             baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                       
+PP_RS00005   7.760326        0.844098  0.906787  0.930867  0.351923       NaN
+PP_RS00010   3.660684        0.483211  1.259898  0.383532  0.701325       NaN
+PP_RS00015   3.785920       -0.616586  1.241670 -0.496578  0.619487       NaN
+PP_RS00020   9.019677        0.472445  0.825989  0.571975  0.567339       NaN
+PP_RS00025   4.473739        0.799115  1.165212  0.685811  0.492832       NaN
+...               ...             ...       ...       ...       ...       ...
+PP_RS28220  19.142098       -0.562336  0.604977 -0.929516  0.352622  0.754962
+PP_RS28225   4.239371       -0.470425  1.161462 -0.405028  0.685457       NaN
+PP_RS28230   9.413792       -1.808547  0.856257 -2.112155  0.034673       NaN
+PP_RS28235  10.158643       -0.375115  0.824728 -0.454835  0.649228       NaN
+PP_RS28240  20.835595        0.255758  0.567534  0.450648  0.652243  0.912629
+
+[5039 rows x 6 columns]
+[deseq2:P031_antisense] M9_glucose_NaCl vs M9_glucose; genes tested 5039 of 5719; padj<0.05: 145; size factors {'SRX32368478': 1.2819, 'SRX32368479': 0.7127, 'SRX32368486': 0.7, 'SRX32368487': 1.6657}
+[deseq2:P031_antisense] wrote results/remaining_patterns/de/de_P031_antisense.tsv

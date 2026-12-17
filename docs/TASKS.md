@@ -1,6 +1,6 @@
 # Tasks
 
-Active: **T9**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13, T8 on
+Active: **T9**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13, T8 and T9 on
 2026-12-17 (see Done); the task descriptions are kept
 below for reference. Commit and push after each task, so finished work is
 saved even if the session stops. If one dataset or step cannot be done (download blocked, data
@@ -104,7 +104,7 @@ superseded in its first cell or in the README if the results agree).
 - T4: hcp2/hcp3 multi-mapping and sense/antisense; whether the tssM3/PP_2628 pattern is there.
 - Anything skipped, failed or uncertain.
 
-## T9 — the other two K3 patterns: do they survive strand-aware counting?  (ACTIVE)
+## T9 — the other two K3 patterns: do they survive strand-aware counting?  (DONE 2026-12-17)
 
 **Why.** Of the three K3 patterns in João's package, the "tssM3 only" one turned out not to be
 tssM3 mRNA (T2, T3). Two patterns are left, and both rest on the same unstranded counts:
@@ -181,6 +181,14 @@ tssM3. Same for unit B and for tssB3 in the NaCl contrasts.
   ~40 % of antisense pairs kept at MAPQ >= 10; tssM3 antisense follows PP_2628 (highest in RBDO),
   plus a PP_2628-independent antisense component. `results/GSE333645/SUMMARY.md`, `NOTES.md`.
   The Colab notebook is marked as superseded.
+- T9 — the other two K3 patterns (2026-12-17). Both survive strand-aware counting, unlike
+  "tssM3 only": sense-only log2FC is as large as or larger than unstranded. tssB3 (PP_2624) rises
+  +4.86 to +6.29 on sense reads in all three NaCl contrasts (antisense 4-12 %), in two independent
+  studies. ALE1 has both units up in sense (vasI3 +5.24, tssA3 +5.59, tssM3 +3.50) but is a
+  confounded cross-study contrast. HNS_protein is unstranded, so HNS1 cannot be tested at all.
+  PP_2628 is flat or falling in all four testable contrasts, which is why there is no read-through
+  inflation here. SRX2012748 confirmed bad on a second axis (48.07 % alignment and no strand
+  preference); excluding it changes nothing. `results/remaining_patterns/`.
 - T7 — two signals inside tssM3, checked in all six stranded datasets (2026-12-13; chosen by
   the owner from the backlog). The sense stack at 3,005,146 occurs only in GSE287362 (solid
   surface; weaker in 24 h liquid). The minus-strand signal is a discrete ~185-225 nt antisense

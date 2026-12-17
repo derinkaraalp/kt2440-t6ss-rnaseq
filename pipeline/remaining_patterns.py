@@ -268,7 +268,72 @@ def main() -> None:
     pg.to_csv(OUT / "per_gene.tsv", sep="\t", index=False, float_format="%.4g")
     pu.to_csv(OUT / "per_unit.tsv", sep="\t", index=False, float_format="%.4g")
     qc.to_csv(OUT / "qc.tsv", sep="\t", index=False, float_format="%.4g")
-    print(f"[T9] {len(pg)} gene rows, {len(pu)} unit rows, {len(qc)} QC rows")
+
+    # ---------------- SUMMARY.md ----------------
+    strand = []
+    for st in dict.fromkeys(sam["study"]):
+        c = study_call(st)
+        f = Path("results") / st / "strandedness.tsv"
+        if c is None and not f.exists():
+            continue
+        row = {"study": st, "call": f"-s {c}" if c else "no consistent call"}
+        if f.exists():
+            t = pd.read_csv(f, sep="\t", index_col=0)
+            row["samples"] = len(t)
+            row["frac_s2 range"] = f"{t['frac_s2'].min():.3f}-{t['frac_s2'].max():.3f}"
+            if "excluded" in t.columns and t["excluded"].any():
+                row["excluded"] = ", ".join(t.index[t["excluded"]])
+        q = qc[qc["study"] == st] if len(qc) else pd.DataFrame()
+        if len(q) and "aligned_%" in q:
+            row["aligned_%"] = f"{q['aligned_%'].min():.2f}-{q['aligned_%'].max():.2f}"
+        strand.append(row)
+    sd = pd.DataFrame(strand)
+
+    gshow = pg[pg["variant"] == "all"].copy()
+    ushow = pu[(pu["cluster"] == "K3") & (pu["variant"] == "all")].copy()
+    bad = pg[pg["variant"] == "noBad"]
+
+    def fmt(df, cols):
+        d = df[cols].copy()
+        for c in d.columns:
+            if d[c].dtype.kind == "f":
+                d[c] = d[c].round(2)
+        return d.to_markdown(index=False)
+
+    md = ["# T9: the other two K3 patterns under strand-aware counting", "",
+          "Do the 'both units up' and 'unit B only' patterns of João's package survive when the "
+          "strand is respected? The third pattern, 'tssM3 only', did not (T2, T3): it was "
+          "antisense read-through from PP_2628. Script: `pipeline/remaining_patterns.py`; "
+          "contrasts and João's values: `config/remaining_patterns_contrasts.tsv`.", "",
+          "log2FC here is DESeq2 (PyDESeq2 0.5.2, design ~group, no shrinkage) on our own counts. "
+          "João's is log2((mean TPM + 1) ratio) minus the genome-median shift, which compresses "
+          "fold changes at low expression, so compare direction and rough size, not exact values.",
+          "", "## Strandedness and QC", "", sd.to_markdown(index=False), "",
+          "## Per gene, at -s 0 and at the called strandedness", "",
+          "`antisense_%` is the share of that gene's reads on the opposite strand. A pattern that "
+          "is real sense transcription keeps its log2FC when only sense reads are counted and has "
+          "a low antisense share; one that was antisense collapses.", "",
+          fmt(gshow, ["pair_id", "pattern", "gene", "joao_log2fc", "log2fc_s0", "padj_s0",
+                      "log2fc_sense", "padj_sense", "antisense_%"]), "",
+          "## Per K3 unit (median log2FC over the unit's genes)", "",
+          fmt(ushow, ["pair_id", "study", "pattern", "unit", "joao_median_log2fc",
+                      "median_log2fc_s0", "median_log2fc_sense", "n_tested_sense",
+                      "antisense_%"]), ""]
+    if len(bad):
+        md += ["## GSE85475 with and without the bad control SRX2012748", "",
+               "Our alignment rate for SRX2012748 is in the QC table above; it is also the one "
+               "sample of the nine with no strand preference, so it was left out of the "
+               "strandedness consensus (`STRAND_EXCLUDE`). Each GSE85475 contrast is run both "
+               "ways; 'noBad' is 3 v 2, as João had it.", "",
+               fmt(pu[(pu["cluster"] == "K3") & (pu["study"] == "GSE85475")],
+                   ["pair_id", "variant", "unit", "median_log2fc_s0", "median_log2fc_sense"]), ""]
+    if notes:
+        md += ["## Notes", ""] + [f"- {n}" for n in dict.fromkeys(notes)] + [""]
+    md += ["Tables: `per_gene.tsv`, `per_unit.tsv`, `qc.tsv`; DESeq2 per contrast: `de/`. "
+           "Unit ratio: `results/unit_ratio/`. Read-through and the T7 signals: "
+           "`results/<study>/checks/` and `results/t7_signals/`. Interpretation: `NOTES.md`.", ""]
+    (OUT / "SUMMARY.md").write_text("\n".join(md))
+    print(f"[T9] {len(pg)} gene rows, {len(pu)} unit rows, {len(qc)} QC rows -> {OUT}/SUMMARY.md")
     for n in dict.fromkeys(notes):
         print("  note:", n)
 

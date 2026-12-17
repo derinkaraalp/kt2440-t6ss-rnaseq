@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.77 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.06 seconds.
+
+Fitting MAP dispersions...
+... done in 0.76 seconds.
+
+Fitting LFCs...
+... done in 0.61 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.25 seconds.
+
+Log2 fold change & Wald test p-value: group NaCl_7min vs WT_control_0min
+             baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                       
+PP_RS00005  10.321592        0.583727  0.540275  1.080425  0.279953  0.751057
+PP_RS00010   5.036384        0.811318  0.742979  1.091979  0.274842       NaN
+PP_RS00015   3.636324        1.045561  0.872917  1.197778  0.231003       NaN
+PP_RS00020  14.485243       -0.702452  0.498236 -1.409877  0.158576  0.597211
+PP_RS00025   3.671524        0.351259  0.841568  0.417386  0.676396       NaN
+...               ...             ...       ...       ...       ...       ...
+PP_RS28225  15.644536       -0.426607  0.485807 -0.878142  0.379867  0.833584
+PP_RS28230  25.787666        0.448136  0.411753  1.088360  0.276436  0.751057
+PP_RS28235   6.053681        1.193370  0.722743  1.651169  0.098704  0.485920
+PP_RS28240   7.902292        0.570362  0.608669  0.937064  0.348726  0.812759
+PP_RS28245   2.205555        1.898139  1.225744  1.548561  0.121487       NaN
+
+[5338 rows x 6 columns]
+[deseq2:P012_antisense] NaCl_7min vs WT_control_0min; genes tested 5338 of 5719; padj<0.05: 264; size factors {'SRX2012748': 0.4171, 'SRX2012749': 1.4225, 'SRX2012750': 1.9111, 'SRX2012751': 0.8795, 'SRX2012753': 1.1943, 'SRX2012755': 0.9526}
+[deseq2:P012_antisense] wrote results/remaining_patterns/de/de_P012_antisense.tsv
