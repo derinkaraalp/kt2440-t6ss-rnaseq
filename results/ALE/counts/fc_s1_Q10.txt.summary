@@ -1,0 +1,15 @@
+Status	data/bam/ALE/SRX8894565.bam	data/bam/ALE/SRX8894566.bam
+Assigned	540895	543764
+Unassigned_Unmapped	124711	111807
+Unassigned_Read_Type	0	0
+Unassigned_Singleton	40022	45367
+Unassigned_MappingQuality	643800	447384
+Unassigned_Chimera	11594	15261
+Unassigned_FragmentLength	0	0
+Unassigned_Duplicate	0	0
+Unassigned_MultiMapping	0	0
+Unassigned_Secondary	0	0
+Unassigned_NonSplit	0	0
+Unassigned_NoFeatures	12167033	12684666
+Unassigned_Overlapping_Length	0	0
+Unassigned_Ambiguity	33289	35498
