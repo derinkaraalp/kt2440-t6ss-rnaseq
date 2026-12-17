@@ -1,0 +1,76 @@
+
+        ==========     _____ _    _ ____  _____  ______          _____  
+        =====         / ____| |  | |  _ \|  __ \|  ____|   /\   |  __ \ 
+          =====      | (___ | |  | | |_) | |__) | |__     /  \  | |  | |
+            ====      \___ \| |  | |  _ <|  _  /|  __|   / /\ \ | |  | |
+              ====    ____) | |__| | |_) | | \ \| |____ / ____ \| |__| |
+        ==========   |_____/ \____/|____/|_|  \_\______/_/    \_\_____/
+	  v2.0.6
+
+//========================== featureCounts setting ===========================\\
+||                                                                            ||
+||             Input files : 4 BAM files                                      ||
+||                                                                            ||
+||                           SRX32368478.bam                                  ||
+||                           SRX32368479.bam                                  ||
+||                           SRX32368486.bam                                  ||
+||                           SRX32368487.bam                                  ||
+||                                                                            ||
+||             Output file : fc_s1.txt                                        ||
+||                 Summary : fc_s1.txt.summary                                ||
+||              Paired-end : yes                                              ||
+||        Count read pairs : yes                                              ||
+||              Annotation : annotation.gff (GTF)                             ||
+||      Dir for temp files : results/GSE322955/counts                         ||
+||                                                                            ||
+||                 Threads : 4                                                ||
+||                   Level : meta-feature level                               ||
+||      Multimapping reads : not counted                                      ||
+|| Multi-overlapping reads : not counted                                      ||
+||   Min overlapping bases : 1                                                ||
+||                                                                            ||
+\\============================================================================//
+
+//================================= Running ==================================\\
+||                                                                            ||
+|| Load annotation file annotation.gff ...                                    ||
+||    Features : 5719                                                         ||
+||    Meta-features : 5719                                                    ||
+||    Chromosomes/contigs : 1                                                 ||
+||                                                                            ||
+|| Process BAM file SRX32368478.bam...                                        ||
+||    Strand specific : stranded                                              ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 12153819                                             ||
+||    Successfully assigned alignments : 323633 (2.7%)                        ||
+||    Running time : 0.24 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368479.bam...                                        ||
+||    Strand specific : stranded                                              ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 12222223                                             ||
+||    Successfully assigned alignments : 211524 (1.7%)                        ||
+||    Running time : 0.24 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368486.bam...                                        ||
+||    Strand specific : stranded                                              ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6348406                                              ||
+||    Successfully assigned alignments : 88116 (1.4%)                         ||
+||    Running time : 0.13 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368487.bam...                                        ||
+||    Strand specific : stranded                                              ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6813601                                              ||
+||    Successfully assigned alignments : 200166 (2.9%)                        ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "results/GSE322955/count  ||
+|| s/fc_s1.txt.summary"                                                       ||
+||                                                                            ||
+\\============================================================================//
+
