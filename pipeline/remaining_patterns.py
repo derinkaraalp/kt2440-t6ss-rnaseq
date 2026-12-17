@@ -49,6 +49,24 @@ UNITS = {"K3": {"A": (2625, 2627, "+"), "B": (2610, 2624, "-")},
 JOAO_GENES = {"tssM3": "PP_2627", "tssA3": "PP_2626", "vasI3": "PP_2625",
               "tssB3": "PP_2624", "hcp3": "PP_2615", "tke5": "PP_2612"}
 PP_2628 = "PP_2628"
+TARGETS = Path("config/t6ss_targets.tsv")
+
+
+def gene_names() -> dict:
+    """old_locus_tag -> gene name. João's six names win; the rest come from t6ss_targets.tsv,
+    where some genes carry two names ("tssD3 / hcp3"): prefer the specific one."""
+    out = {}
+    if TARGETS.exists():
+        t = pd.read_csv(TARGETS, sep="\t")
+        for tag, name in zip(t["old_locus_tag"], t["gene"]):
+            alts = [n.strip().rstrip("*") for n in str(name).split("/")]
+            pick = next((n for n in alts if not re.fullmatch(r"tss[A-Z]\d", n)), alts[0])
+            out[str(tag).strip()] = pick
+    out.update({v: k for k, v in JOAO_GENES.items()})
+    return out
+
+
+NAME_OF = gene_names()
 
 
 def fc_read(path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -64,11 +82,11 @@ def study_call(st: str) -> str | None:
     return f.read_text().strip() if f.exists() else None
 
 
-def counts_path(st: str, s: str) -> Path:
-    return Path("results") / st / f"counts/fc_s{s}.txt"
+def counts_path(st: str, s: str, q10: bool = False) -> Path:
+    return Path("results") / st / f"counts/fc_s{s}{'_Q10' if q10 else ''}.txt"
 
 
-def merged_counts(studies: dict, label: str) -> Path:
+def merged_counts(studies: dict, label: str, q10: bool = False) -> Path:
     """Merge several studies' featureCounts tables on Geneid into one file deseq2.py can read.
     studies: {study: -s setting}. Annotation columns come from the first study."""
     WORK.mkdir(parents=True, exist_ok=True)
@@ -77,7 +95,7 @@ def merged_counts(studies: dict, label: str) -> Path:
         return dest
     annot, frames = None, []
     for st, s in studies.items():
-        a, m = fc_read(counts_path(st, s))
+        a, m = fc_read(counts_path(st, s, q10))
         if annot is None:
             annot = a
         else:
@@ -117,6 +135,19 @@ def unit_tags(lo: int, hi: int) -> list[str]:
     return [f"PP_{n:04d}" for n in range(lo, hi + 1)]
 
 
+def all_features() -> list[tuple[str, str, str]]:
+    """(name, old_locus_tag, set) for every K3 and K2 gene plus the convergent PP_2628.
+    João's six names are kept where they apply; the rest are named by old_locus_tag."""
+    out = []
+    for cl, units in UNITS.items():
+        for u, (lo, hi, _strand) in units.items():
+            out += [(NAME_OF.get(t, t), t, f"{cl}{u}") for t in unit_tags(lo, hi)]
+    return out + [("PP_2628", PP_2628, "flank")]
+
+
+ALL_FEATURES = all_features()
+
+
 def qc_row(st: str, sample: str) -> dict:
     """Alignment rate and read count from the committed QC files."""
     r = {"study": st, "sample": sample}
@@ -135,6 +166,39 @@ def qc_row(st: str, sample: str) -> dict:
         m = re.search(r"^(\d+) \+ \d+ paired in sequencing", fs.read_text(), re.M)
         r["layout"] = "PAIRED" if (m and int(m.group(1)) > 0) else "SINGLE"
     return r
+
+
+def verdict(a: pd.Series | None, b: pd.Series | None) -> str:
+    """Mechanical reading of one contrast, in the task's terms. A unit counts as "up" when more
+    than half of its genes that DESeq2 tested are significantly up on sense reads (padj < 0.05)."""
+    if a is None or b is None or not (a["n_tested_sense"] and b["n_tested_sense"]):
+        return "untestable (unstranded)"
+    up = {u: r["n_up_sense"] > r["n_tested_sense"] / 2 for u, r in (("A", a), ("B", b))}
+    if up["A"] and up["B"]:
+        return "both units up in sense"
+    if up["B"]:
+        return "unit B up in sense, unit A not"
+    if up["A"]:
+        return "unit A up in sense, unit B not"
+    n = b["n_up_sense"] + a["n_up_sense"]
+    return f"no unit-level rise in sense ({n} single gene(s) up)" if n else "flat in sense"
+
+
+def unit_ratio_rows(con: pd.DataFrame) -> pd.DataFrame | None:
+    """The T8 unit ratio for this task's contrasts, matched on study and condition group."""
+    f = Path("results/unit_ratio/per_contrast.tsv")
+    if not f.exists():
+        return None
+    pc = pd.read_csv(f, sep="\t")
+    out = []
+    for _, x in con.iterrows():
+        alt = x["contrast"].split(" vs ")[0].strip()
+        hit = pc[(pc["study"] == x["study"]) & (pc["contrast"].str.startswith(alt + " vs "))]
+        for _, r in hit.iterrows():
+            out.append({"pair_id": x["pair_id"], "cluster": r["cluster"],
+                        "delta_unstranded": r["delta_unstranded"], "delta_sense": r["delta_sense"],
+                        "change": r["change"], "cross_study": r["cross_study"]})
+    return pd.DataFrame(out) if out else None
 
 
 def main() -> None:
@@ -186,20 +250,24 @@ def main() -> None:
                           "group": [ref] * len(rids) + [alt] * len(cids)}
                          ).to_csv(sheet, sep="\t", index=False)
 
-            settings = [("s0", {st: "0", ctrl_st: "0"})]
+            sense_set = {st: call, ctrl_st: ctrl_call}
+            settings = [("s0", {st: "0", ctrl_st: "0"}, False)]
             if stranded:
-                settings.append(("sense", {st: call, ctrl_st: ctrl_call}))
+                settings.append(("sense", sense_set, False))
                 anti = {st: ("2" if call == "1" else "1"),
                         ctrl_st: ("2" if ctrl_call == "1" else "1")}
-                settings.append(("antisense", anti))
+                settings.append(("antisense", anti, False))
+                # MAPQ >= 10 sense counts: hcp2/hcp3 multi-map, so the brief asks for both
+                if all(counts_path(k, v, True).exists() for k, v in sense_set.items()):
+                    settings.append(("senseQ10", sense_set, True))
 
             de, annot = {}, None
-            for name, per_study in settings:
+            for name, per_study, q10 in settings:
                 if cross:
                     cpath = merged_counts({st: per_study[st], ctrl_st: per_study[ctrl_st]},
-                                          f"{pid}{suffix}_{name}")
+                                          f"{pid}{suffix}_{name}", q10)
                 else:
-                    cpath = counts_path(st, per_study[st])
+                    cpath = counts_path(st, per_study[st], q10)
                 de[name] = run_deseq(cpath, sheet, f"{pid}{suffix}_{name}", ref, alt)
                 if annot is None:
                     annot, _ = fc_read(cpath)
@@ -218,20 +286,23 @@ def main() -> None:
                     return np.nan
                 return float(de[name].loc[lt, raw[name]].sum())
 
-            # ---- per gene: the six genes João names, plus PP_2628
-            for gname, tag in list(JOAO_GENES.items()) + [("PP_2628", PP_2628)]:
+            # ---- per gene: every K3 and K2 gene, plus PP_2628
+            for gname, tag, gset in ALL_FEATURES:
                 jo = x.get(f"joao_{gname}", np.nan)
                 se, an = reads("sense", tag), reads("antisense", tag)
                 gene_rows.append({
                     "pair_id": pid, "variant": suffix.lstrip("_") or "all", "study": st,
                     "contrast": x["contrast"], "pattern": x["pattern"], "gene": gname,
-                    "old_locus_tag": tag, "joao_log2fc": jo,
+                    "old_locus_tag": tag, "set": gset, "joao_log2fc": jo,
                     "log2fc_s0": val("s0", tag, "log2FoldChange"),
                     "padj_s0": val("s0", tag, "padj"),
                     "log2fc_sense": val("sense", tag, "log2FoldChange"),
                     "padj_sense": val("sense", tag, "padj"),
                     "sense_reads": se, "antisense_reads": an,
                     "antisense_%": round(100 * an / (se + an), 1) if se + an else np.nan,
+                    "sense_reads_q10": reads("senseQ10", tag),
+                    "log2fc_sense_q10": val("senseQ10", tag, "log2FoldChange"),
+                    "padj_sense_q10": val("senseQ10", tag, "padj"),
                 })
 
             # ---- per unit: median log2FC over the unit's genes
@@ -248,6 +319,13 @@ def main() -> None:
                         vals = [v for v in vals if pd.notna(v)]
                         row[f"median_log2fc_{name}"] = float(np.median(vals)) if vals else np.nan
                         row[f"n_tested_{name}"] = len(vals)
+                    up = dn = 0
+                    for t in tags:
+                        lfc, pa = val("sense", t, "log2FoldChange"), val("sense", t, "padj")
+                        if pd.notna(lfc) and pd.notna(pa) and pa < 0.05:
+                            up += lfc > 0
+                            dn += lfc < 0
+                    row["n_up_sense"], row["n_down_sense"] = up, dn
                     se = sum(v for v in (reads("sense", t) for t in tags) if pd.notna(v))
                     an = sum(v for v in (reads("antisense", t) for t in tags) if pd.notna(v))
                     row["sense_reads"], row["antisense_reads"] = se, an
@@ -289,12 +367,13 @@ def main() -> None:
         strand.append(row)
     sd = pd.DataFrame(strand)
 
-    gshow = pg[pg["variant"] == "all"].copy()
+    joao_set = set(JOAO_GENES) | {"PP_2628"}
+    gshow = pg[(pg["variant"] == "all") & (pg["gene"].isin(joao_set))].copy()
     ushow = pu[(pu["cluster"] == "K3") & (pu["variant"] == "all")].copy()
     bad = pg[pg["variant"] == "noBad"]
 
     def fmt(df, cols):
-        d = df[cols].copy()
+        d = df[[c for c in cols if c in df.columns]].copy()
         for c in d.columns:
             if d[c].dtype.kind == "f":
                 d[c] = d[c].round(2)
@@ -302,23 +381,70 @@ def main() -> None:
 
     md = ["# T9: the other two K3 patterns under strand-aware counting", "",
           "Do the 'both units up' and 'unit B only' patterns of João's package survive when the "
-          "strand is respected? The third pattern, 'tssM3 only', did not (T2, T3): it was "
-          "antisense read-through from PP_2628. Script: `pipeline/remaining_patterns.py`; "
-          "contrasts and João's values: `config/remaining_patterns_contrasts.tsv`.", "",
+          "strand is respected? The third pattern, 'tssM3 only', did not (T2, T3): in four of its "
+          "six contrasts it was antisense read-through from PP_2628, and in the other two "
+          "(GSE287362) a single stack of sense reads at 3,005,146. Script: "
+          "`pipeline/remaining_patterns.py`; contrasts and João's values: "
+          "`config/remaining_patterns_contrasts.tsv`.", "",
           "log2FC here is DESeq2 (PyDESeq2 0.5.2, design ~group, no shrinkage) on our own counts. "
           "João's is log2((mean TPM + 1) ratio) minus the genome-median shift, which compresses "
           "fold changes at low expression, so compare direction and rough size, not exact values.",
-          "", "## Strandedness and QC", "", sd.to_markdown(index=False), "",
-          "## Per gene, at -s 0 and at the called strandedness", "",
-          "`antisense_%` is the share of that gene's reads on the opposite strand. A pattern that "
-          "is real sense transcription keeps its log2FC when only sense reads are counted and has "
-          "a low antisense share; one that was antisense collapses.", "",
-          fmt(gshow, ["pair_id", "pattern", "gene", "joao_log2fc", "log2fc_s0", "padj_s0",
-                      "log2fc_sense", "padj_sense", "antisense_%"]), "",
-          "## Per K3 unit (median log2FC over the unit's genes)", "",
-          fmt(ushow, ["pair_id", "study", "pattern", "unit", "joao_median_log2fc",
-                      "median_log2fc_s0", "median_log2fc_sense", "n_tested_sense",
-                      "antisense_%"]), ""]
+          "", "## Verdict per contrast", "",
+          "A unit counts as 'up' when more than half of the genes DESeq2 could test are "
+          "significantly up on sense reads (padj < 0.05). K3 unit A is PP_2625-2627 (+ strand), "
+          "unit B PP_2610-2624 (- strand).", ""]
+
+    vrows = []
+    for _, x in con.iterrows():
+        sub = pu[(pu["pair_id"] == x["pair_id"]) & (pu["cluster"] == "K3") &
+                 (pu["variant"] == "all")]
+        a = sub[sub["unit"] == "A"].iloc[0] if len(sub[sub["unit"] == "A"]) else None
+        b = sub[sub["unit"] == "B"].iloc[0] if len(sub[sub["unit"] == "B"]) else None
+        if a is None and b is None:
+            continue
+        vrows.append({"pair_id": x["pair_id"], "study": x["study"], "pattern": x["pattern"],
+                      "unitA_up/tested": f"{a['n_up_sense']}/{a['n_tested_sense']}" if a is not None else "-",
+                      "unitB_up/tested": f"{b['n_up_sense']}/{b['n_tested_sense']}" if b is not None else "-",
+                      "verdict on sense reads": verdict(a, b)})
+    md += [pd.DataFrame(vrows).to_markdown(index=False), "",
+           "## Strandedness and QC", "", sd.to_markdown(index=False), "",
+           "## Per gene, at -s 0 and at the called strandedness", "",
+           "The six genes João names, plus the convergent PP_2628; `per_gene.tsv` carries all 18 "
+           "K3 genes, all 15 K2 genes and PP_2628. `antisense_%` is the share of that gene's "
+           "reads on the opposite strand, and `sense_reads` the depth the sense log2FC rests on. "
+           "A pattern that is real sense transcription keeps its log2FC when only sense reads are "
+           "counted and has a low antisense share; one that was antisense collapses.", "",
+           fmt(gshow, ["pair_id", "pattern", "gene", "joao_log2fc", "log2fc_s0", "padj_s0",
+                       "log2fc_sense", "padj_sense", "sense_reads", "antisense_%"]), "",
+           "## tssB3 (PP_2624), where the NaCl contrasts peak", "",
+           fmt(pg[pg["gene"] == "tssB3"],
+               ["pair_id", "variant", "joao_log2fc", "log2fc_s0", "log2fc_sense", "padj_sense",
+                "sense_reads", "antisense_%"]), "",
+           "## Per K3 unit (median log2FC over the unit's genes)", "",
+           fmt(ushow, ["pair_id", "study", "pattern", "unit", "joao_median_log2fc",
+                       "median_log2fc_s0", "median_log2fc_sense", "n_tested_sense", "n_up_sense",
+                       "sense_reads", "antisense_%"]), ""]
+
+    ur = unit_ratio_rows(con)
+    if ur is not None:
+        md += ["## Unit ratio, unstranded vs sense only", "",
+               "log2(unit A per kb / unit B per kb), condition minus control, from "
+               "`results/unit_ratio/per_contrast.tsv` (T8). A positive delta means unit A rose "
+               "relative to unit B. HNS_protein has no row: it is unstranded.", "",
+               fmt(ur, ["pair_id", "cluster", "delta_unstranded", "delta_sense", "change",
+                        "cross_study"]), ""]
+
+    hcp = pg[(pg["variant"] == "all") & (pg["old_locus_tag"].isin(["PP_2615", "PP_4082"]))].copy()
+    if hcp["sense_reads_q10"].notna().any():
+        hcp["retained_%"] = (100 * hcp["sense_reads_q10"] / hcp["sense_reads"]).round(1)
+        md += ["## hcp2 / hcp3 at MAPQ >= 10", "",
+               "hcp2 (PP_4082) and hcp3 (PP_2615) are 99.4 % identical at protein level and reads "
+               "multi-map between them, so the brief asks for a MAPQ >= 10 count next to the "
+               "all-reads count. `senseQ10` repeats the whole DESeq2 contrast on MAPQ >= 10 sense "
+               "counts.", "",
+               fmt(hcp, ["pair_id", "gene", "old_locus_tag", "sense_reads", "sense_reads_q10",
+                         "retained_%", "log2fc_sense", "log2fc_sense_q10", "padj_sense_q10"]), ""]
+
     if len(bad):
         md += ["## GSE85475 with and without the bad control SRX2012748", "",
                "Our alignment rate for SRX2012748 is in the QC table above; it is also the one "
@@ -326,7 +452,11 @@ def main() -> None:
                "strandedness consensus (`STRAND_EXCLUDE`). Each GSE85475 contrast is run both "
                "ways; 'noBad' is 3 v 2, as João had it.", "",
                fmt(pu[(pu["cluster"] == "K3") & (pu["study"] == "GSE85475")],
-                   ["pair_id", "variant", "unit", "median_log2fc_s0", "median_log2fc_sense"]), ""]
+                   ["pair_id", "variant", "unit", "median_log2fc_s0", "median_log2fc_sense",
+                    "n_up_sense"]), "",
+               "The cross-checks in `results/unit_ratio/` and `results/t7_signals/` still include "
+               "SRX2012748 in the GSE85475 control group; only the DESeq2 contrasts here are run "
+               "both ways.", ""]
     if notes:
         md += ["## Notes", ""] + [f"- {n}" for n in dict.fromkeys(notes)] + [""]
     md += ["Tables: `per_gene.tsv`, `per_unit.tsv`, `qc.tsv`; DESeq2 per contrast: `de/`. "

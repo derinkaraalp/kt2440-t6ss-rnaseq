@@ -181,14 +181,21 @@ tssM3. Same for unit B and for tssB3 in the NaCl contrasts.
   ~40 % of antisense pairs kept at MAPQ >= 10; tssM3 antisense follows PP_2628 (highest in RBDO),
   plus a PP_2628-independent antisense component. `results/GSE333645/SUMMARY.md`, `NOTES.md`.
   The Colab notebook is marked as superseded.
-- T9 — the other two K3 patterns (2026-12-17). Both survive strand-aware counting, unlike
-  "tssM3 only": sense-only log2FC is as large as or larger than unstranded. tssB3 (PP_2624) rises
-  +4.86 to +6.29 on sense reads in all three NaCl contrasts (antisense 4-12 %), in two independent
-  studies. ALE1 has both units up in sense (vasI3 +5.24, tssA3 +5.59, tssM3 +3.50) but is a
-  confounded cross-study contrast. HNS_protein is unstranded, so HNS1 cannot be tested at all.
-  PP_2628 is flat or falling in all four testable contrasts, which is why there is no read-through
-  inflation here. SRX2012748 confirmed bad on a second axis (48.07 % alignment and no strand
-  preference); excluding it changes nothing. `results/remaining_patterns/`.
+- T9 — the other two K3 patterns (2026-12-17). The sense signal is real — nothing collapses the
+  way "tssM3 only" did — but the patterns are not what their labels say. tssB3 (PP_2624) is the
+  one robust result: up +4.86 to +6.29 on sense reads in all three NaCl contrasts (antisense
+  3-12 %), in two independent studies, and the most responsive K3 gene in three of the four
+  testable contrasts. Per contrast, genes significantly up on sense reads out of those tested:
+  P011 unit A 3/3, unit B 15/15 (the whole locus, and K2 rises as much; 48 % of all genes move
+  more than twofold); P012 0/3 and 2/11 (tssB3 and PP_2611 only); P031 1/3 and 2/13 (tssB3,
+  tssC3, tssM3 only); ALE1 3/3 and 15/15, but cross-study and again not K3-specific; HNS1
+  untestable, HNS_protein is unstranded. PP_2628 is flat or falling on sense reads in all four
+  testable contrasts, so there is no read-through inflation; in ALE1 it shows the mirror effect
+  (+0.96 at -s 0, antisense +4.19, sense +0.02). hcp2 in P011 does not survive MAPQ >= 10
+  (+2.64 -> +0.91, ns), hcp3 does. SRX2012748 confirmed bad on a second axis (48.07 % alignment
+  and no strand preference); excluding it changes little. The divergent internal-promoter reading
+  at PP_2624/PP_2625 is now poorly supported (its two supports are untestable and confounded);
+  a promoter just upstream of tssB3 on the B side gains support. `results/remaining_patterns/`.
 - T7 — two signals inside tssM3, checked in all six stranded datasets (2026-12-13; chosen by
   the owner from the backlog). The sense stack at 3,005,146 occurs only in GSE287362 (solid
   surface; weaker in 24 h liquid). The minus-strand signal is a discrete ~185-225 nt antisense
@@ -197,8 +204,12 @@ tssM3. Same for unit B and for tssB3 in the NaCl contrasts.
 - T8 — sense-only unit ratio for K2 and K3 (2026-12-17; raised by João). log2(unit A per kb /
   unit B per kb) across the six stranded datasets, unstranded vs sense only. K2: the condition
   effect is stable (no sign flips in 9 contrasts). K3: 3 of 9 contrasts flip sign, the largest
-  change being GSE149827 evolved vs WT (+1.56 unstranded -> -0.42 sense). The size of the change
-  tracks PP_2628 (Spearman -0.75, n = 7), i.e. the read-through of T3. `results/unit_ratio/`.
+  change being GSE149827 evolved vs WT (+1.56 unstranded -> -0.42 sense). **Corrected by T9**:
+  with the four contrasts T9 added, K2 has no sign flips in 13 contrasts and K3 flips 3 of 13;
+  the PP_2628 correlation reported here (Spearman -0.75 on the signed change, n = 7, not on its
+  size) does not survive them (Spearman -0.05, Pearson -0.42, n = 11), because the antisense
+  background over unit B shifts the ratio on its own. What holds is the direction: in 11 of the
+  13 K3 contrasts an unstranded ratio overstates "unit A up". `results/unit_ratio/`.
 - T6 — T6SS heatmap for GSE333645 (2026-12-13): 59 targets, João-style log2FC from unstranded
   and sense-only counts, sense TPM and antisense share. K1 is the only expressed cluster (RBDO:
   tssB1/C1/E1 up, Tke2/Tke3 down); K2/K3 are sense-silent and 8 of their genes look expressed

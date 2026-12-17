@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.91 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+Fitting MAP dispersions...
+... done in 1.11 seconds.
+
+Fitting LFCs...
+... done in 0.63 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.29 seconds.
+
+Log2 fold change & Wald test p-value: group NaCl_7min vs WT_control_0min
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   572.578408       -0.278583  0.155826 -1.787786  0.073811  0.216511
+PP_RS00010   575.566192       -0.326820  0.169770 -1.925076  0.054220  0.176541
+PP_RS00015   439.136349       -0.552528  0.183119 -3.017323  0.002550  0.018116
+PP_RS00020  1091.771632       -0.440359  0.152948 -2.879145  0.003988  0.025351
+PP_RS00025   180.520958        0.066556  0.182986  0.363724  0.716064  0.861751
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  4833.233620       -0.582168  0.150775 -3.861178  0.000113  0.001364
+PP_RS28230  6997.429823       -0.121830  0.153339 -0.794515  0.426896  0.660009
+PP_RS28235  3114.395400        0.484009  0.162375  2.980820  0.002875  0.019797
+PP_RS28240  3170.807273        0.053592  0.152189  0.352143  0.724731  0.866416
+PP_RS28245   858.396283       -0.435202  0.149329 -2.914378  0.003564  0.023491
+
+[5558 rows x 6 columns]
+[deseq2:P012_senseQ10] NaCl_7min vs WT_control_0min; genes tested 5558 of 5719; padj<0.05: 944; size factors {'SRX2012748': 0.4409, 'SRX2012749': 1.4078, 'SRX2012750': 2.1641, 'SRX2012751': 0.7596, 'SRX2012753': 1.1003, 'SRX2012755': 0.9183}
+[deseq2:P012_senseQ10] wrote results/remaining_patterns/de/de_P012_senseQ10.tsv

@@ -49,13 +49,15 @@ evolved (−0.84), GSE214391 selenite (−0.89), GSE281821 ppGpp0 (−0.33).
 This is the part that matters for a contrast. `delta` = condition minus control
 (`per_contrast.tsv`):
 
-- **K2: the effect is stable in these contrasts.** Change between −0.10 and +0.56 log2 units, no
-  sign flips in 9 contrasts. This is not immunity by construction: K2 has the same architecture,
+- **K2: the effect is stable in these contrasts.** Change between −0.65 and +0.56 log2 units, no
+  sign flips in 13 contrasts (T9 added four). This is not immunity by construction: K2 has the same architecture,
   with PP_4070 (4,595,533–4,596,048, + strand) convergent on the tssM2 3′ end and 133 bp from it,
   the counterpart of PP_2628. PP_4070 simply moves less — in GSE281821 its sense counts go from
   31/41/33 (WT) to 78/70/130 (ppGpp0), about 2.4×, against about 6× for PP_2628 — so the unit A
   error stays small here. An unstranded K2 ratio is not safe in an untested contrast.
-- **K3: the effect is not stable.** 3 of 9 contrasts flip sign, and the change reaches 1.98.
+- **K3: the effect is not stable.** 3 of 13 contrasts flip sign, and the change reaches 1.98.
+  None of the four contrasts T9 added flips, but two of them shift a long way (GSE85475 60 min
+  −1.25, ALE galactose −0.84).
   - **GSE149827, evolved vs WT:** unstranded says unit A rises by +1.56; sense only says it
     **falls** by −0.42. This is the contrast with the largest PP_2628 rise in T2 (+3.89).
   - GSE281821 ppGpp0: +1.55 → +0.86 (roughly halved).
@@ -63,20 +65,29 @@ This is the part that matters for a contrast. `delta` = condition minus control
   - GSE118554 citrate: +0.27 → −0.15 (flip, but its control group is near the read floor).
   - GSE333645 R3HB: −0.16 → +0.75 (flip; n = 2 per condition, descriptive).
 
-Across the 7 K3 contrasts where a PP_2628 log2FC is on record (T1 and T2 tables), the signed
-change runs against PP_2628: Spearman −0.75, Pearson −0.80 (descriptive, n = 7). In words: the
-more PP_2628 rises in a contrast, the more an unstranded unit ratio overstates "K3 unit A up".
-Said of the magnitude alone the sign would be the other way round (Spearman +0.75 on |change|),
-so the direction matters more than the coefficient here. The relation is also not clean:
-GSE287362 at 12 h shifts by −0.61 while its PP_2628 is flat (−0.19), so PP_2628 marks where the
-bias is largest but does not predict its size.
+**Corrected 2026-12-17 (T9).** Over the 7 K3 contrasts that had a PP_2628 log2FC on record when
+this file was first written (T1 and T2), the signed change ran against PP_2628: Spearman −0.75,
+Pearson −0.80. T9 put a PP_2628 sense log2FC on record for four more contrasts, and **the
+correlation does not survive them**: over all 11, Spearman −0.05 and Pearson −0.42 (descriptive).
+The reason is visible in the four new ones — PP_2628 is flat or falling in every one of them
+(−1.00 to +0.33 on sense reads) and the ratio still shifts, by −1.25 in GSE85475 at 60 min and
+−0.84 in ALE. So PP_2628 read-through is not the only source of the bias; the antisense
+background over unit B contributes on its own.
+
+What does hold across all of them is the direction. In 11 of the 13 K3 contrasts the change is
+negative — an unstranded ratio overstates "K3 unit A up" relative to a sense-only one — and the
+two exceptions are GSE333645 (+0.01 and +0.91, n = 2 per condition). The largest shifts are still
+the contrasts with the largest PP_2628 rise (GSE149827 evolved, −1.98 at PP_2628 +3.92), so
+PP_2628 marks where the bias is worst without predicting its size.
 
 ## Reading
 A sense-only unit ratio is not a refinement here; for K3 it can reverse the answer. It does not
-erase the signal either: on sense reads unit A still rises against unit B in six of the nine K3
-contrasts. Largest first: GSE287362 solid surface 24 h (+1.84), GSE214391 selenite (+1.15),
-GSE281821 ppGpp0 (+0.86), GSE333645 R3HB (+0.75, n = 2), GSE287362 solid surface 12 h (+0.65),
-and GSE149827 TEA (+0.11, effectively flat).
+erase the signal either: on sense reads unit A still rises against unit B in eight of the
+thirteen K3 contrasts. Largest first: GSE287362 solid surface 24 h (+1.84), GSE214391 selenite
+(+1.15), GSE281821 ppGpp0 (+0.86), GSE333645 R3HB (+0.75, n = 2), GSE287362 solid surface 12 h
+(+0.65), GSE322955 NaCl (+0.26), ALE galactose (+0.23, cross-study), and GSE149827 TEA (+0.11,
+effectively flat). The five negative ones include both GSE85475 NaCl contrasts, where unit B
+rises far more than unit A (−3.59 at 60 min, −1.68 at 7 min).
 
 ## Caveats
 - The absolute ratio depends on the unit boundaries; only the per-kb normalisation and the
