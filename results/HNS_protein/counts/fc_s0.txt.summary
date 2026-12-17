@@ -1,0 +1,15 @@
+Status	data/bam/HNS_protein/SRX7584765.bam	data/bam/HNS_protein/SRX7584787.bam	data/bam/HNS_protein/SRX7584773.bam	data/bam/HNS_protein/SRX7584775.bam
+Assigned	5497392	6017253	4883709	5394219
+Unassigned_Unmapped	78626	104289	285785	288060
+Unassigned_Read_Type	0	0	0	0
+Unassigned_Singleton	252056	273740	185247	209585
+Unassigned_MappingQuality	0	0	0	0
+Unassigned_Chimera	78751	86623	48685	65498
+Unassigned_FragmentLength	0	0	0	0
+Unassigned_Duplicate	0	0	0	0
+Unassigned_MultiMapping	0	0	0	0
+Unassigned_Secondary	0	0	0	0
+Unassigned_NonSplit	0	0	0	0
+Unassigned_NoFeatures	79441	111345	71054	72776
+Unassigned_Overlapping_Length	0	0	0	0
+Unassigned_Ambiguity	322765	326824	172892	280072
