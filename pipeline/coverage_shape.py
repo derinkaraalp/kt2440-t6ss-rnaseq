@@ -33,6 +33,7 @@ calibration.png, SHAPE.md
 
 Usage:  /opt/t6ss-venv/bin/python pipeline/coverage_shape.py
 """
+import re
 from pathlib import Path
 
 import matplotlib
@@ -45,6 +46,8 @@ import pysam  # noqa: E402
 CHROM = "NC_002947.4"
 TSSM3 = (3_003_420, 3_007_040)
 PP_2628_SPAN = (3_007_118, 3_008_971)
+REGION = (2_984_000, 3_009_500)            # all of K3 plus PP_2628, for the per-gene check
+K3_RANGE = (2610, 2628)
 # windows inside tssM3; 'stack' is the GSE287362-only sense pile-up of T7, kept out of w5
 WINDOWS = {
     "w5_tssM3_5prime": (3_003_420, 3_005_100),      # no known antisense source reaches here
@@ -101,10 +104,23 @@ def size_factors(st: str, call: str, ids: list[str]) -> pd.Series:
     return np.exp(lg.sub(lg.mean(axis=1), axis=0).median(axis=0))
 
 
+def k3_genes() -> dict:
+    """old_locus_tag -> (start, end, strand) for PP_2610..PP_2628, from the GFF."""
+    out = {}
+    for line in open("data/reference/annotation.gff"):
+        f = line.rstrip("\n").split("\t")
+        if len(f) != 9 or f[2] not in ("gene", "pseudogene") or f[0] != CHROM:
+            continue
+        m = re.search(r"old_locus_tag=(PP_\d{4})", f[8])
+        if m and K3_RANGE[0] <= int(m.group(1)[3:]) <= K3_RANGE[1]:
+            out[m.group(1)] = (int(f[3]), int(f[4]), f[6])
+    return out
+
+
 def depth_profile(bam: Path, paired: bool) -> np.ndarray:
-    """Strand-blind per-base fragment depth over TSSM3[0] .. PP_2628_SPAN[1], 1-based inclusive.
+    """Strand-blind per-base fragment depth over REGION, 1-based inclusive.
     Paired: span of a proper pair (both mates MAPQ >= 10). Single: the read's own span."""
-    lo, hi = TSSM3[0], PP_2628_SPAN[1]
+    lo, hi = REGION
     dep = np.zeros(hi - lo + 1, dtype=np.int64)
 
     def add(L, R):
@@ -150,10 +166,38 @@ def sense_share(st: str, call: str, ids: list[str]) -> dict:
                 if out["sense"][i] + out["antisense"][i] else np.nan) for i in out["sense"]}
 
 
+def gene_sense_shares(st: str, call: str, ids: list[str], genes: dict) -> dict:
+    """(gene, sample) -> true sense share, from the stranded count tables. {} if unstranded."""
+    if call not in ("1", "2"):
+        return {}
+    anti = "2" if call == "1" else "1"
+    tab = {}
+    for s_set, key in ((call, "sense"), (anti, "antisense")):
+        fc = pd.read_csv(Path("results") / st / f"counts/fc_s{s_set}.txt", sep="\t", comment="#",
+                         low_memory=False).set_index("Geneid")
+        cols = {Path(c).name.removesuffix(".bam"): c for c in fc.columns if c.endswith(".bam")}
+        lmap = {}
+        for lt, v in fc["old_locus_tag"].astype(str).items():
+            for t in v.split(","):
+                lmap.setdefault(t.strip(), lt)
+        tab[key] = (fc, cols, lmap)
+    out = {}
+    for g in genes:
+        lt = tab["sense"][2].get(g)
+        if lt is None:
+            continue
+        for i in ids:
+            se = float(tab["sense"][0].loc[lt, tab["sense"][1][i]])
+            an = float(tab["antisense"][0].loc[lt, tab["antisense"][1][i]])
+            out[(g, i)] = se / (se + an) if se + an else np.nan
+    return out
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     studies = sorted({c[0] for c in CONTRASTS})
-    rows = []
+    GENES = k3_genes()
+    rows, grows = [], []
     for st in studies:
         # studies processed before run_studies.sh existed keep their sheet in config/
         sheet = next((f for f in (Path("results") / st / "samples.tsv",
@@ -169,6 +213,7 @@ def main() -> None:
             continue
         sf = size_factors(st, call, ids)
         share = sense_share(st, call, ids)
+        gshare = gene_sense_shares(st, call, ids, GENES)
         paired = layout(st) == "PAIRED"
         for s in ids:
             dep = depth_profile(Path("data/bam") / st / f"{s}.bam", paired)
@@ -177,14 +222,28 @@ def main() -> None:
                  "size_factor": round(float(sf[s]), 4),
                  "tssM3_sense_share": round(share[s], 4) if s in share else np.nan}
             for name, (a, b) in WINDOWS.items():
-                r[name] = round(float(dep[a - TSSM3[0]:b - TSSM3[0] + 1].mean() / sf[s]), 4)
-            r["PP_2628"] = round(float(dep[PP_2628_SPAN[0] - TSSM3[0]:].mean() / sf[s]), 4)
+                r[name] = round(float(dep[a - REGION[0]:b - REGION[0] + 1].mean() / sf[s]), 4)
+            r["PP_2628"] = round(float(
+                dep[PP_2628_SPAN[0] - REGION[0]:PP_2628_SPAN[1] - REGION[0] + 1].mean()
+                / sf[s]), 4)
             tot = sum(r[w] * (WINDOWS[w][1] - WINDOWS[w][0] + 1) for w in F5_PARTS)
             w5len = WINDOWS["w5_tssM3_5prime"][1] - WINDOWS["w5_tssM3_5prime"][0] + 1
             r["f5"] = round(r["w5_tssM3_5prime"] * w5len / tot, 4) if tot else np.nan
             r["r53"] = round(float(np.log2((r["w5_tssM3_5prime"] + 0.1)
                                            / (r["w3_tssM3_3prime"] + 0.1))), 4)
             rows.append(r)
+            # same statistic for every K3 gene, on thirds of the gene, to show how far it carries
+            for g, (ga, gb, gstrand) in GENES.items():
+                if gb - ga + 1 < 300:
+                    continue
+                k = (gb - ga + 1) // 3
+                first = dep[ga - REGION[0]:ga - REGION[0] + k].mean() / sf[s]
+                last = dep[gb - REGION[0] - k + 1:gb - REGION[0] + 1].mean() / sf[s]
+                w5, w3 = (first, last) if gstrand == "+" else (last, first)
+                grows.append({"study": st, "sample": s, "group": sam.loc[s, "group"], "gene": g,
+                              "strand": gstrand,
+                              "r53": round(float(np.log2((w5 + 0.1) / (w3 + 0.1))), 4),
+                              "sense_share": gshare.get((g, s), np.nan)})
             print(f"  {st} {s}: f5 {r['f5']}, sense share {r['tssM3_sense_share']}")
     ps = pd.DataFrame(rows)
     ps.to_csv(OUT / "per_sample.tsv", sep="\t", index=False)
@@ -209,6 +268,23 @@ def main() -> None:
     pg.to_csv(OUT / "per_group.tsv", sep="\t", index=False)
     cal = pg.dropna(subset=["tssM3_sense_share"]).sort_values("tssM3_sense_share")
     un = pg[pg["tssM3_sense_share"].isna()]
+
+    # ---- how far the statistic carries: the same test on every K3 gene
+    gs = pd.DataFrame(grows)
+    gg = gs.groupby(["study", "group", "gene", "strand"], as_index=False)[
+        ["r53", "sense_share"]].mean().round(4)
+    gcal = []
+    for gene, sub in gg.dropna(subset=["sense_share"]).groupby("gene"):
+        if len(sub) < 6:
+            continue
+        gcal.append({"gene": gene, "strand": sub["strand"].iloc[0], "n_groups": len(sub),
+                     "spearman": round(float(sub["r53"].corr(sub["sense_share"],
+                                                             method="spearman")), 2),
+                     "sense_share_min": round(float(sub["sense_share"].min()), 2),
+                     "sense_share_max": round(float(sub["sense_share"].max()), 2)})
+    gcal = pd.DataFrame(gcal).sort_values("spearman", ascending=False)
+    gs.to_csv(OUT / "per_gene_sample.tsv", sep="\t", index=False)
+    gcal.to_csv(OUT / "per_gene_calibration.tsv", sep="\t", index=False)
 
     # ---- per contrast: where the coverage gain sits
     crows = []
@@ -312,10 +388,18 @@ def main() -> None:
            pc[["study", "contrast", "known_tssM3", "gain_w5_tssM3_5prime", "gain_asRNA",
                "gain_w3_tssM3_3prime", "gain_PP_2628", "gain_3prime_minus_5prime"]]
            .to_markdown(index=False), "",
+           "## How far the statistic carries: every K3 gene", "",
+           "The same test was run on thirds of every K3 gene, and correlated against that gene's "
+           "own sense share across the stranded groups. It is a genuine test only where the "
+           "antisense has a known position. tssM3 is the gene it was designed for, and it is "
+           "also the only one that works; for the rest, a strand-blind estimate of the sense "
+           "share is not available and the DESeq2 contrasts in `../SUMMARY.md` carry that part. "
+           "tssM3 (PP_2627) scores lower here than above because this check splits every "
+           "gene into equal thirds, while `r53` uses the windows chosen from where the "
+           "read-through and the antisense RNA actually sit.",
+           "", gcal.to_markdown(index=False), "",
            "## Caveats", "",
-           "- The calibration is for **tssM3 only**. The other K3 genes have no mapped antisense "
-           "source, so there is no equivalent test for them; the DESeq2 contrasts in "
-           "`../SUMMARY.md` carry that part.", "",
+           "- The calibration is for **tssM3 only**, for the reason the table above gives.", "",
            "- It assumes HNS_protein's antisense comes from the same two sources as everywhere "
            "else. PP_2628 is the highest-covered feature of the region there, so read-through is "
            "at least plausible, but this is an inference from position, not a measurement of "

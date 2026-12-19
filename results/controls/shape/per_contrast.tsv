@@ -1,0 +1,9 @@
+study	contrast	known_tssM3	cond_r53	ctrl_r53	cond_sense_share	ctrl_sense_share	cond_sense_from_shape	ctrl_sense_from_shape	gain_w5_tssM3_5prime	gain_stack_3005146	gain_asRNA	gain_w_mid	gain_w3_tssM3_3prime	gain_PP_2628	gain_3prime_minus_5prime	gain_asRNA_minus_5prime
+GSE281821	ppGpp0_mutant vs WT_KT2440tel	antisense (T3 read-through)	-2.85	-0.38	0.192	0.57	0.25	0.61	0.055	-0.052	0.052	1.013	2.529	2.503	2.474	-0.003
+GSE149827	Evolved_glucose_M9 vs WT_glucose_M9_external_reference	antisense (T2 P016)	-3.55	0.19	0.134	0.678	0.14	0.69	-0.459	-0.371	-0.269	0.431	3.281	3.935	3.74	0.19
+GSE214391	Selenite_1mM_1h vs LB_control	antisense (T2 P021)	-4.26	-1.84	0.138	0.39	0.04	0.39	-0.045	0.265	0.654	1.165	2.374	2.258	2.419	0.699
+GSE118554	Citrate_sole_carbon vs Glucose_sole_carbon_control	antisense (T2 P013)	-1.78	-0.64	0.341	0.504	0.4	0.57	0.165	-0.208	-0.059	1.339	1.302	1.403	1.137	-0.224
+GSE333645	RBDO vs Gluconate	antisense (T4)	-0.11	0.58	0.586	0.702	0.64	0.75	-0.079	-0.828	-0.522	0.256	0.618	1.752	0.697	-0.443
+GSE322955	M9_glucose_NaCl vs M9_glucose	sense (T9 P031, +1.32)	0.62	0.0	0.716	0.693	0.75	0.66	1.56	1.239	1.732	0.833	0.948	0.342	-0.612	0.172
+GSE287362	Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control	sense, but a 51 nt stack (T2 P026)	1.15	1.71	0.932	0.852	0.83	0.91	-0.624	3.716	2.698	1.187	-0.07	-0.181	0.554	3.322
+HNS_protein	turA_pCAR1 vs WT_noplasmid	unknown, unstranded (T10 H4 = João's HNS1)	-1.62	-1.96			0.42	0.38	0.682	1.71	2.509	1.7	0.345	-0.613	-0.337	1.827
