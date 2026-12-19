@@ -92,4 +92,19 @@ The same test was run on thirds of every K3 gene, and correlated against that ge
 
 - `f5` (the share of tssM3 coverage in the 5′ window) is reported too and should **not** be read: the GSE287362 solid-surface groups are ~90 % sense yet score low on it, because their coverage is one 51 nt stack (T7). A localised sense feature looks antisense-like to `f5`; `r53` avoids that window entirely.
 
-Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`. Figure: `calibration.png`.
+## Is the antisense RNA in this window the one T7 described?
+
+T7 gave the RNA its ends: 5′ (the higher coordinate, it is on the − strand) 3,005,438 and 3,005,451–456; 3′ 3,005,229–233 and 3,005,270–273. This test takes paired-end fragments lying wholly inside 3,005,150–3,005,520 and 100–350 bp long, and asks how often their ends land on those positions (±2 bp). Single-end libraries are left out: there a read end is where the read stops, not where the RNA does. Chance level, from the share of the window the end sets cover: 4.0 % high end, 4.6 % low end, 0.19 % both.
+
+| study       |   n_fragments |   hi_end_T7_% |   lo_end_T7_% |   both_ends_T7_% |
+|:------------|--------------:|--------------:|--------------:|-----------------:|
+| ALE         |           267 |          18.3 |          15.4 |              5.3 |
+| GSE149827   |            65 |          36.9 |          35.4 |             15.4 |
+| GSE281821   |            66 |          27.3 |          31.8 |             15.2 |
+| GSE322955   |            44 |          40.9 |          29.5 |             11.4 |
+| GSE333645   |           409 |          52.6 |          30.6 |             20.8 |
+| HNS_protein |           705 |          12.5 |          12.6 |              1.6 |
+
+Per sample: `asrna_ends.tsv`.
+
+Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`, `asrna_ends.tsv`. Figure: `calibration.png`.

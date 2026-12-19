@@ -56,6 +56,14 @@ WINDOWS = {
     "w_mid":           (3_005_456, 3_006_099),
     "w3_tssM3_3prime": (3_006_100, 3_007_040),      # PP_2628 read-through footprint (T3)
 }
+# T7 located the antisense RNA by its ends: 5' (the higher coordinate, it is on the - strand)
+# at 3,005,438 and 3,005,451-456; 3' (the lower coordinate) at 3,005,229-233 and 3,005,270-273.
+# A library that holds the same molecule should put fragment ends there. Windows are +-2 bp.
+ASRNA_WINDOW = (3_005_150, 3_005_520)
+ASRNA_LEN = (100, 350)
+T7_END_HI = set(range(3_005_436, 3_005_441)) | set(range(3_005_449, 3_005_459))
+T7_END_LO = set(range(3_005_227, 3_005_236)) | set(range(3_005_268, 3_005_276))
+
 F5_PARTS = ["w5_tssM3_5prime", "stack_3005146", "asRNA", "w_mid", "w3_tssM3_3prime"]
 MIN_MAPQ = 10
 OUT = Path("results/controls/shape")
@@ -158,6 +166,39 @@ def depth_profile(bam: Path, paired: bool) -> np.ndarray:
     return dep
 
 
+def asrna_ends(bam: Path) -> dict:
+    """How often fragment ends in the antisense-RNA window fall on the T7 ends.
+
+    Paired-end only: in a single-end library a read end is where the read stops, not where the
+    RNA does. Fragments must lie inside the window, so an end is the molecule's own end and not
+    the window edge. Chance level is the share of the window the end sets cover."""
+    lo, hi = ASRNA_WINDOW
+    n = m_hi = m_lo = m_both = 0
+    lens: list[int] = []
+    with pysam.AlignmentFile(str(bam)) as fh:
+        mates: dict[str, list] = {}
+        for rd in fh.fetch(CHROM, lo - 801, hi + 800):
+            if rd.is_secondary or rd.is_supplementary or rd.is_unmapped or not rd.is_proper_pair:
+                continue
+            mates.setdefault(rd.query_name, []).append(rd)
+        for pair in mates.values():
+            if len(pair) != 2 or min(r.mapping_quality for r in pair) < MIN_MAPQ:
+                continue
+            a_, b_ = min(r.reference_start for r in pair) + 1, max(r.reference_end for r in pair)
+            if a_ < lo or b_ > hi or not (ASRNA_LEN[0] <= b_ - a_ <= ASRNA_LEN[1]):
+                continue
+            n += 1
+            lens.append(b_ - a_)
+            h, l = b_ in T7_END_HI, a_ in T7_END_LO
+            m_hi += h
+            m_lo += l
+            m_both += h and l
+    pct = lambda k: round(100 * k / n, 1) if n else np.nan      # noqa: E731
+    return {"n_fragments": n, "hi_end_T7_%": pct(m_hi), "lo_end_T7_%": pct(m_lo),
+            "both_ends_T7_%": pct(m_both),
+            "median_length": int(np.median(lens)) if lens else np.nan}
+
+
 def sense_share(st: str, call: str, ids: list[str]) -> dict:
     """True sense share of tssM3 per sample, from the stranded count tables. {} if unstranded."""
     if call not in ("1", "2"):
@@ -206,7 +247,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     studies = sorted({c[0] for c in CONTRASTS})
     GENES = k3_genes()
-    rows, grows = [], []
+    rows, grows, erows = [], [], []
     for st in studies:
         # studies processed before run_studies.sh existed keep their sheet in config/
         sheet = next((f for f in (Path("results") / st / "samples.tsv",
@@ -248,6 +289,9 @@ def main() -> None:
             r["r53"] = round(float(np.log2((r["w5_tssM3_5prime"] + 0.1)
                                            / (r["w3_tssM3_3prime"] + 0.1))), 4)
             rows.append(r)
+            if paired:
+                erows.append({"study": st, "sample": s, "group": sam.loc[s, "group"],
+                              **asrna_ends(Path("data/bam") / st / f"{s}.bam")})
             # same statistic for every K3 gene, on thirds of the gene, to show how far it carries
             for g, (ga, gb, gstrand) in GENES.items():
                 if gb - ga + 1 < 300:
@@ -329,6 +373,22 @@ def main() -> None:
         crows.append(row)
     pc = pd.DataFrame(crows)
     pc.to_csv(OUT / "per_contrast.tsv", sep="\t", index=False)
+
+    # ---- is the molecule in the antisense-RNA window the one T7 described?
+    pe = pd.DataFrame(erows)
+    pe.to_csv(OUT / "asrna_ends.tsv", sep="\t", index=False)
+    wlen = ASRNA_WINDOW[1] - ASRNA_WINDOW[0] + 1
+    c_hi, c_lo = 100 * len(T7_END_HI) / wlen, 100 * len(T7_END_LO) / wlen
+    c_both = c_hi * c_lo / 100
+
+    def pooled(t):
+        n = max(int(t["n_fragments"].sum()), 1)
+        out = {"n_fragments": int(t["n_fragments"].sum())}
+        for c in ("hi_end_T7_%", "lo_end_T7_%", "both_ends_T7_%"):
+            out[c] = round(float((t[c].fillna(0) * t["n_fragments"]).sum() / n), 1)
+        return pd.Series(out)
+
+    pe_st = pe.groupby("study").apply(pooled, include_groups=False).reset_index()
 
     # ---- figure
     fig, ax = plt.subplots(1, 2, figsize=(12, 5))
@@ -424,8 +484,19 @@ def main() -> None:
            "**not** be read: the GSE287362 solid-surface groups are ~90 % sense yet score low on "
            "it, because their coverage is one 51 nt stack (T7). A localised sense feature looks "
            "antisense-like to `f5`; `r53` avoids that window entirely.", "",
-           "Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`. Figure: "
-           "`calibration.png`.", ""]
+           "## Is the antisense RNA in this window the one T7 described?", "",
+           "T7 gave the RNA its ends: 5\u2032 (the higher coordinate, it is on the \u2212 strand) "
+           "3,005,438 and 3,005,451\u2013456; 3\u2032 3,005,229\u2013233 and 3,005,270\u2013273. "
+           "This test takes paired-end fragments lying wholly inside "
+           f"{ASRNA_WINDOW[0]:,}\u2013{ASRNA_WINDOW[1]:,} and {ASRNA_LEN[0]}\u2013{ASRNA_LEN[1]} bp "
+           "long, and asks how often their ends land on those positions (\u00b12 bp). Single-end "
+           "libraries are left out: there a read end is where the read stops, not where the RNA "
+           "does. Chance level, from the share of the window the end sets cover: "
+           f"{c_hi:.1f} % high end, {c_lo:.1f} % low end, {c_both:.2f} % both.", "",
+           pe_st.to_markdown(index=False), "",
+           "Per sample: `asrna_ends.tsv`.", "",
+           "Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`, `asrna_ends.tsv`. "
+           "Figure: `calibration.png`.", ""]
     (OUT / "SHAPE.md").write_text("\n".join(md))
     print(f"[shape] {len(ps)} samples, {len(pg)} groups, {len(pc)} contrasts -> {OUT}/SHAPE.md")
 
