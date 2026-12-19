@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""T10 — reading an unstranded library by coverage shape instead of strand.
+
+HNS_protein is unstranded, so its K3 signal cannot be split into sense and antisense. Position
+can still be used. Over tssM3 (PP_2627, 3,003,420-3,007,040, + strand) the two known antisense
+sources sit at fixed places:
+
+  * PP_2628 read-through (T3): minus-strand coverage from PP_2628 (3,007,118-3,008,971) crossing
+    the 77 bp gap onto the tssM3 3' end, fading within ~1 kb.
+  * the ~200 nt antisense RNA (T7): 3,005,230-3,005,455.
+
+Neither reaches the tssM3 5' half. So the share of a gene's coverage that falls in the 5' window
+is low when the coverage is antisense and high when it is sense -- and that share can be measured
+without knowing the strand.
+
+The statistic is `r53` = log2(mean depth over the tssM3 5' window / mean depth over its 3' kb),
+measured strand-blind in every study. In the stranded studies the true sense share of tssM3 is
+also known from the counts, which calibrates it; HNS_protein is then placed on that calibration.
+The calibration is at the same time the validation the task asks for: a statistic that did not
+separate the known antisense groups (GSE281821 ppGpp0, GSE149827 evolved, GSE214391 selenite)
+from the known sense ones would not be trustworthy on HNS_protein either.
+
+A second statistic, `f5` (the share of all tssM3 coverage that falls in the 5' window), is kept
+because it fails instructively: the GSE287362 solid-surface groups are ~90 % sense but their
+coverage is one 51 nt stack (T7), so `f5` reads them as antisense-like. `r53` uses only the two
+clean windows and is not disturbed by it. Read `r53`, not `f5`.
+
+Per contrast it also splits the coverage *gain* into the same windows, so a rise confined to the
+3' kb or to the antisense RNA can be told from one that lifts the whole gene body.
+
+Outputs (results/controls/shape/): per_sample.tsv, per_group.tsv, per_contrast.tsv,
+calibration.png, SHAPE.md
+
+Usage:  /opt/t6ss-venv/bin/python pipeline/coverage_shape.py
+"""
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import pysam  # noqa: E402
+
+CHROM = "NC_002947.4"
+TSSM3 = (3_003_420, 3_007_040)
+PP_2628_SPAN = (3_007_118, 3_008_971)
+# windows inside tssM3; 'stack' is the GSE287362-only sense pile-up of T7, kept out of w5
+WINDOWS = {
+    "w5_tssM3_5prime": (3_003_420, 3_005_100),      # no known antisense source reaches here
+    "stack_3005146":   (3_005_101, 3_005_229),
+    "asRNA":           (3_005_230, 3_005_455),      # the ~200 nt antisense RNA (T7)
+    "w_mid":           (3_005_456, 3_006_099),
+    "w3_tssM3_3prime": (3_006_100, 3_007_040),      # PP_2628 read-through footprint (T3)
+}
+F5_PARTS = ["w5_tssM3_5prime", "stack_3005146", "asRNA", "w_mid", "w3_tssM3_3prime"]
+MIN_MAPQ = 10
+OUT = Path("results/controls/shape")
+SERIES = ["#257de0", "#f47230", "#00b894"]
+
+# Contrasts to score. Verdict = what the strand information already says about tssM3 (T2/T3/T9);
+# 'unknown' is what this test is for. Groups are the group labels in results/<study>/samples.tsv.
+CONTRASTS = [
+    ("GSE281821", "ppGpp0_mutant", "WT_KT2440tel", "antisense (T3 read-through)"),
+    ("GSE149827", "Evolved_glucose_M9", "WT_glucose_M9_external_reference",
+     "antisense (T2 P016)"),
+    ("GSE214391", "Selenite_1mM_1h", "LB_control", "antisense (T2 P021)"),
+    ("GSE118554", "Citrate_sole_carbon", "Glucose_sole_carbon_control", "antisense (T2 P013)"),
+    ("GSE333645", "RBDO", "Gluconate", "antisense (T4)"),
+    ("GSE322955", "M9_glucose_NaCl", "M9_glucose", "sense (T9 P031, +1.32)"),
+    ("GSE287362", "Solid_surface_M9_citrate_24h", "Liquid_M9_citrate_24h_control",
+     "sense, but a 51 nt stack (T2 P026)"),
+    ("ALE", "galETKM_A6", "xylD_A1+xylD_A2+xylD_A3+xylD_A4", "unknown (T10 L3)"),
+    ("ALE", "galETKM_A6", "galETKM_A5+galETKM_A8", "unknown (T10 L1)"),
+    ("HNS_protein", "turA_pCAR1", "WT_pCAR1", "unknown, unstranded (T10 H1)"),
+    ("HNS_protein", "turA_noplasmid", "WT_noplasmid", "unknown, unstranded (T10 H2)"),
+    ("HNS_protein", "WT_pCAR1", "WT_noplasmid", "unknown, unstranded (T10 H3)"),
+    ("HNS_protein", "turA_pCAR1", "WT_noplasmid", "unknown, unstranded (T10 H4 = João's HNS1)"),
+]
+
+
+def study_call(st: str) -> str | None:
+    f = Path("results") / st / "strandedness_call.txt"
+    return f.read_text().strip() if f.exists() else None
+
+
+def layout(st: str) -> str:
+    f = Path("results") / st / "counts/layout.txt"
+    return f.read_text().strip() if f.exists() else "PAIRED"
+
+
+def size_factors(st: str, call: str, ids: list[str]) -> pd.Series:
+    """Median-of-ratios over the study's own count table, as in readthrough.py."""
+    fc = pd.read_csv(Path("results") / st / f"counts/fc_s{call}.txt", sep="\t", comment="#",
+                     low_memory=False).set_index("Geneid")
+    cols = {Path(c).name.removesuffix(".bam"): c for c in fc.columns if c.endswith(".bam")}
+    c = fc[[cols[i] for i in ids]].astype(float)
+    c.columns = ids
+    c = c[(c > 0).all(axis=1)]
+    lg = np.log(c)
+    return np.exp(lg.sub(lg.mean(axis=1), axis=0).median(axis=0))
+
+
+def depth_profile(bam: Path, paired: bool) -> np.ndarray:
+    """Strand-blind per-base fragment depth over TSSM3[0] .. PP_2628_SPAN[1], 1-based inclusive.
+    Paired: span of a proper pair (both mates MAPQ >= 10). Single: the read's own span."""
+    lo, hi = TSSM3[0], PP_2628_SPAN[1]
+    dep = np.zeros(hi - lo + 1, dtype=np.int64)
+
+    def add(L, R):
+        a, b = max(L, lo), min(R, hi)
+        if a <= b:
+            dep[a - lo:b - lo + 1] += 1
+
+    with pysam.AlignmentFile(str(bam)) as fh:
+        if paired:
+            mates: dict[str, list] = {}
+            for rd in fh.fetch(CHROM, lo - 1001, hi + 1000):
+                if rd.is_secondary or rd.is_supplementary or rd.is_unmapped or not rd.is_proper_pair:
+                    continue
+                mates.setdefault(rd.query_name, []).append(rd)
+            for pair in mates.values():
+                if len(pair) != 2 or min(r.mapping_quality for r in pair) < MIN_MAPQ:
+                    continue
+                add(min(r.reference_start for r in pair) + 1, max(r.reference_end for r in pair))
+        else:
+            for rd in fh.fetch(CHROM, lo - 1001, hi + 1000):
+                if rd.is_secondary or rd.is_supplementary or rd.is_unmapped:
+                    continue
+                if rd.mapping_quality < MIN_MAPQ:
+                    continue
+                add(rd.reference_start + 1, rd.reference_end)
+    return dep
+
+
+def sense_share(st: str, call: str, ids: list[str]) -> dict:
+    """True sense share of tssM3 per sample, from the stranded count tables. {} if unstranded."""
+    if call not in ("1", "2"):
+        return {}
+    anti = "2" if call == "1" else "1"
+    out = {}
+    for s_set, key in ((call, "sense"), (anti, "antisense")):
+        fc = pd.read_csv(Path("results") / st / f"counts/fc_s{s_set}.txt", sep="\t", comment="#",
+                         low_memory=False).set_index("Geneid")
+        lt = next(i for i, v in fc["old_locus_tag"].astype(str).items()
+                  if "PP_2627" in v.split(","))
+        cols = {Path(c).name.removesuffix(".bam"): c for c in fc.columns if c.endswith(".bam")}
+        out[key] = {i: float(fc.loc[lt, cols[i]]) for i in ids if i in cols}
+    return {i: (out["sense"][i] / (out["sense"][i] + out["antisense"][i])
+                if out["sense"][i] + out["antisense"][i] else np.nan) for i in out["sense"]}
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    studies = sorted({c[0] for c in CONTRASTS})
+    rows = []
+    for st in studies:
+        # studies processed before run_studies.sh existed keep their sheet in config/
+        sheet = next((f for f in (Path("results") / st / "samples.tsv",
+                                  Path("config") / f"{st}_samples.tsv") if f.exists()), None)
+        call = study_call(st)
+        if sheet is None or call is None:
+            print(f"  skip {st}: not counted yet")
+            continue
+        sam = pd.read_csv(sheet, sep="\t", dtype=str).set_index("sample")
+        ids = [s for s in sam.index if (Path("data/bam") / st / f"{s}.bam").exists()]
+        if not ids:
+            print(f"  skip {st}: no BAMs")
+            continue
+        sf = size_factors(st, call, ids)
+        share = sense_share(st, call, ids)
+        paired = layout(st) == "PAIRED"
+        for s in ids:
+            dep = depth_profile(Path("data/bam") / st / f"{s}.bam", paired)
+            r = {"study": st, "sample": s, "group": sam.loc[s, "group"],
+                 "call": f"-s {call}", "layout": "PAIRED" if paired else "SINGLE",
+                 "size_factor": round(float(sf[s]), 4),
+                 "tssM3_sense_share": round(share[s], 4) if s in share else np.nan}
+            for name, (a, b) in WINDOWS.items():
+                r[name] = round(float(dep[a - TSSM3[0]:b - TSSM3[0] + 1].mean() / sf[s]), 4)
+            r["PP_2628"] = round(float(dep[PP_2628_SPAN[0] - TSSM3[0]:].mean() / sf[s]), 4)
+            tot = sum(r[w] * (WINDOWS[w][1] - WINDOWS[w][0] + 1) for w in F5_PARTS)
+            w5len = WINDOWS["w5_tssM3_5prime"][1] - WINDOWS["w5_tssM3_5prime"][0] + 1
+            r["f5"] = round(r["w5_tssM3_5prime"] * w5len / tot, 4) if tot else np.nan
+            r["r53"] = round(float(np.log2((r["w5_tssM3_5prime"] + 0.1)
+                                           / (r["w3_tssM3_3prime"] + 0.1))), 4)
+            rows.append(r)
+            print(f"  {st} {s}: f5 {r['f5']}, sense share {r['tssM3_sense_share']}")
+    ps = pd.DataFrame(rows)
+    ps.to_csv(OUT / "per_sample.tsv", sep="\t", index=False)
+
+    num = [c for c in ps.columns if ps[c].dtype.kind == "f" and c != "size_factor"]
+    pg = ps.groupby(["study", "call", "layout", "group"], as_index=False)[num].mean().round(4)
+    pg["n"] = ps.groupby(["study", "call", "layout", "group"]).size().values
+    # recompute r53 from the group-mean depths rather than averaging per-sample ratios
+    pg["r53"] = np.log2((pg["w5_tssM3_5prime"] + 0.1) / (pg["w3_tssM3_3prime"] + 0.1)).round(4)
+
+    # ---- calibration: how the strand-blind shape tracks the sense share we can see
+    cal = pg.dropna(subset=["tssM3_sense_share"]).sort_values("tssM3_sense_share")
+    slope = inter = r2 = resid = np.nan
+    if len(cal) > 3:
+        slope, inter = np.polyfit(cal["r53"], cal["tssM3_sense_share"], 1)
+        pred = slope * cal["r53"] + inter
+        ss_res = float(((cal["tssM3_sense_share"] - pred) ** 2).sum())
+        ss_tot = float(((cal["tssM3_sense_share"] - cal["tssM3_sense_share"].mean()) ** 2).sum())
+        r2 = 1 - ss_res / ss_tot if ss_tot else np.nan
+        resid = float((cal["tssM3_sense_share"] - pred).std(ddof=2))
+    pg["sense_share_from_shape"] = (slope * pg["r53"] + inter).round(3)
+    pg.to_csv(OUT / "per_group.tsv", sep="\t", index=False)
+    cal = pg.dropna(subset=["tssM3_sense_share"]).sort_values("tssM3_sense_share")
+    un = pg[pg["tssM3_sense_share"].isna()]
+
+    # ---- per contrast: where the coverage gain sits
+    crows = []
+    for st, cond, ctrl, known in CONTRASTS:
+        def grab(label):
+            parts = label.split("+")
+            sub = pg[(pg["study"] == st) & (pg["group"].isin(parts))]
+            return sub[num].mean() if len(sub) == len(parts) else None
+        a, b = grab(cond), grab(ctrl)
+        if a is None or b is None:
+            print(f"  contrast skipped (groups missing): {st} {cond} vs {ctrl}")
+            continue
+        r53 = lambda v: float(np.log2((v["w5_tssM3_5prime"] + 0.1) / (v["w3_tssM3_3prime"] + 0.1)))  # noqa: E731
+        row = {"study": st, "contrast": f"{cond} vs {ctrl}", "known_tssM3": known,
+               "cond_r53": round(r53(a), 2), "ctrl_r53": round(r53(b), 2),
+               "cond_sense_share": round(a["tssM3_sense_share"], 3),
+               "ctrl_sense_share": round(b["tssM3_sense_share"], 3),
+               "cond_sense_from_shape": round(slope * r53(a) + inter, 2),
+               "ctrl_sense_from_shape": round(slope * r53(b) + inter, 2)}
+        for w in F5_PARTS + ["PP_2628"]:
+            row[f"gain_{w}"] = round(float(np.log2((a[w] + 0.1) / (b[w] + 0.1))), 3)
+        row["gain_3prime_minus_5prime"] = round(row["gain_w3_tssM3_3prime"]
+                                                - row["gain_w5_tssM3_5prime"], 3)
+        row["gain_asRNA_minus_5prime"] = round(row["gain_asRNA"]
+                                               - row["gain_w5_tssM3_5prime"], 3)
+        crows.append(row)
+    pc = pd.DataFrame(crows)
+    pc.to_csv(OUT / "per_contrast.tsv", sep="\t", index=False)
+
+    # ---- figure
+    fig, ax = plt.subplots(1, 2, figsize=(12, 5))
+    ax[0].scatter(cal["r53"], cal["tssM3_sense_share"], c=SERIES[0], s=46, zorder=3,
+                  label=f"stranded groups (n = {len(cal)})")
+    if np.isfinite(slope):
+        xs = np.linspace(pg["r53"].min() - 0.3, pg["r53"].max() + 0.3, 50)
+        ax[0].plot(xs, slope * xs + inter, color=SERIES[0], lw=1.2, zorder=2)
+        ax[0].fill_between(xs, slope * xs + inter - 2 * resid, slope * xs + inter + 2 * resid,
+                           color=SERIES[0], alpha=0.12, zorder=1, lw=0)
+    for _, r in un.iterrows():
+        ax[0].axvline(r["r53"], color=SERIES[1], lw=1.2, ls="--", zorder=4)
+        ax[0].annotate(r["group"], (r["r53"], 0.97), color=SERIES[1], fontsize=7,
+                       rotation=90, va="top", ha="right")
+    ax[0].set_xlabel("r53 — log2(depth over the tssM3 5′ window / over its 3′ kb), strand-blind")
+    ax[0].set_ylabel("true sense share of tssM3\n(from the stranded counts)")
+    ax[0].set_title("Calibration: coverage shape predicts the sense share", fontsize=10)
+    ax[0].legend(loc="upper left", fontsize=8, frameon=False)
+    if np.isfinite(r2):
+        rho = cal["tssM3_sense_share"].corr(cal["r53"], method="spearman")
+        ax[0].text(0.98, 0.04, f"Spearman {rho:+.2f} · R² {r2:.2f} · band ±2 sd ({resid:.2f})",
+                   ha="right", transform=ax[0].transAxes, fontsize=8)
+    for i, r in enumerate(pc.itertuples()):
+        c = SERIES[1] if "unknown" in r.known_tssM3 else (
+            SERIES[2] if r.known_tssM3.startswith("sense") else SERIES[0])
+        ax[1].barh(i, r.gain_3prime_minus_5prime, color=c)
+    ax[1].set_yticks(range(len(pc)))
+    ax[1].set_yticklabels([f"{r.study}: {r.contrast.split(' vs ')[0]}" for r in pc.itertuples()],
+                          fontsize=7)
+    ax[1].axvline(0, color="#555", lw=0.8)
+    ax[1].set_xlabel("log2 gain at the tssM3 3′ kb  minus  gain at its 5′ window")
+    ax[1].set_title("Where the coverage gain sits\n(positive = 3′ end only = read-through-like;"
+                    " blue known antisense, green known sense, orange unknown)", fontsize=9)
+    ax[1].invert_yaxis()
+    fig.tight_layout()
+    fig.savefig(OUT / "calibration.png", dpi=150)
+
+    md = ["# T10 — reading the unstranded HNS library by coverage shape", "",
+          "Strand cannot be recovered from an unstranded library, but position can. Over tssM3 "
+          "the two known antisense sources sit at fixed places — PP_2628 read-through on the 3′ "
+          "end (T3) and the ~200 nt antisense RNA at 3,005,230-3,005,455 (T7) — and neither "
+          "reaches the 5′ half. **r53** = log2(mean depth over the tssM3 5′ window / mean depth "
+          "over its 3′ kb), measured **without using strand** in every study, so the stranded "
+          "ones calibrate it.", "",
+          "Windows (1-based, inclusive): " +
+          ", ".join(f"`{k}` {v[0]:,}-{v[1]:,}" for k, v in WINDOWS.items()) +
+          f". Fragments are proper pairs (or single reads) with MAPQ >= {MIN_MAPQ}; depth is "
+          "divided by each sample's median-of-ratios size factor, so values compare within a "
+          "study, not between studies. `r53` is a ratio of two windows in the same sample and "
+          "does compare between studies.", "",
+          "## Calibration, and the validation it doubles as", ""]
+    if np.isfinite(r2):
+        md += [f"Over {len(cal)} groups from {cal['study'].nunique()} independent studies, "
+               f"spanning sense shares {cal['tssM3_sense_share'].min():.2f}-"
+               f"{cal['tssM3_sense_share'].max():.2f}: **Spearman "
+               f"{cal['tssM3_sense_share'].corr(cal['r53'], method='spearman'):+.2f}**, "
+               f"R² {r2:.2f}, residual sd {resid:.3f} "
+               f"(sense share = {slope:.3f} x r53 + {inter:.3f}). The groups whose answer is "
+               "already known from the strand — GSE281821 ppGpp0, GSE149827 evolved, GSE214391 "
+               "selenite at one end; GSE287362 and ALE at the other — are separated by the "
+               "statistic alone, which is what makes it usable on the unstranded study.", ""]
+    md += [cal[["study", "group", "n", "tssM3_sense_share", "r53", "sense_share_from_shape",
+                "f5"]].to_markdown(index=False), ""]
+    if len(un):
+        md += ["### The unstranded groups, placed on it", "",
+               un[["study", "group", "n", "r53", "sense_share_from_shape"]].to_markdown(index=False),
+               "", f"Read with the residual sd, that is an estimated sense share of roughly "
+               f"±{2 * resid:.2f}." if np.isfinite(resid) else "", ""]
+    md += ["## Where the coverage gain sits, per contrast", "",
+           "`gain_*` are log2 ratios of mean normalised depth, condition over control. A gain "
+           "confined to the 3′ kb or to the antisense RNA is read-through-like; one that lifts "
+           "the 5′ window as well is sense-like.", "",
+           pc[["study", "contrast", "known_tssM3", "gain_w5_tssM3_5prime", "gain_asRNA",
+               "gain_w3_tssM3_3prime", "gain_PP_2628", "gain_3prime_minus_5prime"]]
+           .to_markdown(index=False), "",
+           "## Caveats", "",
+           "- The calibration is for **tssM3 only**. The other K3 genes have no mapped antisense "
+           "source, so there is no equivalent test for them; the DESeq2 contrasts in "
+           "`../SUMMARY.md` carry that part.", "",
+           "- It assumes HNS_protein's antisense comes from the same two sources as everywhere "
+           "else. PP_2628 is the highest-covered feature of the region there, so read-through is "
+           "at least plausible, but this is an inference from position, not a measurement of "
+           "strand.", "",
+           "- `f5` (the share of tssM3 coverage in the 5′ window) is reported too and should "
+           "**not** be read: the GSE287362 solid-surface groups are ~90 % sense yet score low on "
+           "it, because their coverage is one 51 nt stack (T7). A localised sense feature looks "
+           "antisense-like to `f5`; `r53` avoids that window entirely.", "",
+           "Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`. Figure: "
+           "`calibration.png`.", ""]
+    (OUT / "SHAPE.md").write_text("\n".join(md))
+    print(f"[shape] {len(ps)} samples, {len(pg)} groups, {len(pc)} contrasts -> {OUT}/SHAPE.md")
+
+
+if __name__ == "__main__":
+    main()

@@ -69,8 +69,12 @@ CONTRASTS = [
     ("GSE85475", "NaCl_7min", "WT_control_0min"),
     ("GSE85475", "NaCl_60min", "WT_control_0min"),
     ("GSE322955", "M9_glucose_NaCl", "M9_glucose"),
-    ("HNS_protein", "WT_pCAR1_Del_turA_ex", "Control_ex"),
-    ("ALE", "GalactoseA6", "WT_glucose_M9_external_reference", "GSE149827"),
+    ("HNS_protein", "turA_pCAR1", "WT_noplasmid"),
+    ("ALE", "galETKM_A6", "WT_glucose_M9_external_reference", "GSE149827"),
+    # T10, from config/controls_contrasts.tsv. A '+' pools several groups on one side.
+    ("ALE", "galETKM_A6", "galETKM_A5+galETKM_A8"),
+    ("ALE", "galETKM_A5+galETKM_A6+galETKM_A8", "xylD_A1+xylD_A2+xylD_A3+xylD_A4"),
+    ("ALE", "galETKM_A6", "xylD_A1+xylD_A2+xylD_A3+xylD_A4"),
 ]
 PSEUDO = 1.0          # reads added to each unit sum before dividing
 LOW_READS = 20        # a unit with fewer sense reads than this is flagged as near the floor
@@ -167,17 +171,24 @@ def main() -> None:
     pg.to_csv(out_dir / "per_group.tsv", sep="\t", index=False, float_format="%.4g")
 
     # condition minus control, so the question becomes 'does the effect itself change?'
+    def side(cl, st, label):
+        """One side of a contrast. A '+'-joined label pools those groups at the sample level."""
+        parts = label.split("+")
+        sub = ps[(ps["cluster"] == cl) & (ps["study"] == st) & (ps["group"].isin(parts))]
+        if sub["group"].nunique() != len(parts):
+            return None
+        return sub.agg(agg)
+
     crows = []
     for cl in UNITS:
-        d = pg[pg["cluster"] == cl].set_index(["study", "group"])
         for entry in CONTRASTS:
             st, cond, ctrl = entry[0], entry[1], entry[2]
             ctrl_st = entry[3] if len(entry) > 3 else st
-            if (st, cond) not in d.index or (ctrl_st, ctrl) not in d.index:
+            c, r = side(cl, st, cond), side(cl, ctrl_st, ctrl)
+            if c is None or r is None:
                 notes.append(f"{st}: group {cond} or {ctrl_st}/{ctrl} not counted; "
                              f"contrast skipped.")
                 continue
-            c, r = d.loc[(st, cond)], d.loc[(ctrl_st, ctrl)]
             du = c["log2_ratio_unstranded"] - r["log2_ratio_unstranded"]
             ds = c["log2_ratio_sense"] - r["log2_ratio_sense"]
             label = f"{cond} vs {ctrl}" + (f" [{ctrl_st}]" if ctrl_st != st else "")

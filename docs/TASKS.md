@@ -1,11 +1,10 @@
 # Tasks
 
-Active: **T9**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13, T8 and T9 on
-2026-12-17 (see Done); the task descriptions are kept
-below for reference. Commit and push after each task, so finished work is
-saved even if the session stops. If one dataset or step cannot be done (download blocked, data
-not on ENA, unexpected format), write down why, skip it, and continue with the rest.
-At the end, one short Turkish report to the owner covering all three tasks.
+Active: **T10**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13,
+T8 and T9 on 2026-12-17 (see Done); the task descriptions are kept below for reference.
+Commit and push after each task, so finished work is saved even if the session stops. If one
+dataset or step cannot be done (download blocked, data not on ENA, unexpected format), write
+down why, skip it, and continue with the rest. One short Turkish report per task to the owner.
 
 Background for all three: in GSE281821 the tssM3 (PP_2627) "up in ppGpp0" signal turned out to
 be antisense, concentrated over the 3′ end of tssM3 and the 77 bp gap to the convergent gene
@@ -163,6 +162,61 @@ tssM3. Same for unit B and for tssB3 in the NaCl contrasts.
 - Which studies are stranded and which are not.
 - Per contrast: does the pattern survive in sense reads?
 - What this leaves of the internal-promoter idea at PP_2624/PP_2625.
+- Anything skipped, failed or uncertain.
+
+## T10 — controls for the two "both units up" supports  (2026-12-19)
+
+**Why.** T9 left the "both units up" pattern resting on two contrasts that cannot carry it:
+ALE1 is cross-study, and HNS1 is unstranded. Both of João's contrasts also turn out to be
+mis-designed in a way that is fixable from the same BioProjects, at the cost of 16 more samples.
+
+**What the metadata says** (ENA, 2026-12-19):
+- **PRJNA655507 (ALE)** has **no wild-type sample at all**. All 14 runs are engineered,
+  adaptively evolved isolates in two backgrounds: `KT2440 galETKM` (lineages A5, A6, A8) and
+  `KT2440 xylD` (lineages A1-A4). So T9's ALE1 — A6 against GSE149827 WT glucose M9 — differs in
+  strain engineering, evolution, carbon source *and* study/batch: four variables, not three.
+  There is no same-study WT control to be had. What the study does offer is **sister lineages in
+  the same batch**, which controls everything except the evolution trajectory.
+- **PRJNA602340 (HNS)** has 28 runs covering turA, turB and pmr deletions, with and without
+  pCAR1, in log and stationary phase. João's HNS1 compares KT2440(pCAR1) ΔturA against KT2440
+  **without the plasmid**, so it changes the plasmid and the deletion at once. The study contains
+  the missing arms, giving a **2x2 factorial in log phase** (turA x pCAR1, n = 2 each).
+
+**New samples** (`config/controls_samples.tsv`, 22 rows = 6 already processed + 16 new):
+ALE 12 (SRX8894553-560, 8894563, 8894564, 8894567, 8894568); HNS_protein 4 (SRX7584771,
+7584777, 7584789, 7584791). Contrasts: `config/controls_contrasts.tsv`.
+
+**Steps**
+1. Process the 16 new samples with the existing pipeline into the two existing study
+   directories; recount each study at -s 0/1/2 and re-call strandedness with the larger n.
+2. PyDESeq2 (settings as in T1/T2) for the seven contrasts:
+   - **H1** turA_pCAR1 vs WT_pCAR1 - the turA effect with the plasmid in both arms.
+   - **H2** turA_noplasmid vs WT_noplasmid - the turA effect with no plasmid in either arm.
+   - **H3** WT_pCAR1 vs WT_noplasmid - the plasmid effect alone.
+   - **H4** turA_pCAR1 vs WT_noplasmid - João's HNS1, the diagonal, for comparison.
+   - **L1** galETKM_A6 vs galETKM_A5+A8 - is K3 specific to the A6 lineage?
+   - **L2** galETKM vs xylD - the two engineered backgrounds against each other.
+   - **L3** galETKM_A6 vs xylD - A6 against the other background.
+3. Per gene and per unit for K3 and K2, as in T9, plus the unit ratio where the study is
+   stranded. HNS_protein is unstranded, so report it at -s 0 only and say so.
+4. **Coverage-shape test for the unstranded library.** Strand cannot be recovered, but position
+   can: a sense transcript covers the gene body, while the two known antisense sources sit at
+   fixed places - PP_2628 read-through over the tssM3 3' end, and the ~200 nt antisense RNA at
+   3,005,230-3,005,455 (T7). Bin coverage over the K3 region, take the condition/control ratio
+   per bin, and ask where the gain sits. **Validate the test on GSE281821 with the strand
+   hidden**, where the answer is known from T3: if the method does not call that case antisense,
+   it is not trustworthy on HNS_protein either.
+
+**Reading the result** (state it per contrast): if the K3 rise survives H1 and H2, turA
+represses K3 and the "both units up" pattern has a real cause; if it only appears in H3 or H4,
+it was the plasmid or the mis-matched control. For ALE: if K3 is up in L1, it belongs to the A6
+lineage; if it is flat in L1 but up in L2/L3, it belongs to the galETKM background; if flat in
+both, T9's ALE1 was a cross-study artefact.
+
+**Report to the owner (Turkish, short)**
+- What the two mis-designed contrasts were actually comparing.
+- Per contrast: does the K3 rise survive a matched control?
+- What this leaves of "both units up" and of the internal-promoter idea.
 - Anything skipped, failed or uncertain.
 
 ## Done

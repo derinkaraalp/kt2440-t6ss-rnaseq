@@ -86,11 +86,11 @@ def counts_path(st: str, s: str, q10: bool = False) -> Path:
     return Path("results") / st / f"counts/fc_s{s}{'_Q10' if q10 else ''}.txt"
 
 
-def merged_counts(studies: dict, label: str, q10: bool = False) -> Path:
+def merged_counts(studies: dict, label: str, q10: bool = False, work: Path = WORK) -> Path:
     """Merge several studies' featureCounts tables on Geneid into one file deseq2.py can read.
     studies: {study: -s setting}. Annotation columns come from the first study."""
-    WORK.mkdir(parents=True, exist_ok=True)
-    dest = WORK / f"fc_{label}.txt"
+    work.mkdir(parents=True, exist_ok=True)
+    dest = work / f"fc_{label}.txt"
     if dest.exists():
         return dest
     annot, frames = None, []
@@ -110,13 +110,14 @@ def merged_counts(studies: dict, label: str, q10: bool = False) -> Path:
     return dest
 
 
-def run_deseq(counts: Path, sheet: Path, label: str, ref: str, alt: str) -> pd.DataFrame:
-    dest = OUT / "de" / f"de_{label}.tsv"
+def run_deseq(counts: Path, sheet: Path, label: str, ref: str, alt: str,
+               out: Path = OUT) -> pd.DataFrame:
+    dest = out / "de" / f"de_{label}.tsv"
     if not dest.exists():
-        (OUT / "de").mkdir(parents=True, exist_ok=True)
-        with open(OUT / "de" / f"de_{label}.log", "w") as log:
+        (out / "de").mkdir(parents=True, exist_ok=True)
+        with open(out / "de" / f"de_{label}.log", "w") as log:
             subprocess.run([sys.executable, "pipeline/deseq2.py", "--counts", str(counts),
-                            "--samples", str(sheet), "--label", label, "--out", str(OUT / "de"),
+                            "--samples", str(sheet), "--label", label, "--out", str(out / "de"),
                             "--ref", ref, "--alt", alt], check=True, stdout=log,
                            stderr=subprocess.STDOUT)
     return pd.read_csv(dest, sep="\t", index_col=0, low_memory=False)

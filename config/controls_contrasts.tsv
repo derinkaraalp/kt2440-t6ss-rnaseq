@@ -1,0 +1,8 @@
+pair_id	study	contrast	question	cond_group	ctrl_group	note
+H1	HNS_protein	turA_pCAR1 vs WT_pCAR1	turA deletion, pCAR1 present in both arms	turA_pCAR1	WT_pCAR1	log phase; the clean turA effect in the plasmid-bearing background
+H2	HNS_protein	turA_noplasmid vs WT_noplasmid	turA deletion, no plasmid in either arm	turA_noplasmid	WT_noplasmid	log phase; the clean turA effect in the plasmid-free background
+H3	HNS_protein	WT_pCAR1 vs WT_noplasmid	pCAR1 carriage alone, turA intact in both arms	WT_pCAR1	WT_noplasmid	log phase; isolates the plasmid effect
+H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	turA_pCAR1	WT_noplasmid	log phase; the diagonal of the 2x2, reproduced here for comparison
+L1	ALE	galETKM_A6 vs galETKM_A5+A8	is K3 specific to the A6 lineage?	galETKM_A6	galETKM_A5,galETKM_A8	same study, same engineered background, same batch
+L2	ALE	galETKM vs xylD	galactose vs xylose evolution background	galETKM_A5,galETKM_A6,galETKM_A8	xylD_A1,xylD_A2,xylD_A3,xylD_A4	same study, same batch; 6 v 8
+L3	ALE	galETKM_A6 vs xylD	A6 against the other engineered background	galETKM_A6	xylD_A1,xylD_A2,xylD_A3,xylD_A4	same study, same batch; 2 v 8
