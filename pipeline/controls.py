@@ -61,6 +61,11 @@ def main() -> None:
         if not cond or not ctrl:
             notes.append(f"{pid}: no samples for one of its groups; skipped.")
             continue
+        have = set(fc_read(counts_path(st, "0"))[1].columns)
+        missing = [s for s in cond + ctrl if s not in have]
+        if missing:
+            notes.append(f"{pid}: not counted yet ({', '.join(missing)}); skipped.")
+            continue
         alt = "+".join(groups_of(x["cond_group"]))
         ref = "+".join(groups_of(x["ctrl_group"]))
         sheet = OUT / "contrasts" / f"{pid}.tsv"
@@ -183,8 +188,10 @@ def main() -> None:
         a = sub[sub["unit"] == "A"].iloc[0]
         b = sub[sub["unit"] == "B"].iloc[0]
         col = "sense" if a["n_tested_sense"] else "s0"
-        aa = a.rename({f"n_up_{col}": "n_up_sense", f"n_tested_{col}": "n_tested_sense"})
-        bb = b.rename({f"n_up_{col}": "n_up_sense", f"n_tested_{col}": "n_tested_sense"})
+        # plain dicts: renaming the Series labels would collide with the columns that are
+        # already called n_up_sense / n_tested_sense and make the lookup ambiguous.
+        aa = {"n_up_sense": int(a[f"n_up_{col}"]), "n_tested_sense": int(a[f"n_tested_{col}"])}
+        bb = {"n_up_sense": int(b[f"n_up_{col}"]), "n_tested_sense": int(b[f"n_tested_{col}"])}
         vrows.append({"pair_id": x["pair_id"], "contrast": x["contrast"],
                       "reads": "sense" if col == "sense" else "all (unstranded)",
                       "unitA_up/tested": f"{aa['n_up_sense']}/{aa['n_tested_sense']}",

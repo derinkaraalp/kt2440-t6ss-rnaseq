@@ -92,6 +92,15 @@ def layout(st: str) -> str:
     return f.read_text().strip() if f.exists() else "PAIRED"
 
 
+def counted_samples(st: str, call: str) -> list[str]:
+    """Sample ids the study's count table actually holds."""
+    f = Path("results") / st / f"counts/fc_s{call}.txt"
+    if not f.exists():
+        return []
+    head = pd.read_csv(f, sep="\t", comment="#", nrows=0)
+    return [Path(c).name.removesuffix(".bam") for c in head.columns if c.endswith(".bam")]
+
+
 def size_factors(st: str, call: str, ids: list[str]) -> pd.Series:
     """Median-of-ratios over the study's own count table, as in readthrough.py."""
     fc = pd.read_csv(Path("results") / st / f"counts/fc_s{call}.txt", sep="\t", comment="#",
@@ -207,10 +216,17 @@ def main() -> None:
             print(f"  skip {st}: not counted yet")
             continue
         sam = pd.read_csv(sheet, sep="\t", dtype=str).set_index("sample")
-        ids = [s for s in sam.index if (Path("data/bam") / st / f"{s}.bam").exists()]
+        # a sample needs both a BAM and a column in the study's count table: while a study is
+        # being extended its sheet already lists samples the counts do not have yet
+        counted = set(counted_samples(st, call))
+        ids = [s for s in sam.index
+               if (Path("data/bam") / st / f"{s}.bam").exists() and s in counted]
         if not ids:
-            print(f"  skip {st}: no BAMs")
+            print(f"  skip {st}: no BAMs counted yet")
             continue
+        late = [s for s in sam.index if s not in ids]
+        if late:
+            print(f"  {st}: {len(late)} sample(s) not counted yet, left out: {', '.join(late)}")
         sf = size_factors(st, call, ids)
         share = sense_share(st, call, ids)
         gshare = gene_sense_shares(st, call, ids, GENES)

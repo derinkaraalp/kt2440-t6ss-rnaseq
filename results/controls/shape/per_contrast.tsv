@@ -6,4 +6,7 @@ GSE118554	Citrate_sole_carbon vs Glucose_sole_carbon_control	antisense (T2 P013)
 GSE333645	RBDO vs Gluconate	antisense (T4)	-0.11	0.58	0.586	0.702	0.64	0.75	-0.079	-0.828	-0.522	0.256	0.618	1.752	0.697	-0.443
 GSE322955	M9_glucose_NaCl vs M9_glucose	sense (T9 P031, +1.32)	0.62	0.0	0.716	0.693	0.75	0.66	1.56	1.239	1.732	0.833	0.948	0.342	-0.612	0.172
 GSE287362	Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control	sense, but a 51 nt stack (T2 P026)	1.15	1.71	0.932	0.852	0.83	0.91	-0.624	3.716	2.698	1.187	-0.07	-0.181	0.554	3.322
-HNS_protein	turA_pCAR1 vs WT_noplasmid	unknown, unstranded (T10 H4 = João's HNS1)	-1.62	-1.96			0.42	0.38	0.682	1.71	2.509	1.7	0.345	-0.613	-0.337	1.827
+HNS_protein	turA_pCAR1 vs WT_pCAR1	unknown, unstranded (T10 H1)	-1.62	-1.8			0.42	0.4	0.242	0.646	0.471	0.483	0.064	-0.193	-0.178	0.229
+HNS_protein	turA_noplasmid vs WT_noplasmid	unknown, unstranded (T10 H2)	-2.81	-1.96			0.25	0.38	-0.391	0.249	-0.343	-0.189	0.467	0.374	0.858	0.048
+HNS_protein	WT_pCAR1 vs WT_noplasmid	unknown, unstranded (T10 H3)	-1.8	-1.96			0.4	0.38	0.431	1.053	2.027	1.207	0.272	-0.43	-0.159	1.596
+HNS_protein	turA_pCAR1 vs WT_noplasmid	unknown, unstranded (T10 H4 = João's HNS1)	-1.62	-1.96			0.42	0.38	0.673	1.699	2.498	1.69	0.336	-0.622	-0.337	1.825

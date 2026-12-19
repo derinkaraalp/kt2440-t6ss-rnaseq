@@ -1,0 +1,17 @@
+pair_id	study	contrast	question	n_cond	n_ctrl	cluster	unit	strand	n_genes	median_log2fc_s0	n_tested_s0	median_log2fc_sense	n_tested_sense	n_up_s0	n_down_s0	n_up_sense	n_down_sense	sense_reads	antisense_reads	antisense_%
+H1	HNS_protein	turA_pCAR1 vs WT_pCAR1	turA deletion, pCAR1 present in both arms	2	2	K3	A	+	3	0.5774	3		0	2	0	0	0	0	0	
+H1	HNS_protein	turA_pCAR1 vs WT_pCAR1	turA deletion, pCAR1 present in both arms	2	2	K3	B	-	15	0.7865	15		0	9	0	0	0	0	0	
+H1	HNS_protein	turA_pCAR1 vs WT_pCAR1	turA deletion, pCAR1 present in both arms	2	2	K2	A	-	3	0.8268	3		0	2	0	0	0	0	0	
+H1	HNS_protein	turA_pCAR1 vs WT_pCAR1	turA deletion, pCAR1 present in both arms	2	2	K2	B	+	12	0.5796	12		0	5	0	0	0	0	0	
+H2	HNS_protein	turA_noplasmid vs WT_noplasmid	turA deletion, no plasmid in either arm	2	2	K3	A	+	3	0.8844	3		0	1	0	0	0	0	0	
+H2	HNS_protein	turA_noplasmid vs WT_noplasmid	turA deletion, no plasmid in either arm	2	2	K3	B	-	15	-0.04603	15		0	0	0	0	0	0	0	
+H2	HNS_protein	turA_noplasmid vs WT_noplasmid	turA deletion, no plasmid in either arm	2	2	K2	A	-	3	0.878	3		0	1	0	0	0	0	0	
+H2	HNS_protein	turA_noplasmid vs WT_noplasmid	turA deletion, no plasmid in either arm	2	2	K2	B	+	12	-0.2746	12		0	0	0	0	0	0	0	
+H3	HNS_protein	WT_pCAR1 vs WT_noplasmid	pCAR1 carriage alone, turA intact in both arms	2	2	K3	A	+	3	1.527	3		0	3	0	0	0	0	0	
+H3	HNS_protein	WT_pCAR1 vs WT_noplasmid	pCAR1 carriage alone, turA intact in both arms	2	2	K3	B	-	15	0.6893	15		0	2	0	0	0	0	0	
+H3	HNS_protein	WT_pCAR1 vs WT_noplasmid	pCAR1 carriage alone, turA intact in both arms	2	2	K2	A	-	3	0.06118	3		0	1	0	0	0	0	0	
+H3	HNS_protein	WT_pCAR1 vs WT_noplasmid	pCAR1 carriage alone, turA intact in both arms	2	2	K2	B	+	12	0.5659	12		0	2	0	0	0	0	0	
+H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	2	2	K3	A	+	3	2.959	3		0	3	0	0	0	0	0	
+H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	2	2	K3	B	-	15	1.507	15		0	12	0	0	0	0	0	
+H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	2	2	K2	A	-	3	1.443	3		0	2	0	0	0	0	0	
+H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	2	2	K2	B	+	12	1.213	12		0	10	1	0	0	0	0	

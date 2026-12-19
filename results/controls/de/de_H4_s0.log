@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.48 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.22 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.89 seconds.
+
+Fitting LFCs...
+... done in 0.97 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.47 seconds.
+
+Log2 fold change & Wald test p-value: group turA_pCAR1 vs WT_noplasmid
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  1396.788083       -1.205808  ...  8.012978e-13  8.293142e-12
+PP_RS00010  1607.609352       -1.208084  ...  1.043854e-12  1.053629e-11
+PP_RS00015   786.615306       -1.241976  ...  3.308840e-12  3.104008e-11
+PP_RS00020  3634.378693       -1.329432  ...  1.871125e-14  2.463073e-13
+PP_RS00025  1115.732317        0.027493  ...  8.726536e-01  8.977976e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  6811.477152       -1.205873  ...  7.361572e-11  5.645189e-10
+PP_RS28230  7277.240387       -1.237356  ...  5.191261e-10  3.408928e-09
+PP_RS28235  5844.579850       -1.360199  ...  5.370616e-15  7.594636e-14
+PP_RS28240  3213.472406       -1.063479  ...  7.385828e-06  2.423621e-05
+PP_RS28245   930.454975       -0.661203  ...  1.059837e-02  1.910649e-02
+
+[5713 rows x 6 columns]
+[deseq2:H4_s0] turA_pCAR1 vs WT_noplasmid; genes tested 5713 of 5719; padj<0.05: 3538; size factors {'SRX7584765': 0.785, 'SRX7584787': 0.8268, 'SRX7584773': 1.2039, 'SRX7584775': 1.2841}
+[deseq2:H4_s0] wrote results/controls/de/de_H4_s0.tsv

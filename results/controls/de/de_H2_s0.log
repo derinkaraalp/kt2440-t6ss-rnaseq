@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.81 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.53 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.82 seconds.
+
+Fitting LFCs...
+... done in 1.24 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.54 seconds.
+
+Log2 fold change & Wald test p-value: group turA_noplasmid vs WT_noplasmid
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005  1318.977965       -0.155332  0.293301 -0.529599  0.596390  0.898523
+PP_RS00010  1518.856160       -0.155031  0.295149 -0.525262  0.599401  0.899418
+PP_RS00015   727.229291       -0.244275  0.299096 -0.816712  0.414093  0.807517
+PP_RS00020  3574.286053       -0.108004  0.295782 -0.365148  0.715001  0.936304
+PP_RS00025   828.517304        0.140223  0.306307  0.457785  0.647107  0.916360
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  7329.673480        0.218293  0.314286  0.694567  0.487326  0.850324
+PP_RS28230  7860.353590        0.211068  0.316590  0.666692  0.504969  0.856438
+PP_RS28235  6823.254921        0.350261  0.297576  1.177044  0.239178  0.668016
+PP_RS28240  3081.949289       -0.015634  0.405120 -0.038590  0.969217  0.994140
+PP_RS28245   818.937756        0.022595  0.451623  0.050032  0.960097  0.988697
+
+[5704 rows x 6 columns]
+[deseq2:H2_s0] turA_noplasmid vs WT_noplasmid; genes tested 5704 of 5719; padj<0.05: 521; size factors {'SRX7584765': 1.103, 'SRX7584787': 1.1566, 'SRX7584789': 0.9189, 'SRX7584791': 0.8664}
+[deseq2:H2_s0] wrote results/controls/de/de_H2_s0.tsv

@@ -9,10 +9,14 @@
 
 //========================== featureCounts setting ===========================\\
 ||                                                                            ||
-||             Input files : 4 BAM files                                      ||
+||             Input files : 8 BAM files                                      ||
 ||                                                                            ||
+||                           SRX7584789.bam                                   ||
+||                           SRX7584791.bam                                   ||
 ||                           SRX7584765.bam                                   ||
 ||                           SRX7584787.bam                                   ||
+||                           SRX7584771.bam                                   ||
+||                           SRX7584777.bam                                   ||
 ||                           SRX7584773.bam                                   ||
 ||                           SRX7584775.bam                                   ||
 ||                                                                            ||
@@ -23,7 +27,7 @@
 ||              Annotation : annotation.gff (GTF)                             ||
 ||      Dir for temp files : results/HNS_protein/counts                       ||
 ||                                                                            ||
-||                 Threads : 4                                                ||
+||                 Threads : 2                                                ||
 ||                   Level : meta-feature level                               ||
 ||      Multimapping reads : not counted                                      ||
 || Multi-overlapping reads : not counted                                      ||
@@ -38,29 +42,53 @@
 ||    Meta-features : 5719                                                    ||
 ||    Chromosomes/contigs : 1                                                 ||
 ||                                                                            ||
+|| Process BAM file SRX7584789.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5219819                                              ||
+||    Successfully assigned alignments : 4523717 (86.7%)                      ||
+||    Running time : 0.14 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584791.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5740916                                              ||
+||    Successfully assigned alignments : 4933433 (85.9%)                      ||
+||    Running time : 0.16 minutes                                             ||
+||                                                                            ||
 || Process BAM file SRX7584765.bam...                                         ||
 ||    Paired-end reads are included.                                          ||
 ||    Total alignments : 6309031                                              ||
 ||    Successfully assigned alignments : 5382063 (85.3%)                      ||
-||    Running time : 0.09 minutes                                             ||
+||    Running time : 0.19 minutes                                             ||
 ||                                                                            ||
 || Process BAM file SRX7584787.bam...                                         ||
 ||    Paired-end reads are included.                                          ||
 ||    Total alignments : 6920074                                              ||
 ||    Successfully assigned alignments : 5890312 (85.1%)                      ||
-||    Running time : 0.11 minutes                                             ||
+||    Running time : 0.23 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584771.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6361266                                              ||
+||    Successfully assigned alignments : 4805751 (75.5%)                      ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584777.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6888327                                              ||
+||    Successfully assigned alignments : 5766306 (83.7%)                      ||
+||    Running time : 0.18 minutes                                             ||
 ||                                                                            ||
 || Process BAM file SRX7584773.bam...                                         ||
 ||    Paired-end reads are included.                                          ||
 ||    Total alignments : 5647372                                              ||
 ||    Successfully assigned alignments : 4789977 (84.8%)                      ||
-||    Running time : 0.06 minutes                                             ||
+||    Running time : 0.11 minutes                                             ||
 ||                                                                            ||
 || Process BAM file SRX7584775.bam...                                         ||
 ||    Paired-end reads are included.                                          ||
 ||    Total alignments : 6310210                                              ||
 ||    Successfully assigned alignments : 5291810 (83.9%)                      ||
-||    Running time : 0.06 minutes                                             ||
+||    Running time : 0.13 minutes                                             ||
 ||                                                                            ||
 || Write the final count table.                                               ||
 || Write the read assignment summary.                                         ||

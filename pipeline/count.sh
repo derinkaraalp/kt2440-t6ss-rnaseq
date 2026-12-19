@@ -39,6 +39,17 @@ layout=$(printf '%s\n' "${layouts[@]}" | sort -u)
 if [[ "$layout" == "PAIRED" ]]; then pair_opts=(-p --countReadPairs -B -C); else pair_opts=(); fi
 echo "$layout" > "$CNT/layout.txt"
 
+# A finished count is reused only when it covers exactly the BAMs asked for, in the same order.
+# Testing for the output file alone (what this script did until 2026-12-19) silently kept a stale
+# table when a study gained samples: the T10 control arms were added to results/HNS_protein and
+# the counts still held the four T9 samples.
+same_bams() {  # same_bams FILE -> 0 when FILE's sample columns are exactly "${bams[@]}"
+  local f="$1"
+  [[ -s "$f" && -s "${f}.summary" ]] || return 1
+  [[ "$(awk -F'\t' '$1 == "Geneid" {for (i = 1; i <= NF; i++) if ($i ~ /\.bam$/) print $i; exit}' "$f")" \
+     == "$(printf '%s\n' "${bams[@]}")" ]]
+}
+
 fc() {  # fc OUTFILE extra-args...
   local out="$1"; shift
   featureCounts -T "$THREADS" "${pair_opts[@]}" \
@@ -47,7 +58,7 @@ fc() {  # fc OUTFILE extra-args...
 }
 
 for s in 0 1 2; do
-  if [[ ! -s "$CNT/fc_s${s}.txt.summary" ]]; then
+  if ! same_bams "$CNT/fc_s${s}.txt"; then
     echo "[count] featureCounts -s $s"
     fc "$CNT/fc_s${s}.txt" -s "$s"
   fi
@@ -55,14 +66,14 @@ done
 
 "$PY" pipeline/infer_strand.py "$CNT" "$OUT" ${STRAND_EXCLUDE:+--exclude "$STRAND_EXCLUDE"}
 s=$(cat "$OUT/strandedness_call.txt")
-if [[ ! -s "$CNT/fc_s${s}_Q10.txt.summary" ]]; then
+if ! same_bams "$CNT/fc_s${s}_Q10.txt"; then
   echo "[count] featureCounts -s $s -Q 10"
   fc "$CNT/fc_s${s}_Q10.txt" -s "$s" -Q 10
 fi
 # stranded: the opposite strand at MAPQ >= 10 too (antisense counts of near-identical paralogs)
 if [[ "$s" != "0" ]]; then
   a=$((3 - s))
-  if [[ ! -s "$CNT/fc_s${a}_Q10.txt.summary" ]]; then
+  if ! same_bams "$CNT/fc_s${a}_Q10.txt"; then
     echo "[count] featureCounts -s $a -Q 10 (antisense)"
     fc "$CNT/fc_s${a}_Q10.txt" -s "$a" -Q 10
   fi

@@ -28,14 +28,16 @@ Over 19 groups from 8 independent studies, spanning sense shares 0.13-0.96: **Sp
 | GSE287362 | Liquid_M9_citrate_24h_control      |   2 |              0.8522 |  1.7064 |                    0.909 | 0.5889 |
 | GSE287362 | Solid_surface_M9_citrate_12h       |   2 |              0.8786 |  0.9186 |                    0.794 | 0.1705 |
 | GSE287362 | Solid_surface_M9_citrate_24h       |   2 |              0.9321 |  1.1525 |                    0.828 | 0.1172 |
-| ALE       | GalactoseA6                        |   2 |              0.9613 |  0.412  |                    0.72  | 0.4938 |
+| ALE       | galETKM_A6                         |   2 |              0.9613 |  0.412  |                    0.72  | 0.4938 |
 
 ### The unstranded groups, placed on it
 
-| study       | group        |   n |     r53 |   sense_share_from_shape |
-|:------------|:-------------|----:|--------:|-------------------------:|
-| HNS_protein | WT_noplasmid |   2 | -1.9557 |                    0.375 |
-| HNS_protein | turA_pCAR1   |   2 | -1.6185 |                    0.424 |
+| study       | group          |   n |     r53 |   sense_share_from_shape |
+|:------------|:---------------|----:|--------:|-------------------------:|
+| HNS_protein | WT_noplasmid   |   2 | -1.9553 |                    0.375 |
+| HNS_protein | WT_pCAR1       |   2 | -1.7965 |                    0.399 |
+| HNS_protein | turA_noplasmid |   2 | -2.8136 |                    0.25  |
+| HNS_protein | turA_pCAR1     |   2 | -1.6185 |                    0.424 |
 
 Read with the residual sd, that is an estimated sense share of roughly ±0.16.
 
@@ -52,11 +54,14 @@ Read with the residual sd, that is an estimated sense share of roughly ±0.16.
 | GSE333645   | RBDO vs Gluconate                                             | antisense (T4)                             |                 -0.079 |       -0.522 |                  0.618 |          1.752 |                      0.697 |
 | GSE322955   | M9_glucose_NaCl vs M9_glucose                                 | sense (T9 P031, +1.32)                     |                  1.56  |        1.732 |                  0.948 |          0.342 |                     -0.612 |
 | GSE287362   | Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control | sense, but a 51 nt stack (T2 P026)         |                 -0.624 |        2.698 |                 -0.07  |         -0.181 |                      0.554 |
-| HNS_protein | turA_pCAR1 vs WT_noplasmid                                    | unknown, unstranded (T10 H4 = João's HNS1) |                  0.682 |        2.509 |                  0.345 |         -0.613 |                     -0.337 |
+| HNS_protein | turA_pCAR1 vs WT_pCAR1                                        | unknown, unstranded (T10 H1)               |                  0.242 |        0.471 |                  0.064 |         -0.193 |                     -0.178 |
+| HNS_protein | turA_noplasmid vs WT_noplasmid                                | unknown, unstranded (T10 H2)               |                 -0.391 |       -0.343 |                  0.467 |          0.374 |                      0.858 |
+| HNS_protein | WT_pCAR1 vs WT_noplasmid                                      | unknown, unstranded (T10 H3)               |                  0.431 |        2.027 |                  0.272 |         -0.43  |                     -0.159 |
+| HNS_protein | turA_pCAR1 vs WT_noplasmid                                    | unknown, unstranded (T10 H4 = João's HNS1) |                  0.673 |        2.498 |                  0.336 |         -0.622 |                     -0.337 |
 
 ## How far the statistic carries: every K3 gene
 
-The same test was run on thirds of every K3 gene, and correlated against that gene's own sense share across the stranded groups. It is a genuine test only where the antisense has a known position. tssM3 is the gene it was designed for, and it is also the only one that works; for the rest, a strand-blind estimate of the sense share is not available and the DESeq2 contrasts in `../SUMMARY.md` carry that part.
+The same test was run on thirds of every K3 gene, and correlated against that gene's own sense share across the stranded groups. It is a genuine test only where the antisense has a known position. tssM3 is the gene it was designed for, and it is also the only one that works; for the rest, a strand-blind estimate of the sense share is not available and the DESeq2 contrasts in `../SUMMARY.md` carry that part. tssM3 (PP_2627) scores lower here than above because this check splits every gene into equal thirds, while `r53` uses the windows chosen from where the read-through and the antisense RNA actually sit.
 
 | gene    | strand   |   n_groups |   spearman |   sense_share_min |   sense_share_max |
 |:--------|:---------|-----------:|-----------:|------------------:|------------------:|
