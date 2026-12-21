@@ -15,3 +15,15 @@ H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at 
 H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	2	2	K3	B	-	15	1.507	15		0	12	0	0	0	0	0	
 H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	2	2	K2	A	-	3	1.443	3		0	2	0	0	0	0	0	
 H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	2	2	K2	B	+	12	1.213	12		0	10	1	0	0	0	0	
+L1	ALE	galETKM_A6 vs galETKM_A5+A8	is K3 specific to the A6 lineage?	2	4	K3	A	+	3	5.149	3	5.853	3	3	0	3	0	2.008e+04	1973	8.9
+L1	ALE	galETKM_A6 vs galETKM_A5+A8	is K3 specific to the A6 lineage?	2	4	K3	B	-	15	2.759	15	4.797	15	15	0	15	0	1.189e+04	6017	33.6
+L1	ALE	galETKM_A6 vs galETKM_A5+A8	is K3 specific to the A6 lineage?	2	4	K2	A	-	3	4.591	3	4.757	3	3	0	3	0	2.585e+04	1599	5.8
+L1	ALE	galETKM_A6 vs galETKM_A5+A8	is K3 specific to the A6 lineage?	2	4	K2	B	+	12	2.059	12	4.831	12	11	0	11	0	1.764e+04	8606	32.8
+L2	ALE	galETKM vs xylD	galactose vs xylose evolution background	6	8	K3	A	+	3	3.394	3	3.858	3	3	0	3	0	2.525e+04	4638	15.5
+L2	ALE	galETKM vs xylD	galactose vs xylose evolution background	6	8	K3	B	-	15	1.308	15	2.755	15	11	0	15	0	1.401e+04	1.439e+04	50.7
+L2	ALE	galETKM vs xylD	galactose vs xylose evolution background	6	8	K2	A	-	3	3.181	3	3.32	3	3	0	3	0	3.169e+04	4402	12.2
+L2	ALE	galETKM vs xylD	galactose vs xylose evolution background	6	8	K2	B	+	12	1.007	12	3.278	12	10	0	10	0	2.08e+04	1.787e+04	46.2
+L3	ALE	galETKM_A6 vs xylD	A6 against the other engineered background	2	8	K3	A	+	3	4.887	3	5.375	3	3	0	3	0	2.273e+04	3130	12.1
+L3	ALE	galETKM_A6 vs xylD	A6 against the other engineered background	2	8	K3	B	-	15	2.522	15	4.197	15	15	0	15	0	1.328e+04	1.09e+04	45.1
+L3	ALE	galETKM_A6 vs xylD	A6 against the other engineered background	2	8	K2	A	-	3	4.645	3	4.797	3	3	0	3	0	2.859e+04	3235	10.2
+L3	ALE	galETKM_A6 vs xylD	A6 against the other engineered background	2	8	K2	B	+	12	2.013	12	4.782	12	11	0	11	0	1.939e+04	1.3e+04	40.1

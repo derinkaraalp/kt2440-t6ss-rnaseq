@@ -47,8 +47,20 @@ Value: log2 of (unit A reads per kb / unit B reads per kb), within one sample, s
 | K3        | GSE287362 | single-end, -s 1 | Liquid_M9_citrate_24h_control      |                    1.23 |               3.09 |    1.85 |           15.75 |           76.9  |             156 |              52 | False        |
 | K3        | GSE287362 | single-end, -s 1 | Solid_surface_M9_citrate_12h       |                    1.99 |               3.33 |    1.33 |           13.7  |           63.7  |             558 |             163 | False        |
 | K3        | GSE287362 | single-end, -s 1 | Solid_surface_M9_citrate_24h       |                    3.1  |               4.93 |    1.83 |            7.5  |           73.95 |            1009 |             100 | False        |
-| K2        | ALE       | paired-end, -s 2 | GalactoseA6                        |                    1.64 |               1.95 |    0.31 |            1.9  |           18.8  |           11373 |            8116 | False        |
-| K3        | ALE       | paired-end, -s 2 | GalactoseA6                        |                    1.88 |               2.18 |    0.3  |            2.6  |           18.6  |            8778 |            5582 | False        |
+| K2        | ALE       | paired-end, -s 2 | galETKM_A5                         |                    0.79 |               2.68 |    1.88 |           27.05 |           79.8  |             832 |             361 | False        |
+| K2        | ALE       | paired-end, -s 2 | galETKM_A6                         |                    1.64 |               1.95 |    0.31 |            1.9  |           18.8  |           11373 |            8116 | False        |
+| K2        | ALE       | paired-end, -s 2 | galETKM_A8                         |                    0.95 |               2.53 |    1.58 |           27.65 |           74.9  |             718 |             343 | False        |
+| K2        | ALE       | paired-end, -s 2 | xylD_A1                            |                    0.91 |               2.3  |    1.39 |           34.65 |           72.6  |             700 |             388 | False        |
+| K2        | ALE       | paired-end, -s 2 | xylD_A2                            |                    0.83 |               2.45 |    1.62 |           26.95 |           75.3  |             890 |             454 | False        |
+| K2        | ALE       | paired-end, -s 2 | xylD_A3                            |                    0.79 |               2.5  |    1.71 |           28.55 |           77.55 |             619 |             300 | False        |
+| K2        | ALE       | paired-end, -s 2 | xylD_A4                            |                    0.87 |               2.17 |    1.3  |           38.8  |           72.9  |             712 |             436 | False        |
+| K3        | ALE       | paired-end, -s 2 | galETKM_A5                         |                    1.29 |               3.42 |    2.13 |           40.3  |           84.95 |             696 |             187 | False        |
+| K3        | ALE       | paired-end, -s 2 | galETKM_A6                         |                    1.88 |               2.18 |    0.3  |            2.6  |           18.6  |            8778 |            5582 | False        |
+| K3        | ALE       | paired-end, -s 2 | galETKM_A8                         |                    1.39 |               3.21 |    1.82 |           33.4  |           79.7  |             568 |             176 | False        |
+| K3        | ALE       | paired-end, -s 2 | xylD_A1                            |                    0.95 |               2.54 |    1.58 |           35.95 |           77.35 |             518 |             250 | False        |
+| K3        | ALE       | paired-end, -s 2 | xylD_A2                            |                    0.99 |               2.88 |    1.89 |           30.95 |           80.35 |             756 |             298 | False        |
+| K3        | ALE       | paired-end, -s 2 | xylD_A3                            |                    1.12 |               3.21 |    2.09 |           33.55 |           83.2  |             652 |             204 | False        |
+| K3        | ALE       | paired-end, -s 2 | xylD_A4                            |                    0.98 |               2.61 |    1.64 |           36.8  |           78.2  |             660 |             308 | False        |
 | K2        | GSE322955 | paired-end, -s 2 | M9_glucose                         |                    0.61 |               1.05 |    0.44 |           52.9  |           61.9  |             193 |             250 | False        |
 | K2        | GSE322955 | paired-end, -s 2 | M9_glucose_NaCl                    |                    0.39 |               0.69 |    0.3  |           52.85 |           59    |             240 |             378 | False        |
 | K3        | GSE322955 | paired-end, -s 2 | M9_glucose                         |                    0.62 |               1.72 |    1.1  |           29.2  |           66.3  |             169 |             144 | False        |
@@ -78,7 +90,10 @@ The ratio above is an absolute level; what a contrast reports is the change in i
 | K2        | GSE85475  | NaCl_7min vs WT_control_0min                                           |              -0.66 |         -0.88 |    -0.23 | False       | False        | False         |
 | K2        | GSE85475  | NaCl_60min vs WT_control_0min                                          |              -0.28 |         -0.88 |    -0.6  | False       | False        | False         |
 | K2        | GSE322955 | M9_glucose_NaCl vs M9_glucose                                          |              -0.22 |         -0.36 |    -0.14 | False       | False        | False         |
-| K2        | ALE       | GalactoseA6 vs WT_glucose_M9_external_reference [GSE149827]            |               0.78 |          0.13 |    -0.65 | False       | False        | True          |
+| K2        | ALE       | galETKM_A6 vs WT_glucose_M9_external_reference [GSE149827]             |               0.78 |          0.13 |    -0.65 | False       | False        | True          |
+| K2        | ALE       | galETKM_A6 vs galETKM_A5+galETKM_A8                                    |               0.77 |         -0.65 |    -1.42 | True        | False        | False         |
+| K2        | ALE       | galETKM_A5+galETKM_A6+galETKM_A8 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4    |               0.27 |          0.03 |    -0.25 | False       | False        | False         |
+| K2        | ALE       | galETKM_A6 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4                          |               0.79 |         -0.41 |    -1.19 | True        | False        | False         |
 | K3        | GSE281821 | ppGpp0_mutant vs WT_KT2440tel                                          |               1.55 |          0.86 |    -0.69 | False       | False        | False         |
 | K3        | GSE333645 | RBDO vs Gluconate                                                      |              -0.39 |         -0.38 |     0.01 | False       | False        | False         |
 | K3        | GSE333645 | R3HB vs Gluconate                                                      |              -0.16 |          0.75 |     0.91 | True        | False        | False         |
@@ -91,11 +106,14 @@ The ratio above is an absolute level; what a contrast reports is the change in i
 | K3        | GSE85475  | NaCl_7min vs WT_control_0min                                           |              -0.97 |         -1.68 |    -0.71 | False       | False        | False         |
 | K3        | GSE85475  | NaCl_60min vs WT_control_0min                                          |              -2.35 |         -3.59 |    -1.25 | False       | False        | False         |
 | K3        | GSE322955 | M9_glucose_NaCl vs M9_glucose                                          |               0.36 |          0.26 |    -0.1  | False       | False        | False         |
-| K3        | ALE       | GalactoseA6 vs WT_glucose_M9_external_reference [GSE149827]            |               1.07 |          0.23 |    -0.84 | False       | False        | True          |
+| K3        | ALE       | galETKM_A6 vs WT_glucose_M9_external_reference [GSE149827]             |               1.07 |          0.23 |    -0.84 | False       | False        | True          |
+| K3        | ALE       | galETKM_A6 vs galETKM_A5+galETKM_A8                                    |               0.55 |         -1.13 |    -1.68 | True        | False        | False         |
+| K3        | ALE       | galETKM_A5+galETKM_A6+galETKM_A8 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4    |               0.51 |          0.13 |    -0.38 | False       | False        | False         |
+| K3        | ALE       | galETKM_A6 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4                          |               0.87 |         -0.63 |    -1.5  | True        | False        | False         |
 
-Sign flips (the effect points the other way once sense reads are used): 3 of 26 contrasts, 3 of them in K3. Median |change|: 0.48; largest: 1.98.
+Sign flips (the effect points the other way once sense reads are used): 7 of 32 contrasts, 5 of them in K3. Median |change|: 0.54; largest: 1.98.
 
 ## Notes
 
 - HNS_protein: no stranded call (-s 0); skipped.
-- HNS_protein: group WT_pCAR1_Del_turA_ex or HNS_protein/Control_ex not counted; contrast skipped.
+- HNS_protein: group turA_pCAR1 or HNS_protein/WT_noplasmid not counted; contrast skipped.

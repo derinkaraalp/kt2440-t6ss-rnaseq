@@ -1,15 +1,15 @@
-Status	data/bam/ALE/SRX8894565.bam	data/bam/ALE/SRX8894566.bam
-Assigned	540895	543764
-Unassigned_Unmapped	124711	111807
-Unassigned_Read_Type	0	0
-Unassigned_Singleton	40022	45367
-Unassigned_MappingQuality	643800	447384
-Unassigned_Chimera	11594	15261
-Unassigned_FragmentLength	0	0
-Unassigned_Duplicate	0	0
-Unassigned_MultiMapping	0	0
-Unassigned_Secondary	0	0
-Unassigned_NonSplit	0	0
-Unassigned_NoFeatures	12167033	12684666
-Unassigned_Overlapping_Length	0	0
-Unassigned_Ambiguity	33289	35498
+Status	data/bam/ALE/SRX8894563.bam	data/bam/ALE/SRX8894564.bam	data/bam/ALE/SRX8894565.bam	data/bam/ALE/SRX8894566.bam	data/bam/ALE/SRX8894567.bam	data/bam/ALE/SRX8894568.bam	data/bam/ALE/SRX8894553.bam	data/bam/ALE/SRX8894554.bam	data/bam/ALE/SRX8894555.bam	data/bam/ALE/SRX8894556.bam	data/bam/ALE/SRX8894557.bam	data/bam/ALE/SRX8894558.bam	data/bam/ALE/SRX8894559.bam	data/bam/ALE/SRX8894560.bam
+Assigned	542467	625851	540895	543764	474632	430883	453601	609061	685817	568564	400411	558987	627140	478547
+Unassigned_Unmapped	69845	61102	124711	111807	92672	77707	187937	279221	265097	270862	183398	272718	260262	184051
+Unassigned_Read_Type	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Singleton	37409	39711	40022	45367	38105	34179	31480	37539	48582	38530	24398	35904	41386	30702
+Unassigned_MappingQuality	331197	472761	643800	447384	387933	433558	431078	363981	409102	590590	175159	265590	442976	330222
+Unassigned_Chimera	16593	16964	11594	15261	15417	9797	11512	14208	10342	13644	8812	6572	12286	8005
+Unassigned_FragmentLength	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Duplicate	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_MultiMapping	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Secondary	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_NonSplit	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_NoFeatures	11405409	13018628	12167033	12684666	11396992	11039927	10175340	13118997	13946560	11507134	8465106	11658052	13544677	10619038
+Unassigned_Overlapping_Length	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Ambiguity	32882	34744	33289	35498	26481	23140	25244	32469	39620	30850	22871	31416	35075	27065

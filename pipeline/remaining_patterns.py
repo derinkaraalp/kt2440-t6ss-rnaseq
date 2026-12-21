@@ -111,15 +111,23 @@ def merged_counts(studies: dict, label: str, q10: bool = False, work: Path = WOR
 
 
 def run_deseq(counts: Path, sheet: Path, label: str, ref: str, alt: str,
-               out: Path = OUT) -> pd.DataFrame:
+               out: Path = OUT, design: str | None = None,
+               contrast: str | None = None) -> pd.DataFrame:
+    """One DESeq2 run, cached on its output file. `design`/`contrast` are only for a sample sheet
+    that carries more than one factor (T10's crossed HNS design); left out, this is the two-group
+    model used everywhere else."""
     dest = out / "de" / f"de_{label}.tsv"
     if not dest.exists():
         (out / "de").mkdir(parents=True, exist_ok=True)
+        cmd = [sys.executable, "pipeline/deseq2.py", "--counts", str(counts),
+               "--samples", str(sheet), "--label", label, "--out", str(out / "de"),
+               "--ref", ref, "--alt", alt]
+        if design:
+            cmd += ["--design", design]
+        if contrast:
+            cmd += ["--contrast", contrast]
         with open(out / "de" / f"de_{label}.log", "w") as log:
-            subprocess.run([sys.executable, "pipeline/deseq2.py", "--counts", str(counts),
-                            "--samples", str(sheet), "--label", label, "--out", str(out / "de"),
-                            "--ref", ref, "--alt", alt], check=True, stdout=log,
-                           stderr=subprocess.STDOUT)
+            subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT)
     return pd.read_csv(dest, sep="\t", index_col=0, low_memory=False)
 
 

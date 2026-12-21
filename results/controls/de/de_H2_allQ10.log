@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.79 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.00 seconds.
+
+Fitting LFCs...
+... done in 0.52 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.25 seconds.
+
+Log2 fold change & Wald test p-value: group turA_noplasmid vs WT_noplasmid
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005  1313.641036       -0.157978  0.291803 -0.541388  0.588241  0.893862
+PP_RS00010  1514.985540       -0.163074  0.293452 -0.555710  0.578409  0.889134
+PP_RS00015   722.468459       -0.238613  0.297712 -0.801491  0.422848  0.809327
+PP_RS00020  3563.279943       -0.109864  0.294072 -0.373594  0.708706  0.935090
+PP_RS00025   824.969095        0.137333  0.304537  0.450958  0.652020  0.917982
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  7307.452045        0.218101  0.313026  0.696749  0.485960  0.846174
+PP_RS28230  7839.432304        0.206036  0.315017  0.654047  0.513081  0.854231
+PP_RS28235  6809.513868        0.347298  0.295972  1.173415  0.240629  0.661314
+PP_RS28240  3071.381999       -0.016258  0.403852 -0.040258  0.967887  0.992388
+PP_RS28245   816.812721        0.017029  0.450419  0.037806  0.969842  0.992388
+
+[5667 rows x 6 columns]
+[deseq2:H2_allQ10] design ~group; group turA_noplasmid vs WT_noplasmid; genes tested 5667 of 5719; padj<0.05: 525; size factors {'SRX7584765': 1.1007, 'SRX7584787': 1.1523, 'SRX7584789': 0.9205, 'SRX7584791': 0.8683}
+[deseq2:H2_allQ10] wrote results/controls/de/de_H2_allQ10.tsv

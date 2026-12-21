@@ -1,0 +1,9 @@
+study	effect	design	cluster	unit	n_tested	median_log2fc	n_up	genome_percentile
+HNS_protein	plasmid_main	~turA + plasmid	K3	A	3	1.48	3	95.5
+HNS_protein	plasmid_main	~turA + plasmid	K3	B	15	1.071	11	90.3
+HNS_protein	plasmid_main	~turA + plasmid	K2	A	3	0.151	1	60.7
+HNS_protein	plasmid_main	~turA + plasmid	K2	B	12	0.925	10	87.3
+HNS_protein	turA_main	~turA + plasmid	K3	A	3	0.72	2	91.1
+HNS_protein	turA_main	~turA + plasmid	K3	B	15	0.457	3	82.8
+HNS_protein	turA_main	~turA + plasmid	K2	A	3	0.864	2	93.7
+HNS_protein	turA_main	~turA + plasmid	K2	B	12	0.251	2	69.1

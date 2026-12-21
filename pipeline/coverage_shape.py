@@ -64,6 +64,11 @@ ASRNA_LEN = (100, 350)
 T7_END_HI = set(range(3_005_436, 3_005_441)) | set(range(3_005_449, 3_005_459))
 T7_END_LO = set(range(3_005_227, 3_005_236)) | set(range(3_005_268, 3_005_276))
 
+# The tssM3 windows above cover one gene. The internal-promoter hypothesis is about the 326 bp
+# divergent gap between the two units and about unit B as a whole, so those are measured too.
+K3_GAP = (3_000_996, 3_001_321)          # PP_2624 ends 3,000,995 (-); PP_2625 starts 3,001,322 (+)
+UNIT_B_SLICES = 5
+
 F5_PARTS = ["w5_tssM3_5prime", "stack_3005146", "asRNA", "w_mid", "w3_tssM3_3prime"]
 MIN_MAPQ = 10
 OUT = Path("results/controls/shape")
@@ -166,7 +171,7 @@ def depth_profile(bam: Path, paired: bool) -> np.ndarray:
     return dep
 
 
-def asrna_ends(bam: Path) -> dict:
+def asrna_ends(bam: Path, strand_of=None) -> dict:
     """How often fragment ends in the antisense-RNA window fall on the T7 ends.
 
     Paired-end only: in a single-end library a read end is where the read stops, not where the
@@ -175,6 +180,7 @@ def asrna_ends(bam: Path) -> dict:
     lo, hi = ASRNA_WINDOW
     n = m_hi = m_lo = m_both = 0
     lens: list[int] = []
+    split = {k: [0, 0, 0, 0] for k in ("plus", "minus")}   # n, hi, lo, both
     with pysam.AlignmentFile(str(bam)) as fh:
         mates: dict[str, list] = {}
         for rd in fh.fetch(CHROM, lo - 801, hi + 800):
@@ -193,10 +199,39 @@ def asrna_ends(bam: Path) -> dict:
             m_hi += h
             m_lo += l
             m_both += h and l
+            if strand_of is not None:
+                k = strand_of(pair)
+                if k is not None:
+                    c = split[k]
+                    c[0] += 1
+                    c[1] += h
+                    c[2] += l
+                    c[3] += h and l
     pct = lambda k: round(100 * k / n, 1) if n else np.nan      # noqa: E731
-    return {"n_fragments": n, "hi_end_T7_%": pct(m_hi), "lo_end_T7_%": pct(m_lo),
-            "both_ends_T7_%": pct(m_both),
-            "median_length": int(np.median(lens)) if lens else np.nan}
+    out = {"n_fragments": n, "hi_end_T7_%": pct(m_hi), "lo_end_T7_%": pct(m_lo),
+           "both_ends_T7_%": pct(m_both),
+           "median_length": int(np.median(lens)) if lens else np.nan}
+    for k, (nn, hh, ll, bb) in split.items():
+        out[f"n_{k}"] = nn
+        out[f"{k}_hi_%"] = round(100 * hh / nn, 1) if nn else np.nan
+        out[f"{k}_lo_%"] = round(100 * ll / nn, 1) if nn else np.nan
+        out[f"{k}_both_%"] = round(100 * bb / nn, 1) if nn else np.nan
+    return out
+
+
+def fragment_strand(call: str):
+    """A function that says which genome strand a proper pair came from, or None if the library
+    does not know. For -s 2 (RF) read 2 is on the transcript's own strand; for -s 1 (FR) read 1
+    is. 'plus'/'minus' are genome strands, so for tssM3 (+) 'minus' means antisense."""
+    if call not in ("1", "2"):
+        return None
+
+    def of(pair):
+        rd = next((r for r in pair if (r.is_read2 if call == "2" else r.is_read1)), None)
+        if rd is None:
+            return None
+        return "minus" if rd.is_reverse else "plus"
+    return of
 
 
 def sense_share(st: str, call: str, ids: list[str]) -> dict:
@@ -245,7 +280,12 @@ def gene_sense_shares(st: str, call: str, ids: list[str], genes: dict) -> dict:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    studies = sorted({c[0] for c in CONTRASTS})
+    # every study that has been counted contributes calibration points, not only the ones that
+    # have a contrast in this file: GSE85475 was silently absent while being the widest-ranging
+    # stranded study in the repository
+    studies = sorted({f.parent.name for f in Path("results").glob("*/strandedness_call.txt")
+                      if (f.parent / "counts/fc_s0.txt").exists()}
+                     | {c[0] for c in CONTRASTS})
     GENES = k3_genes()
     rows, grows, erows = [], [], []
     for st in studies:
@@ -283,6 +323,20 @@ def main() -> None:
             r["PP_2628"] = round(float(
                 dep[PP_2628_SPAN[0] - REGION[0]:PP_2628_SPAN[1] - REGION[0] + 1].mean()
                 / sf[s]), 4)
+            # the divergent gap and unit B, sliced from its 3' end (PP_2610) to its 5' end
+            # (PP_2624): a promoter change lifts the whole unit, read-through decays along it
+            bstart = min(GENES[g][0] for g in GENES if 2610 <= int(g[3:]) <= 2624)
+            bend = max(GENES[g][1] for g in GENES if 2610 <= int(g[3:]) <= 2624)
+            mean = lambda lo_, hi_: float(                       # noqa: E731
+                dep[lo_ - REGION[0]:hi_ - REGION[0] + 1].mean() / sf[s])
+            r["K3_gap_326bp"] = round(mean(*K3_GAP), 4)
+            r["K3_unitA"] = round(mean(3_001_322, 3_007_040), 4)
+            r["K3_unitB"] = round(mean(bstart, bend), 4)
+            step = (bend - bstart + 1) // UNIT_B_SLICES
+            for i in range(UNIT_B_SLICES):
+                lo_ = bstart + i * step
+                hi_ = bend if i == UNIT_B_SLICES - 1 else lo_ + step - 1
+                r[f"K3_unitB_{i + 1}of{UNIT_B_SLICES}"] = round(mean(lo_, hi_), 4)
             tot = sum(r[w] * (WINDOWS[w][1] - WINDOWS[w][0] + 1) for w in F5_PARTS)
             w5len = WINDOWS["w5_tssM3_5prime"][1] - WINDOWS["w5_tssM3_5prime"][0] + 1
             r["f5"] = round(r["w5_tssM3_5prime"] * w5len / tot, 4) if tot else np.nan
@@ -291,7 +345,9 @@ def main() -> None:
             rows.append(r)
             if paired:
                 erows.append({"study": st, "sample": s, "group": sam.loc[s, "group"],
-                              **asrna_ends(Path("data/bam") / st / f"{s}.bam")})
+                              "call": f"-s {call}",
+                              **asrna_ends(Path("data/bam") / st / f"{s}.bam",
+                                           strand_of=fragment_strand(call))})
             # same statistic for every K3 gene, on thirds of the gene, to show how far it carries
             for g, (ga, gb, gstrand) in GENES.items():
                 if gb - ga + 1 < 300:
@@ -364,7 +420,9 @@ def main() -> None:
                "ctrl_sense_share": round(b["tssM3_sense_share"], 3),
                "cond_sense_from_shape": round(slope * r53(a) + inter, 2),
                "ctrl_sense_from_shape": round(slope * r53(b) + inter, 2)}
-        for w in F5_PARTS + ["PP_2628"]:
+        extra = [c for c in ("PP_2628", "K3_gap_326bp", "K3_unitA", "K3_unitB")
+                 if c in a.index] + [c for c in a.index if c.startswith("K3_unitB_")]
+        for w in F5_PARTS + extra:
             row[f"gain_{w}"] = round(float(np.log2((a[w] + 0.1) / (b[w] + 0.1))), 3)
         row["gain_3prime_minus_5prime"] = round(row["gain_w3_tssM3_3prime"]
                                                 - row["gain_w5_tssM3_5prime"], 3)
@@ -377,18 +435,46 @@ def main() -> None:
     # ---- is the molecule in the antisense-RNA window the one T7 described?
     pe = pd.DataFrame(erows)
     pe.to_csv(OUT / "asrna_ends.tsv", sep="\t", index=False)
+
     wlen = ASRNA_WINDOW[1] - ASRNA_WINDOW[0] + 1
-    c_hi, c_lo = 100 * len(T7_END_HI) / wlen, 100 * len(T7_END_LO) / wlen
-    c_both = c_hi * c_lo / 100
+    c_both = (100 * len(T7_END_HI) / wlen) * (100 * len(T7_END_LO) / wlen) / 100
+    # The null is NOT "ends scattered at random over the window". It is "fragments that are not
+    # the antisense RNA": tssM3 mRNA passing through. The stranded paired libraries measure both
+    # reference rates directly, because there the strand of each fragment is known.
+    def wmean(t, col, nc="n_fragments"):
+        n = float(t[nc].sum())
+        return round(float((t[col].fillna(0) * t[nc]).sum() / n), 1) if n else np.nan
 
     def pooled(t):
-        n = max(int(t["n_fragments"].sum()), 1)
         out = {"n_fragments": int(t["n_fragments"].sum())}
         for c in ("hi_end_T7_%", "lo_end_T7_%", "both_ends_T7_%"):
-            out[c] = round(float((t[c].fillna(0) * t["n_fragments"]).sum() / n), 1)
+            out[c] = wmean(t, c)
+        for k in ("minus", "plus"):
+            out[f"n_{k}"] = int(t[f"n_{k}"].fillna(0).sum())
+            out[f"{k}_both_%"] = wmean(t, f"{k}_both_%", f"n_{k}")
         return pd.Series(out)
 
     pe_st = pe.groupby("study").apply(pooled, include_groups=False).reset_index()
+    pe_str = pe[pe["call"] != "-s 0"]
+    REF = {}
+    for k in ("minus", "plus"):
+        n = float(pe_str[f"n_{k}"].fillna(0).sum())
+        REF[k] = {c: (round(float((pe_str[f"{k}_{c}_%"].fillna(0)
+                                   * pe_str[f"n_{k}"].fillna(0)).sum() / n), 1) if n else np.nan)
+                  for c in ("hi", "lo", "both")}
+        REF[k]["n"] = int(n)
+
+    def as_fraction(obs, c):
+        """Solve obs = f * minus + (1 - f) * plus for f, the antisense share of the window."""
+        lo_, hi_ = REF["plus"][c], REF["minus"][c]
+        if not np.isfinite(obs) or not np.isfinite(lo_) or not np.isfinite(hi_) or hi_ <= lo_:
+            return np.nan
+        return round(float(np.clip((obs - lo_) / (hi_ - lo_), 0, 1)), 2)
+
+    pe_st["asRNA_share_of_window"] = [as_fraction(v, "both") for v in pe_st["both_ends_T7_%"]]
+    peg = pe.groupby(["study", "group"]).apply(pooled, include_groups=False).reset_index()
+    peg["asRNA_share_of_window"] = [as_fraction(v, "both") for v in peg["both_ends_T7_%"]]
+    peg.to_csv(OUT / "asrna_ends_per_group.tsv", sep="\t", index=False)
 
     # ---- figure
     fig, ax = plt.subplots(1, 2, figsize=(12, 5))
@@ -439,30 +525,73 @@ def main() -> None:
           "divided by each sample's median-of-ratios size factor, so values compare within a "
           "study, not between studies. `r53` is a ratio of two windows in the same sample and "
           "does compare between studies.", "",
-          "## Calibration, and the validation it doubles as", ""]
+          "## Calibration, and what it is worth out of sample", ""]
+    # leave one whole study out, refit, predict its groups: the in-sample residual sd is not what
+    # a new study would get, and TASKS T10 asked for a held-out check
+    loso = []
+    for st_out in sorted(cal["study"].unique()):
+        tr, te = cal[cal["study"] != st_out], cal[cal["study"] == st_out]
+        if len(tr) < 3:
+            continue
+        sl, it = np.polyfit(tr["r53"], tr["tssM3_sense_share"], 1)
+        for _, r in te.iterrows():
+            loso.append({"study": st_out, "group": r["group"],
+                         "true": round(float(r["tssM3_sense_share"]), 3),
+                         "predicted": round(float(sl * r["r53"] + it), 3)})
+    loso = pd.DataFrame(loso)
+    if len(loso):
+        loso["error"] = (loso["predicted"] - loso["true"]).round(3)
+        loso.to_csv(OUT / "calibration_loso.tsv", sep="\t", index=False)
     if np.isfinite(r2):
+        worst = cal.assign(_e=(slope * cal["r53"] + inter) - cal["tssM3_sense_share"])
+        w = worst.loc[worst["_e"].abs().idxmax()]
         md += [f"Over {len(cal)} groups from {cal['study'].nunique()} independent studies, "
                f"spanning sense shares {cal['tssM3_sense_share'].min():.2f}-"
                f"{cal['tssM3_sense_share'].max():.2f}: **Spearman "
                f"{cal['tssM3_sense_share'].corr(cal['r53'], method='spearman'):+.2f}**, "
                f"R² {r2:.2f}, residual sd {resid:.3f} "
-               f"(sense share = {slope:.3f} x r53 + {inter:.3f}). The groups whose answer is "
-               "already known from the strand — GSE281821 ppGpp0, GSE149827 evolved, GSE214391 "
-               "selenite at one end; GSE287362 and ALE at the other — are separated by the "
-               "statistic alone, which is what makes it usable on the unstranded study.", ""]
+               f"(sense share = {slope:.3f} x r53 + {inter:.3f}).", ""]
+        if len(loso):
+            md += [f"That fit is in-sample. Holding out one whole study at a time and predicting "
+                   f"its groups from the other {cal['study'].nunique() - 1} gives mean |error| "
+                   f"{loso['error'].abs().mean():.3f} and RMSE "
+                   f"{np.sqrt((loso['error'] ** 2).mean()):.3f} over {len(loso)} groups "
+                   f"(`calibration_loso.tsv`). That is the figure to read for a new study.", ""]
+        md += ["Where it works and where it does not: the statistic separates the "
+               "antisense-dominated end cleanly (GSE281821 ppGpp0, GSE149827 evolved, GSE214391 "
+               "selenite all sit below r53 = -2.8) and then saturates. Above about r53 = 0.2 it "
+               "carries little information: the largest residual in the table is "
+               f"**{w['study']} {w['group']}**, truly {w['tssM3_sense_share']:.2f} sense but "
+               f"predicted {slope * w['r53'] + inter:.2f}, sitting in the same r53 band as "
+               "groups that really are about 0.70. So it is usable over roughly 0.1-0.7, which "
+               "is the range the unstranded groups fall in, and it should not be used to call "
+               "anything above that.", ""]
     md += [cal[["study", "group", "n", "tssM3_sense_share", "r53", "sense_share_from_shape",
                 "f5"]].to_markdown(index=False), ""]
     if len(un):
         md += ["### The unstranded groups, placed on it", "",
                un[["study", "group", "n", "r53", "sense_share_from_shape"]].to_markdown(index=False),
-               "", f"Read with the residual sd, that is an estimated sense share of roughly "
-               f"±{2 * resid:.2f}." if np.isfinite(resid) else "", ""]
+               "", (f"Read with the residual sd, that is an estimated sense share of roughly "
+                     f"±{2 * resid:.2f}, and with the leave-one-study-out error "
+                     f"±{2 * np.sqrt((loso['error'] ** 2).mean()):.2f} — wide enough that these "
+                     f"groups cannot be ordered against each other. What survives the band is "
+                     f"that all of them are well under half sense."
+                     if np.isfinite(resid) and len(loso) else ""), ""]
     md += ["## Where the coverage gain sits, per contrast", "",
            "`gain_*` are log2 ratios of mean normalised depth, condition over control. A gain "
            "confined to the 3′ kb or to the antisense RNA is read-through-like; one that lifts "
            "the 5′ window as well is sense-like.", "",
            pc[["study", "contrast", "known_tssM3", "gain_w5_tssM3_5prime", "gain_asRNA",
                "gain_w3_tssM3_3prime", "gain_PP_2628", "gain_3prime_minus_5prime"]]
+           .to_markdown(index=False), "",
+           "### The divergent gap and unit B", "",
+           "The windows above are all inside tssM3. The internal-promoter idea is about the "
+           f"326 bp gap between the two units ({K3_GAP[0]:,}-{K3_GAP[1]:,}) and about unit B as "
+           "a whole, so those are measured too. Unit B is sliced from its 3\u2032 end (PP_2610) "
+           "to its 5\u2032 end (PP_2624): a promoter change lifts the slices together, "
+           "read-through from the convergent neighbour decays along them.", "",
+           pc[["study", "contrast", "gain_K3_gap_326bp", "gain_K3_unitA", "gain_K3_unitB"]
+              + [c for c in pc.columns if c.startswith("gain_K3_unitB_")]]
            .to_markdown(index=False), "",
            "## How far the statistic carries: every K3 gene", "",
            "The same test was run on thirds of every K3 gene, and correlated against that gene's "
@@ -484,17 +613,24 @@ def main() -> None:
            "**not** be read: the GSE287362 solid-surface groups are ~90 % sense yet score low on "
            "it, because their coverage is one 51 nt stack (T7). A localised sense feature looks "
            "antisense-like to `f5`; `r53` avoids that window entirely.", "",
-           "## Is the antisense RNA in this window the one T7 described?", "",
+           "## How much of this window is the antisense RNA T7 described?", "",
            "T7 gave the RNA its ends: 5\u2032 (the higher coordinate, it is on the \u2212 strand) "
            "3,005,438 and 3,005,451\u2013456; 3\u2032 3,005,229\u2013233 and 3,005,270\u2013273. "
            "This test takes paired-end fragments lying wholly inside "
            f"{ASRNA_WINDOW[0]:,}\u2013{ASRNA_WINDOW[1]:,} and {ASRNA_LEN[0]}\u2013{ASRNA_LEN[1]} bp "
            "long, and asks how often their ends land on those positions (\u00b12 bp). Single-end "
            "libraries are left out: there a read end is where the read stops, not where the RNA "
-           "does. Chance level, from the share of the window the end sets cover: "
-           f"{c_hi:.1f} % high end, {c_lo:.1f} % low end, {c_both:.2f} % both.", "",
+           "does.", "",
+           "The reference rates come from the stranded libraries, where each fragment's strand "
+           "is known, so both ends of the mixture are measured rather than assumed: a "
+           f"\u2212-strand (antisense) fragment hits both ends {REF['minus']['both']} % of the "
+           f"time (n = {REF['minus']['n']:,}), a +-strand (tssM3 mRNA) fragment "
+           f"{REF['plus']['both']} % (n = {REF['plus']['n']:,}). Scattering ends uniformly over "
+           f"the window would give {c_both:.2f} %, but that is not the question - the question "
+           "is how much of the window is the small RNA rather than mRNA passing through, and "
+           "`asRNA_share_of_window` solves the two-component mixture for it.", "",
            pe_st.to_markdown(index=False), "",
-           "Per sample: `asrna_ends.tsv`.", "",
+           "Per sample: `asrna_ends.tsv`; per group: `asrna_ends_per_group.tsv`.", "",
            "Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`, `asrna_ends.tsv`. "
            "Figure: `calibration.png`.", ""]
     (OUT / "SHAPE.md").write_text("\n".join(md))

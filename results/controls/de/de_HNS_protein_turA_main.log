@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.63 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+Fitting MAP dispersions...
+... done in 1.69 seconds.
+
+Fitting LFCs...
+... done in 1.05 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.45 seconds.
+
+Log2 fold change & Wald test p-value: turA del vs wt
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005  1347.589458       -0.575556  0.206812 -2.782996  0.005386  0.030608
+PP_RS00010  1571.426961       -0.610356  0.216053 -2.825025  0.004728  0.027864
+PP_RS00015   766.016764       -0.695104  0.212741 -3.267363  0.001086  0.009235
+PP_RS00020  3607.574339       -0.627737  0.237371 -2.644544  0.008180  0.041312
+PP_RS00025  1099.003550       -0.200376  0.188069 -1.065437  0.286678  0.469207
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  7346.111210       -0.477437  0.295153 -1.617594  0.105750  0.244494
+PP_RS28230  7973.480066       -0.532566  0.309755 -1.719315  0.085557  0.211653
+PP_RS28235  6539.144519       -0.452943  0.316847 -1.429532  0.152851  0.311311
+PP_RS28240  3305.039886       -0.576571  0.331528 -1.739133  0.082011  0.205190
+PP_RS28245   912.950893       -0.362191  0.344873 -1.050215  0.293619  0.476205
+
+[5717 rows x 6 columns]
+[deseq2:HNS_protein_turA_main] design ~turA + plasmid; turA del vs wt; genes tested 5717 of 5719; padj<0.05: 1212; size factors {'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584771': 1.0275, 'SRX7584777': 1.1082, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
+[deseq2:HNS_protein_turA_main] wrote results/controls/de/de_HNS_protein_turA_main.tsv

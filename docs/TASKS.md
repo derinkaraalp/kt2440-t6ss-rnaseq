@@ -164,7 +164,7 @@ tssM3. Same for unit B and for tssB3 in the NaCl contrasts.
 - What this leaves of the internal-promoter idea at PP_2624/PP_2625.
 - Anything skipped, failed or uncertain.
 
-## T10 — controls for the two "both units up" supports  (2026-12-19)
+## T10 — controls for the two "both units up" supports  (DONE 2026-12-21)
 
 **Why.** T9 left the "both units up" pattern resting on two contrasts that cannot carry it:
 ALE1 is cross-study, and HNS1 is unstranded. Both of João's contrasts also turn out to be
@@ -219,6 +219,34 @@ both, T9's ALE1 was a cross-study artefact.
 - What this leaves of "both units up" and of the internal-promoter idea.
 - Anything skipped, failed or uncertain.
 
+**Result** (`results/controls/`: SUMMARY.md, NOTES.md, shape/SHAPE.md, ceiling/CEILING.md). The
+two halves answer opposite ways, so the decision rule above has no single branch for them.
+
+- **ALE: survives, and larger than T9 could see.** In L1 — A6 against its own sister lineages,
+  same engineered background, same batch — every one of the 18 K3 genes is significantly up on
+  *sense* reads (+3.18 to +6.85; unit A median +5.85 3/3, unit B +4.80 15/15), and K2 with it.
+  K3's excess over its 25-gene flanks is +2.80, the 99.9th percentile of all 18-gene blocks.
+  Only A6 of the seven lineages does this: K3 unit B sense level 0.68-0.79 x the median gene
+  against 0.023-0.036 in the other six, with the sense share rising from 0.15-0.27 to 0.79-0.84.
+  The 326 bp divergent gap gains +6.19, more than either unit it separates, while PP_2628 moves
+  +0.50 - an activation at the shared intergenic region, not read-through.
+- **HNS: does not survive; the plasmid carries it.** ΔturA alone (H2) leaves unit B flat
+  (-0.05, 0/15). Fitted as the 2x2 it is (`~turA + plasmid`, factorial.tsv), the plasmid main
+  effect on K3 is +1.48 unit A / +1.07 unit B against turA's +0.72 / +0.46. H4 = H1 + H3 by
+  construction (Pearson 1.0000), so Joao's contrast is the two effects added, not a third
+  observation. K3's excess over its flanks is only the 78th-91st percentile, against 43 % and
+  62 % of the genome being significant in H1 and H4. Everything here is unstranded.
+- **Strand, for the unstranded study**: `r53` (shape) now calibrates over 28 groups from 9
+  studies, Spearman +0.96, leave-one-study-out RMSE 0.075; the four HNS arms sit at 0.24-0.41
+  sense share but their bands overlap, so they cannot be ordered. The new level bound
+  (`ceiling/`) does not decide HNS: every arm is at 0.07-0.20 of the antisense-only ceiling.
+- **Pipeline fixes found on the way**: `count.sh` reused a count table when a study gained
+  samples (results/HNS_protein kept the four T9 samples after four new arms were aligned);
+  `coverage_shape.py` took its calibration studies from a hard-coded contrast list, so GSE85475
+  never calibrated it; the T7 fragment-end test was published against a uniform null, which is
+  the wrong one - the measured sense/antisense rates (1.1 % and 30.0 % on both ends) put the T7
+  RNA at ~2 % of the HNS window, 33 % of ALE's and 68 % of GSE333645's.
+
 ## Done
 - T1 — GSE281821 recount with strandedness check (2026-12-02). Reverse stranded (-s 2); the
   earlier -s 0 run reproduced exactly at `-t gene`; tssM3 'up' was antisense; hcp2, hcp3, Tke4
@@ -270,6 +298,19 @@ both, T9's ALE1 was a cross-study artefact.
   only through antisense reads. `results/GSE333645/t6/`. Comparison with João's heatmap: open.
 
 ## Backlog (not started)
+
+- **T11 — the arms of PRJNA602340 that T10 did not use.** 20 of 28 runs are untouched. The 4
+  log-phase `pmr` runs (SRX7584781, 7584783, ~2.0 GB) matter most: pmr is pCAR1's own
+  H-NS-family protein, so they separate "the plasmid's regulator" from "carrying a 199 kb
+  plasmid at all", which is the open question T10 ends on. The 4 log-phase `turB` runs
+  (SRX7584767, 7584769, 7584778, 7584780, ~3.6 GB) make a second, independent 2x2. The 14
+  stationary-phase runs replicate the whole design. Still unstranded, so strand stays out of
+  reach whatever is added.
+- **T12 — why does the A6 lineage switch K2 and K3 on?** The RNA-seq says it happened and says
+  where (the 326 bp divergent gap gains more than either unit). It cannot say why. If the study
+  published genome sequences of the evolved lineages, a variant in or near that gap, or in a
+  regulator, would be the thing to look for; otherwise this is a wet-lab question.
+
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
   the suggested SeqHub regions. The sense-only unit ratio he raised is now done (see Done).

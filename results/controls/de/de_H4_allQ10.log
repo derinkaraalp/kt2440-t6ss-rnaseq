@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.85 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.04 seconds.
+
+Fitting LFCs...
+... done in 0.52 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.32 seconds.
+
+Log2 fold change & Wald test p-value: group turA_pCAR1 vs WT_noplasmid
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  1390.886741       -1.202790  ...  9.630261e-13  1.008690e-11
+PP_RS00010  1603.402558       -1.212719  ...  8.418607e-13  8.983539e-12
+PP_RS00015   780.232183       -1.232759  ...  5.319680e-12  5.024929e-11
+PP_RS00020  3618.583449       -1.329770  ...  1.591627e-14  2.161643e-13
+PP_RS00025  1110.277255        0.027438  ...  8.731727e-01  8.981049e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  6781.569068       -1.203529  ...  8.040735e-11  6.261626e-10
+PP_RS28230  7255.286641       -1.238377  ...  4.550242e-10  3.082545e-09
+PP_RS28235  5825.891840       -1.362828  ...  4.608968e-15  6.761011e-14
+PP_RS28240  3197.449580       -1.061633  ...  7.507990e-06  2.502810e-05
+PP_RS28245   927.775961       -0.660986  ...  1.052719e-02  1.917935e-02
+
+[5677 rows x 6 columns]
+[deseq2:H4_allQ10] design ~group; group turA_pCAR1 vs WT_noplasmid; genes tested 5677 of 5719; padj<0.05: 3484; size factors {'SRX7584765': 0.7862, 'SRX7584787': 0.8234, 'SRX7584773': 1.2071, 'SRX7584775': 1.2878}
+[deseq2:H4_allQ10] wrote results/controls/de/de_H4_allQ10.tsv

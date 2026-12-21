@@ -28,6 +28,19 @@ from remaining_patterns import (ALL_FEATURES, JOAO_GENES, PP_2628, UNITS, counts
                                 fc_read, locus_map, qc_row, run_deseq, study_call,
                                 unit_tags, verdict)
 
+FLANK = 25            # genes each side of a cluster, for the neighbourhood control
+BIOTYPES = ("rRNA", "tRNA", "protein_coding")
+# a two-factor design is only possible where the sample sheet's groups are a crossed design;
+# HNS_protein's four groups are turA deletion x pCAR1 carriage
+FACTORIAL = {"HNS_protein": {
+    "design": "~turA + plasmid",
+    "levels": {"WT_noplasmid": {"turA": "wt", "plasmid": "none"},
+               "WT_pCAR1": {"turA": "wt", "plasmid": "pCAR1"},
+               "turA_noplasmid": {"turA": "del", "plasmid": "none"},
+               "turA_pCAR1": {"turA": "del", "plasmid": "pCAR1"}},
+    "tests": [("plasmid_main", "plasmid:pCAR1:none"), ("turA_main", "turA:del:wt")],
+    "genotype": {"turA (PP_1366, mvaT)": "PP_1366"}}}
+
 CONTRASTS = Path("config/controls_contrasts.tsv")
 SAMPLES = Path("config/controls_samples.tsv")
 OUT = Path("results/controls")
@@ -37,11 +50,81 @@ def groups_of(spec: str) -> list[str]:
     return [g.strip() for g in str(spec).split(",") if g.strip()]
 
 
+def genome_context(de: pd.DataFrame) -> dict:
+    """How big is the whole-transcriptome move this contrast sits in?
+
+    T9 learned the hard way that a unit-level "up" means little when half the genome is moving;
+    these columns put every verdict next to that number."""
+    lf = de["log2FoldChange"].dropna()
+    pa = de["padj"].dropna()
+    return {"genes_tested": len(lf),
+            "padj<0.05_%": round(100 * (pa < 0.05).mean(), 1) if len(pa) else np.nan,
+            "|log2FC|>1_%": round(100 * (lf.abs() > 1).mean(), 1) if len(lf) else np.nan,
+            "genome_median_log2FC": round(float(lf.median()), 3) if len(lf) else np.nan}
+
+
+def neighbourhood(de: pd.DataFrame, annot: pd.DataFrame, tags: list[str]) -> dict:
+    """Is the cluster a local maximum, or is its whole neighbourhood moving with it?
+
+    Genes are put in chromosome order. The cluster's median log2FC is compared with the median of
+    the FLANK genes on each side, and the excess is ranked against the same statistic computed
+    for every contiguous block of the same size in the genome - so "up" is read against what an
+    arbitrary stretch of chromosome does in this contrast."""
+    old = annot["old_locus_tag"].astype(str)
+    order = annot.assign(_s=pd.to_numeric(annot["Start"].astype(str).str.split(";").str[0],
+                                          errors="coerce")).sort_values("_s").index
+    lf = de["log2FoldChange"].reindex(order)
+    pos = {lt: i for i, lt in enumerate(order)}
+    idx = sorted(pos[lt] for lt in old[old.isin(tags)].index if lt in pos)
+    if len(idx) < 3:
+        return {}
+    n = len(idx)
+    a0, b0 = idx[0], idx[-1]
+    clus = float(lf.iloc[idx].median())
+    flank = pd.concat([lf.iloc[max(0, a0 - FLANK):a0], lf.iloc[b0 + 1:b0 + 1 + FLANK]])
+    fl = float(flank.median())
+    v = lf.to_numpy(dtype=float)
+    blocks = []
+    for i in range(0, len(v) - n + 1):
+        w = v[i:i + n]
+        if np.isnan(w).all():
+            continue
+        f = np.concatenate([v[max(0, i - FLANK):i], v[i + n:i + n + FLANK]])
+        if np.isnan(f).all():
+            continue
+        blocks.append(np.nanmedian(w) - np.nanmedian(f))
+    blocks = np.array(blocks)
+    return {"cluster_median_log2FC": round(clus, 3),
+            "flank_median_log2FC": round(fl, 3),
+            "excess_over_flank": round(clus - fl, 3),
+            "excess_percentile": round(100 * float((blocks < clus - fl).mean()), 1),
+            "n_blocks": len(blocks)}
+
+
+def library_composition(st: str) -> pd.DataFrame:
+    """Per sample: where the assigned reads went. Depletion efficiency varying between arms moves
+    every log2FC a little, and it is not visible in an alignment rate."""
+    f = Path("results") / st / "counts/fc_s0.txt"
+    if not f.exists():
+        return pd.DataFrame()
+    annot, m = fc_read(f)
+    bio = annot["gene_biotype"].astype(str) if "gene_biotype" in annot else pd.Series(dtype=str)
+    tot = m.sum(axis=0)
+    rows = []
+    for s in m.columns:
+        r = {"study": st, "sample": s, "assigned": int(tot[s])}
+        for b in BIOTYPES:
+            r[f"{b}_%"] = round(100 * float(m.loc[bio == b, s].sum()) / tot[s], 2) if tot[s] else np.nan
+        r["top10_genes_%"] = round(100 * float(m[s].nlargest(10).sum()) / tot[s], 2) if tot[s] else np.nan
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     con = pd.read_csv(CONTRASTS, sep="\t")
     sam = pd.read_csv(SAMPLES, sep="\t", dtype=str).set_index("sample")
     OUT.mkdir(parents=True, exist_ok=True)
-    gene_rows, unit_rows, qc_rows, notes = [], [], [], []
+    gene_rows, unit_rows, qc_rows, ctx_rows, notes = [], [], [], [], []
 
     for st in dict.fromkeys(sam["study"]):
         for s in sam.index[sam["study"] == st]:
@@ -78,8 +161,11 @@ def main() -> None:
         if stranded:
             settings.append(("sense", call, False))
             settings.append(("antisense", "2" if call == "1" else "1", False))
-            if counts_path(st, call, True).exists():
-                settings.append(("senseQ10", call, True))
+        # CLAUDE.md asks for a MAPQ >= 10 count next to the all-reads count for hcp2/hcp3,
+        # whatever the library is; count.sh writes fc_s<call>_Q10 for the called strandedness,
+        # which is fc_s0_Q10 in an unstranded study
+        if counts_path(st, call, True).exists():
+            settings.append(("senseQ10" if stranded else "allQ10", call, True))
 
         de, annot = {}, None
         for name, s_set, q10 in settings:
@@ -115,7 +201,10 @@ def main() -> None:
                               "antisense_%": round(100 * an / (se + an), 1) if se + an else np.nan,
                               "sense_reads_q10": reads("senseQ10", tag),
                               "log2fc_sense_q10": val("senseQ10", tag, "log2FoldChange"),
-                              "padj_sense_q10": val("senseQ10", tag, "padj")})
+                              "padj_sense_q10": val("senseQ10", tag, "padj"),
+                              "reads_q10": reads("allQ10", tag),
+                              "log2fc_q10": val("allQ10", tag, "log2FoldChange"),
+                              "padj_q10": val("allQ10", tag, "padj")})
 
         for cl, units in UNITS.items():
             for u, (lo, hi, strand) in units.items():
@@ -139,13 +228,92 @@ def main() -> None:
                 row["antisense_%"] = round(100 * an / (se + an), 1) if se + an else np.nan
                 unit_rows.append(row)
 
+        ctx = {**base, **genome_context(de["s0"])}
+        for cl, units in UNITS.items():
+            tags = [t for u in units.values() for t in unit_tags(u[0], u[1])]
+            nb = neighbourhood(de["s0"], annot, tags)
+            for k, v in nb.items():
+                ctx[f"{cl}_{k}"] = v
+        ctx_rows.append(ctx)
+
         if not stranded:
             notes.append(f"{pid}: {st} is unstranded (-s {call}); the -s 0 column is all reads on "
-                         f"both strands. See the coverage-shape test in `shape.md`.")
+                         f"both strands. See the coverage-shape test in `shape/SHAPE.md` and the "
+                         f"level bound in `ceiling/CEILING.md`.")
 
     pg, pu, qc = pd.DataFrame(gene_rows), pd.DataFrame(unit_rows), pd.DataFrame(qc_rows)
-    for df, name in ((pg, "per_gene"), (pu, "per_unit"), (qc, "qc")):
+    comp = pd.concat([library_composition(st) for st in dict.fromkeys(sam["study"])],
+                     ignore_index=True) if len(sam) else pd.DataFrame()
+    if len(qc) and len(comp):
+        qc = qc.merge(comp, on=["study", "sample"], how="left")
+    ctx = pd.DataFrame(ctx_rows)
+    for df, name in ((pg, "per_gene"), (pu, "per_unit"), (qc, "qc"), (ctx, "context")):
         df.to_csv(OUT / f"{name}.tsv", sep="\t", index=False, float_format="%.4g")
+
+    # ---------------- the crossed design, fitted as one model ----------------
+    # Each pairwise contrast uses 4 of the 8 samples and leaves 2 residual degrees of freedom.
+    # Fitting all 8 at once with ~turA + plasmid gives each main effect 5, and separates the two
+    # variables instead of telescoping them: H4 is the arithmetic sum of H1 and H3, so it is not
+    # a third piece of evidence.
+    fac_rows, geno_rows = [], []
+    for st, spec in FACTORIAL.items():
+        in_study = sam[sam["study"] == st]
+        call = study_call(st)
+        if call is None or not len(in_study):
+            continue
+        cpath = counts_path(st, "0")
+        have = set(fc_read(cpath)[1].columns)
+        ids = [i for i in in_study.index if i in have
+               and in_study.loc[i, "group"] in spec["levels"]]
+        if len(ids) < len(spec["levels"]) + 1:
+            notes.append(f"{st}: not enough samples for the crossed design; skipped.")
+            continue
+        sheet = OUT / "contrasts" / f"{st}_factorial.tsv"
+        sheet.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame([{"sample": i, "group": in_study.loc[i, "group"],
+                       **spec["levels"][in_study.loc[i, "group"]]} for i in ids]
+                     ).to_csv(sheet, sep="\t", index=False)
+        annot_f, _ = fc_read(cpath)
+        lmap_f = locus_map(annot_f)
+        for label, contrast in spec["tests"]:
+            factor, alt_l, ref_l = contrast.split(":")
+            d = run_deseq(cpath, sheet, f"{st}_{label}", ref_l, alt_l, out=OUT,
+                          design=spec["design"], contrast=contrast)
+            for cl, units in UNITS.items():
+                for u, (lo, hi, _) in units.items():
+                    tags = unit_tags(lo, hi)
+                    lf, up = [], 0
+                    for t in tags:
+                        lt = lmap_f.get(t)
+                        if lt is None or lt not in d.index:
+                            continue
+                        v, pa = d.loc[lt, "log2FoldChange"], d.loc[lt, "padj"]
+                        if pd.notna(v):
+                            lf.append(float(v))
+                        up += bool(pd.notna(v) and pd.notna(pa) and pa < 0.05 and v > 0)
+                    gm = d["log2FoldChange"].dropna()
+                    med = float(np.median(lf)) if lf else np.nan
+                    fac_rows.append({
+                        "study": st, "effect": label, "design": spec["design"],
+                        "cluster": cl, "unit": u, "n_tested": len(lf),
+                        "median_log2fc": round(med, 3) if lf else np.nan,
+                        "n_up": up,
+                        "genome_percentile": round(100 * float((gm < med).mean()), 1)
+                        if lf and len(gm) else np.nan})
+        for name, tag in spec.get("genotype", {}).items():
+            lt = lmap_f.get(tag)
+            if lt is None:
+                continue
+            _, m = fc_read(cpath)
+            cpm = m.loc[lt] / m.sum(axis=0) * 1e6
+            for i in ids:
+                geno_rows.append({"study": st, "sample": i, "group": in_study.loc[i, "group"],
+                                  "feature": f"{name} [{tag}]", "CPM": round(float(cpm[i]), 2)})
+    fac = pd.DataFrame(fac_rows)
+    geno = pd.DataFrame(geno_rows)
+    for df, name in ((fac, "factorial"), (geno, "genotype")):
+        if len(df):
+            df.to_csv(OUT / f"{name}.tsv", sep="\t", index=False)
 
     # ---------------- SUMMARY.md ----------------
     def fmt(df, cols):
@@ -177,7 +345,7 @@ def main() -> None:
           "T1/T2/T9 (PyDESeq2 0.5.2, design ~group, no shrinkage).", "",
           "## Contrasts", "",
           fmt(con, ["pair_id", "study", "contrast", "question"]), "",
-          "## Strandedness and QC, with the new samples included", "",
+          "## Strandedness and QC, over every sample now counted", "",
           pd.DataFrame(strand).to_markdown(index=False), ""]
 
     vrows = []
@@ -192,30 +360,83 @@ def main() -> None:
         # already called n_up_sense / n_tested_sense and make the lookup ambiguous.
         aa = {"n_up_sense": int(a[f"n_up_{col}"]), "n_tested_sense": int(a[f"n_tested_{col}"])}
         bb = {"n_up_sense": int(b[f"n_up_{col}"]), "n_tested_sense": int(b[f"n_tested_{col}"])}
+        k2 = pu[(pu["pair_id"] == x["pair_id"]) & (pu["cluster"] == "K2")]
+        k2a = k2[k2["unit"] == "A"].iloc[0] if len(k2[k2["unit"] == "A"]) else None
+        k2b = k2[k2["unit"] == "B"].iloc[0] if len(k2[k2["unit"] == "B"]) else None
+        cx = ctx[ctx["pair_id"] == x["pair_id"]]
         vrows.append({"pair_id": x["pair_id"], "contrast": x["contrast"],
                       "reads": "sense" if col == "sense" else "all (unstranded)",
                       "unitA_up/tested": f"{aa['n_up_sense']}/{aa['n_tested_sense']}",
                       "unitB_up/tested": f"{bb['n_up_sense']}/{bb['n_tested_sense']}",
-                      "K3 verdict": verdict(aa, bb).replace(" in sense", "")})
+                      "K3 verdict": verdict(aa, bb).replace(" in sense", ""),
+                      "K2 A/B up": (f"{int(k2a[f'n_up_{col}'])}/{int(k2a[f'n_tested_{col}'])}, "
+                                    f"{int(k2b[f'n_up_{col}'])}/{int(k2b[f'n_tested_{col}'])}")
+                      if k2a is not None and k2b is not None else "",
+                      "genome padj<0.05 %": float(cx["padj<0.05_%"].iloc[0]) if len(cx) else np.nan,
+                      "K3 excess over flank": float(cx["K3_excess_over_flank"].iloc[0])
+                      if len(cx) and "K3_excess_over_flank" in cx else np.nan,
+                      "its percentile": float(cx["K3_excess_percentile"].iloc[0])
+                      if len(cx) and "K3_excess_percentile" in cx else np.nan})
     if vrows:
         md += ["## Verdict per contrast (K3)", "",
                "A unit counts as 'up' when more than half of the genes DESeq2 could test are "
                "significantly up (padj < 0.05). For the unstranded study the counts are over all "
                "reads, so 'up' there does not distinguish sense from antisense.", "",
+               "Read the verdict together with the last three columns. `genome padj<0.05 %` is "
+               "how much of the transcriptome is moving in that contrast at all; where it is "
+               "large, 'significantly up' is weak on its own. `K3 excess over flank` is the K3 "
+               "median minus the median of the 25 genes on each side, and `its percentile` ranks "
+               "that excess against the same statistic for every contiguous block of the same "
+               "size in the genome - so a K3 rise that its whole neighbourhood shares does not "
+               "pass for a K3 effect.", "",
                pd.DataFrame(vrows).to_markdown(index=False), ""]
+
+    if len(fac):
+        md += ["## The crossed design, fitted as one model", "",
+               "Each pairwise contrast above uses four of the eight samples and leaves two "
+               "residual degrees of freedom; PyDESeq2 says so in its own log. H4 is also not an "
+               "independent contrast: in a 2x2 that telescopes through WT_pCAR1, H4 = H1 + H3 by "
+               "construction. Fitting all eight samples at once with the design below gives each "
+               "main effect five residual degrees of freedom and separates the two variables. "
+               "`genome_percentile` places the unit's median in that effect's own genome-wide "
+               "distribution.", "",
+               fac.to_markdown(index=False), ""]
+    if len(geno):
+        g = geno.pivot_table(index=["study", "feature"], columns="group", values="CPM",
+                             aggfunc=lambda v: ", ".join(f"{x:.1f}" for x in v))
+        md += ["## Genotype check", "",
+               "The deletion the study claims, read off the counts themselves (CPM per sample):",
+               "", g.to_markdown(), ""]
+    if len(ctx):
+        md += ["## How big is the move each contrast sits in", "",
+               fmt(ctx, ["pair_id", "contrast", "genes_tested", "padj<0.05_%", "|log2FC|>1_%",
+                         "genome_median_log2FC", "K3_cluster_median_log2FC",
+                         "K3_flank_median_log2FC", "K3_excess_over_flank",
+                         "K3_excess_percentile", "K2_excess_over_flank",
+                         "K2_excess_percentile"]), ""]
 
     joao = set(JOAO_GENES) | {"PP_2628"}
     md += ["## K3 per gene — the six genes João names, plus PP_2628", "",
            fmt(pg[pg["gene"].isin(joao)],
                ["pair_id", "gene", "log2fc_s0", "padj_s0", "log2fc_sense", "padj_sense",
                 "sense_reads", "antisense_%"]), "",
+           "## hcp2 and hcp3, all reads next to MAPQ >= 10", "",
+           "The two are 99.4 % identical at protein level and 516 bp each, so reads multi-map "
+           "between them (CLAUDE.md). The Q10 columns are the same contrast counted with "
+           "`featureCounts -Q 10` at the study's called strandedness.", "",
+           fmt(pg[pg["gene"].isin({"hcp2", "hcp3"})],
+               ["pair_id", "gene", "log2fc_s0", "padj_s0", "log2fc_sense", "padj_sense",
+                "log2fc_sense_q10", "padj_sense_q10", "log2fc_q10", "padj_q10",
+                "sense_reads", "sense_reads_q10", "reads_q10"]), "",
            "## Per unit", "",
            fmt(pu, ["pair_id", "cluster", "unit", "median_log2fc_s0", "n_up_s0",
                     "median_log2fc_sense", "n_tested_sense", "n_up_sense", "antisense_%"]), ""]
     if notes:
         md += ["## Notes", ""] + [f"- {n}" for n in dict.fromkeys(notes)] + [""]
     md += ["Tables: `per_gene.tsv` (all 18 K3 genes, all 15 K2 genes, PP_2628), `per_unit.tsv`, "
-           "`qc.tsv`; DESeq2 per contrast: `de/`. Interpretation: `NOTES.md`.", ""]
+           "`context.tsv`, `factorial.tsv`, `genotype.tsv`, `qc.tsv`; DESeq2 per contrast and "
+           "per main effect: `de/`. Strand-blind tests: `shape/SHAPE.md`, `ceiling/CEILING.md`. "
+           "Interpretation: `NOTES.md`.", ""]
     (OUT / "SUMMARY.md").write_text("\n".join(md))
     print(f"[T10] {len(pg)} gene rows, {len(pu)} unit rows, {len(qc)} QC rows -> {OUT}/SUMMARY.md")
     for n in dict.fromkeys(notes):

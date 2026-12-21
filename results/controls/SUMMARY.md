@@ -14,86 +14,177 @@ T9 left that pattern resting on ALE1 (cross-study) and HNS1 (unstranded). Both o
 | L2        | ALE         | galETKM vs xylD                | galactose vs xylose evolution background       |
 | L3        | ALE         | galETKM_A6 vs xylD             | A6 against the other engineered background     |
 
-## Strandedness and QC, with the new samples included
+## Strandedness and QC, over every sample now counted
 
 | study       | call   |   samples | frac_s2 range   | aligned_%   |
 |:------------|:-------|----------:|:----------------|:------------|
-| ALE         | -s 2   |         2 | 0.951-0.952     | 98.93-99.43 |
+| ALE         | -s 2   |        14 | 0.942-0.957     | 97.73-99.43 |
 | HNS_protein | -s 0   |         8 | 0.498-0.502     | 91.96-97.50 |
 
 ## Verdict per contrast (K3)
 
 A unit counts as 'up' when more than half of the genes DESeq2 could test are significantly up (padj < 0.05). For the unstranded study the counts are over all reads, so 'up' there does not distinguish sense from antisense.
 
-| pair_id   | contrast                       | reads            | unitA_up/tested   | unitB_up/tested   | K3 verdict                               |
-|:----------|:-------------------------------|:-----------------|:------------------|:------------------|:-----------------------------------------|
-| H1        | turA_pCAR1 vs WT_pCAR1         | all (unstranded) | 2/3               | 9/15              | both units up                            |
-| H2        | turA_noplasmid vs WT_noplasmid | all (unstranded) | 1/3               | 0/15              | no unit-level rise (1 single gene(s) up) |
-| H3        | WT_pCAR1 vs WT_noplasmid       | all (unstranded) | 3/3               | 2/15              | unit A up, unit B not                    |
-| H4        | turA_pCAR1 vs WT_noplasmid     | all (unstranded) | 3/3               | 12/15             | both units up                            |
+Read the verdict together with the last three columns. `genome padj<0.05 %` is how much of the transcriptome is moving in that contrast at all; where it is large, 'significantly up' is weak on its own. `K3 excess over flank` is the K3 median minus the median of the 25 genes on each side, and `its percentile` ranks that excess against the same statistic for every contiguous block of the same size in the genome - so a K3 rise that its whole neighbourhood shares does not pass for a K3 effect.
+
+| pair_id   | contrast                       | reads            | unitA_up/tested   | unitB_up/tested   | K3 verdict                               | K2 A/B up   |   genome padj<0.05 % |   K3 excess over flank |   its percentile |
+|:----------|:-------------------------------|:-----------------|:------------------|:------------------|:-----------------------------------------|:------------|---------------------:|-----------------------:|-----------------:|
+| H1        | turA_pCAR1 vs WT_pCAR1         | all (unstranded) | 2/3               | 9/15              | both units up                            | 2/3, 5/12   |                 43   |                  0.241 |             77.8 |
+| H2        | turA_noplasmid vs WT_noplasmid | all (unstranded) | 1/3               | 0/15              | no unit-level rise (1 single gene(s) up) | 1/3, 0/12   |                  9.1 |                  0.356 |             90.6 |
+| H3        | WT_pCAR1 vs WT_noplasmid       | all (unstranded) | 3/3               | 2/15              | unit A up, unit B not                    | 1/3, 2/12   |                 20.5 |                  0.239 |             82.3 |
+| H4        | turA_pCAR1 vs WT_noplasmid     | all (unstranded) | 3/3               | 12/15             | both units up                            | 2/3, 10/12  |                 61.9 |                  0.624 |             87.4 |
+| L1        | galETKM_A6 vs galETKM_A5+A8    | sense            | 3/3               | 15/15             | both units up                            | 3/3, 11/12  |                 23   |                  2.798 |             99.9 |
+| L2        | galETKM vs xylD                | sense            | 3/3               | 15/15             | both units up                            | 3/3, 10/12  |                 49.9 |                  1.753 |             99.6 |
+| L3        | galETKM_A6 vs xylD             | sense            | 3/3               | 15/15             | both units up                            | 3/3, 11/12  |                 54   |                  3.013 |             99.9 |
+
+## The crossed design, fitted as one model
+
+Each pairwise contrast above uses four of the eight samples and leaves two residual degrees of freedom; PyDESeq2 says so in its own log. H4 is also not an independent contrast: in a 2x2 that telescopes through WT_pCAR1, H4 = H1 + H3 by construction. Fitting all eight samples at once with the design below gives each main effect five residual degrees of freedom and separates the two variables. `genome_percentile` places the unit's median in that effect's own genome-wide distribution.
+
+| study       | effect       | design          | cluster   | unit   |   n_tested |   median_log2fc |   n_up |   genome_percentile |
+|:------------|:-------------|:----------------|:----------|:-------|-----------:|----------------:|-------:|--------------------:|
+| HNS_protein | plasmid_main | ~turA + plasmid | K3        | A      |          3 |           1.48  |      3 |                95.5 |
+| HNS_protein | plasmid_main | ~turA + plasmid | K3        | B      |         15 |           1.071 |     11 |                90.3 |
+| HNS_protein | plasmid_main | ~turA + plasmid | K2        | A      |          3 |           0.151 |      1 |                60.7 |
+| HNS_protein | plasmid_main | ~turA + plasmid | K2        | B      |         12 |           0.925 |     10 |                87.3 |
+| HNS_protein | turA_main    | ~turA + plasmid | K3        | A      |          3 |           0.72  |      2 |                91.1 |
+| HNS_protein | turA_main    | ~turA + plasmid | K3        | B      |         15 |           0.457 |      3 |                82.8 |
+| HNS_protein | turA_main    | ~turA + plasmid | K2        | A      |          3 |           0.864 |      2 |                93.7 |
+| HNS_protein | turA_main    | ~turA + plasmid | K2        | B      |         12 |           0.251 |      2 |                69.1 |
+
+## Genotype check
+
+The deletion the study claims, read off the counts themselves (CPM per sample):
+
+|                                                   | WT_noplasmid   | WT_pCAR1     | turA_noplasmid   | turA_pCAR1   |
+|:--------------------------------------------------|:---------------|:-------------|:-----------------|:-------------|
+| ('HNS_protein', 'turA (PP_1366, mvaT) [PP_1366]') | 468.2, 467.8   | 595.3, 630.7 | 0.2, 0.6         | 9.0, 0.9     |
+
+## How big is the move each contrast sits in
+
+| pair_id   | contrast                       |   genes_tested |   padj<0.05_% |   |log2FC|>1_% |   genome_median_log2FC |   K3_cluster_median_log2FC |   K3_flank_median_log2FC |   K3_excess_over_flank |   K3_excess_percentile |   K2_excess_over_flank |   K2_excess_percentile |
+|:----------|:-------------------------------|---------------:|--------------:|---------------:|-----------------------:|---------------------------:|-------------------------:|-----------------------:|-----------------------:|-----------------------:|-----------------------:|
+| H1        | turA_pCAR1 vs WT_pCAR1         |           5713 |          43   |           11.9 |                   0.02 |                       0.77 |                     0.52 |                   0.24 |                   77.8 |                   0.6  |                   96.2 |
+| H2        | turA_noplasmid vs WT_noplasmid |           5704 |           9.1 |           12.6 |                  -0    |                       0.05 |                    -0.3  |                   0.36 |                   90.6 |                  -0.24 |                   16.3 |
+| H3        | WT_pCAR1 vs WT_noplasmid       |           5710 |          20.5 |           11.8 |                  -0.01 |                       0.69 |                     0.45 |                   0.24 |                   82.3 |                   0.16 |                   72.8 |
+| H4        | turA_pCAR1 vs WT_noplasmid     |           5713 |          61.9 |           33.4 |                  -0.01 |                       1.6  |                     0.97 |                   0.62 |                   87.4 |                   0.73 |                   89.6 |
+| L1        | galETKM_A6 vs galETKM_A5+A8    |           5703 |          23   |           13.2 |                  -0.02 |                       2.82 |                     0.02 |                   2.8  |                   99.9 |                   2.44 |                   98.9 |
+| L2        | galETKM vs xylD                |           5714 |          49.9 |           14.1 |                   0.01 |                       1.45 |                    -0.3  |                   1.75 |                   99.6 |                   1.5  |                   99.1 |
+| L3        | galETKM_A6 vs xylD             |           5712 |          54   |           24.2 |                  -0.03 |                       2.62 |                    -0.39 |                   3.01 |                   99.9 |                   2.62 |                   99.1 |
 
 ## K3 per gene — the six genes João names, plus PP_2628
 
 | pair_id   | gene    |   log2fc_s0 |   padj_s0 |   log2fc_sense |   padj_sense |   sense_reads |   antisense_% |
 |:----------|:--------|------------:|----------:|---------------:|-------------:|--------------:|--------------:|
-| H1        | vasI3   |        1.41 |      0    |            nan |          nan |           nan |           nan |
-| H1        | tssA3   |        0.58 |      0.01 |            nan |          nan |           nan |           nan |
-| H1        | tssM3   |        0.24 |      0.13 |            nan |          nan |           nan |           nan |
-| H1        | tke5    |        1.14 |      0    |            nan |          nan |           nan |           nan |
-| H1        | hcp3    |        0.14 |      0.76 |            nan |          nan |           nan |           nan |
-| H1        | tssB3   |        1.07 |      0    |            nan |          nan |           nan |           nan |
-| H1        | PP_2628 |       -0.17 |      0.31 |            nan |          nan |           nan |           nan |
-| H2        | vasI3   |        1.5  |      0.03 |            nan |          nan |           nan |           nan |
-| H2        | tssA3   |        0.88 |      0.22 |            nan |          nan |           nan |           nan |
-| H2        | tssM3   |        0.11 |      0.94 |            nan |          nan |           nan |           nan |
-| H2        | tke5    |       -0.1  |      0.96 |            nan |          nan |           nan |           nan |
-| H2        | hcp3    |        0.44 |      0.69 |            nan |          nan |           nan |           nan |
-| H2        | tssB3   |        0.66 |      0.65 |            nan |          nan |           nan |           nan |
-| H2        | PP_2628 |        0.29 |      0.75 |            nan |          nan |           nan |           nan |
-| H3        | vasI3   |        1.53 |      0.01 |            nan |          nan |           nan |           nan |
-| H3        | tssA3   |        2.85 |      0    |            nan |          nan |           nan |           nan |
-| H3        | tssM3   |        0.47 |      0.04 |            nan |          nan |           nan |           nan |
-| H3        | tke5    |        0.7  |      0.11 |            nan |          nan |           nan |           nan |
-| H3        | hcp3    |       -0.44 |      0.44 |            nan |          nan |           nan |           nan |
-| H3        | tssB3   |        0.69 |      0.36 |            nan |          nan |           nan |           nan |
-| H3        | PP_2628 |       -0.44 |      0.05 |            nan |          nan |           nan |           nan |
-| H4        | vasI3   |        2.96 |      0    |            nan |          nan |           nan |           nan |
-| H4        | tssA3   |        3.45 |      0    |            nan |          nan |           nan |           nan |
-| H4        | tssM3   |        0.74 |      0    |            nan |          nan |           nan |           nan |
-| H4        | tke5    |        1.86 |      0    |            nan |          nan |           nan |           nan |
-| H4        | hcp3    |       -0.27 |      0.45 |            nan |          nan |           nan |           nan |
-| H4        | tssB3   |        1.79 |      0    |            nan |          nan |           nan |           nan |
-| H4        | PP_2628 |       -0.58 |      0    |            nan |          nan |           nan |           nan |
+| H1        | vasI3   |        1.41 |      0    |         nan    |       nan    |           nan |         nan   |
+| H1        | tssA3   |        0.58 |      0.01 |         nan    |       nan    |           nan |         nan   |
+| H1        | tssM3   |        0.24 |      0.13 |         nan    |       nan    |           nan |         nan   |
+| H1        | tke5    |        1.14 |      0    |         nan    |       nan    |           nan |         nan   |
+| H1        | hcp3    |        0.14 |      0.76 |         nan    |       nan    |           nan |         nan   |
+| H1        | tssB3   |        1.07 |      0    |         nan    |       nan    |           nan |         nan   |
+| H1        | PP_2628 |       -0.17 |      0.31 |         nan    |       nan    |           nan |         nan   |
+| H2        | vasI3   |        1.5  |      0.03 |         nan    |       nan    |           nan |         nan   |
+| H2        | tssA3   |        0.88 |      0.22 |         nan    |       nan    |           nan |         nan   |
+| H2        | tssM3   |        0.11 |      0.94 |         nan    |       nan    |           nan |         nan   |
+| H2        | tke5    |       -0.1  |      0.96 |         nan    |       nan    |           nan |         nan   |
+| H2        | hcp3    |        0.44 |      0.69 |         nan    |       nan    |           nan |         nan   |
+| H2        | tssB3   |        0.66 |      0.65 |         nan    |       nan    |           nan |         nan   |
+| H2        | PP_2628 |        0.29 |      0.75 |         nan    |       nan    |           nan |         nan   |
+| H3        | vasI3   |        1.53 |      0.01 |         nan    |       nan    |           nan |         nan   |
+| H3        | tssA3   |        2.85 |      0    |         nan    |       nan    |           nan |         nan   |
+| H3        | tssM3   |        0.47 |      0.04 |         nan    |       nan    |           nan |         nan   |
+| H3        | tke5    |        0.7  |      0.11 |         nan    |       nan    |           nan |         nan   |
+| H3        | hcp3    |       -0.44 |      0.44 |         nan    |       nan    |           nan |         nan   |
+| H3        | tssB3   |        0.69 |      0.36 |         nan    |       nan    |           nan |         nan   |
+| H3        | PP_2628 |       -0.44 |      0.05 |         nan    |       nan    |           nan |         nan   |
+| H4        | vasI3   |        2.96 |      0    |         nan    |       nan    |           nan |         nan   |
+| H4        | tssA3   |        3.45 |      0    |         nan    |       nan    |           nan |         nan   |
+| H4        | tssM3   |        0.74 |      0    |         nan    |       nan    |           nan |         nan   |
+| H4        | tke5    |        1.86 |      0    |         nan    |       nan    |           nan |         nan   |
+| H4        | hcp3    |       -0.27 |      0.45 |         nan    |       nan    |           nan |         nan   |
+| H4        | tssB3   |        1.79 |      0    |         nan    |       nan    |           nan |         nan   |
+| H4        | PP_2628 |       -0.58 |      0    |         nan    |       nan    |           nan |         nan   |
+| L1        | vasI3   |        5.93 |      0    |           6    |         0    |          3690 |           0.7 |
+| L1        | tssA3   |        5.15 |      0    |           5.85 |         0    |          3260 |           2.7 |
+| L1        | tssM3   |        2.7  |      0    |           3.18 |         0    |         13131 |          12.4 |
+| L1        | tke5    |        3.66 |      0    |           3.78 |         0    |          1281 |          39.8 |
+| L1        | hcp3    |        2.32 |      0    |           5.34 |         0    |          2404 |          33.2 |
+| L1        | tssB3   |        4.88 |      0    |           6.69 |         0    |           765 |           7   |
+| L1        | PP_2628 |        0.54 |      0.01 |          -0.41 |         0.11 |          5066 |          28   |
+| L2        | vasI3   |        4.07 |      0    |           4.14 |         0    |          3962 |           1.2 |
+| L2        | tssA3   |        3.39 |      0    |           3.86 |         0    |          3556 |           6   |
+| L2        | tssM3   |        1.54 |      0    |           1.89 |         0    |         17736 |          19.7 |
+| L2        | tke5    |        1.75 |      0.01 |           1.71 |         0.01 |          1796 |          39.9 |
+| L2        | hcp3    |        1.1  |      0.02 |           3.11 |         0    |          2770 |          52.7 |
+| L2        | tssB3   |        3.22 |      0    |           4.98 |         0    |           796 |          15.6 |
+| L2        | PP_2628 |        0.22 |      0.17 |          -0.07 |         0.67 |         12110 |          17   |
+| L3        | vasI3   |        5.61 |      0    |           5.67 |         0    |          3854 |           1.1 |
+| L3        | tssA3   |        4.89 |      0    |           5.37 |         0    |          3451 |           4.3 |
+| L3        | tssM3   |        2.73 |      0    |           3.18 |         0    |         15423 |          16   |
+| L3        | tke5    |        3.11 |      0    |           3.08 |         0    |          1636 |          39.4 |
+| L3        | hcp3    |        2.19 |      0    |           4.61 |         0    |          2661 |          44.9 |
+| L3        | tssB3   |        4.69 |      0    |           6.53 |         0    |           782 |          12.2 |
+| L3        | PP_2628 |        0.54 |      0    |          -0.38 |         0.03 |          8459 |          20.4 |
+
+## hcp2 and hcp3, all reads next to MAPQ >= 10
+
+The two are 99.4 % identical at protein level and 516 bp each, so reads multi-map between them (CLAUDE.md). The Q10 columns are the same contrast counted with `featureCounts -Q 10` at the study's called strandedness.
+
+| pair_id   | gene   |   log2fc_s0 |   padj_s0 |   log2fc_sense |   padj_sense |   log2fc_sense_q10 |   padj_sense_q10 |   log2fc_q10 |   padj_q10 |   sense_reads |   sense_reads_q10 |   reads_q10 |
+|:----------|:-------|------------:|----------:|---------------:|-------------:|-------------------:|-----------------:|-------------:|-----------:|--------------:|------------------:|------------:|
+| H1        | hcp3   |        0.14 |      0.76 |         nan    |          nan |             nan    |              nan |         0.27 |       0.7  |           nan |               nan |         104 |
+| H1        | hcp2   |        0.28 |      0.47 |         nan    |          nan |             nan    |              nan |         0.14 |       0.83 |           nan |               nan |         134 |
+| H2        | hcp3   |        0.44 |      0.69 |         nan    |          nan |             nan    |              nan |         0.68 |       0.62 |           nan |               nan |         100 |
+| H2        | hcp2   |        0.56 |      0.57 |         nan    |          nan |             nan    |              nan |         0.68 |       0.63 |           nan |               nan |         104 |
+| H3        | hcp3   |       -0.44 |      0.44 |         nan    |          nan |             nan    |              nan |        -0.35 |       0.73 |           nan |               nan |          83 |
+| H3        | hcp2   |       -0.17 |      0.79 |         nan    |          nan |             nan    |              nan |         0.03 |       0.98 |           nan |               nan |          99 |
+| H4        | hcp3   |       -0.27 |      0.45 |         nan    |          nan |             nan    |              nan |        -0.06 |       0.92 |           nan |               nan |         109 |
+| H4        | hcp2   |        0.13 |      0.73 |         nan    |          nan |             nan    |              nan |         0.19 |       0.74 |           nan |               nan |         127 |
+| L1        | hcp3   |        2.32 |      0    |           5.34 |            0 |               5.86 |                0 |       nan    |     nan    |          2404 |               781 |         nan |
+| L1        | hcp2   |        2.61 |      0    |           5.25 |            0 |               5.06 |                0 |       nan    |     nan    |          2530 |               937 |         nan |
+| L2        | hcp3   |        1.1  |      0.02 |           3.11 |            0 |               3.3  |                0 |       nan    |     nan    |          2770 |               883 |         nan |
+| L2        | hcp2   |        1.37 |      0.01 |           3.18 |            0 |               3.52 |                0 |       nan    |     nan    |          2894 |              1043 |         nan |
+| L3        | hcp3   |        2.19 |      0    |           4.61 |            0 |               4.83 |                0 |       nan    |     nan    |          2661 |               858 |         nan |
+| L3        | hcp2   |        2.54 |      0    |           4.68 |            0 |               5.01 |                0 |       nan    |     nan    |          2772 |               992 |         nan |
 
 ## Per unit
 
 | pair_id   | cluster   | unit   |   median_log2fc_s0 |   n_up_s0 |   median_log2fc_sense |   n_tested_sense |   n_up_sense |   antisense_% |
 |:----------|:----------|:-------|-------------------:|----------:|----------------------:|-----------------:|-------------:|--------------:|
-| H1        | K3        | A      |               0.58 |         2 |                   nan |                0 |            0 |           nan |
-| H1        | K3        | B      |               0.79 |         9 |                   nan |                0 |            0 |           nan |
-| H1        | K2        | A      |               0.83 |         2 |                   nan |                0 |            0 |           nan |
-| H1        | K2        | B      |               0.58 |         5 |                   nan |                0 |            0 |           nan |
-| H2        | K3        | A      |               0.88 |         1 |                   nan |                0 |            0 |           nan |
-| H2        | K3        | B      |              -0.05 |         0 |                   nan |                0 |            0 |           nan |
-| H2        | K2        | A      |               0.88 |         1 |                   nan |                0 |            0 |           nan |
-| H2        | K2        | B      |              -0.27 |         0 |                   nan |                0 |            0 |           nan |
-| H3        | K3        | A      |               1.53 |         3 |                   nan |                0 |            0 |           nan |
-| H3        | K3        | B      |               0.69 |         2 |                   nan |                0 |            0 |           nan |
-| H3        | K2        | A      |               0.06 |         1 |                   nan |                0 |            0 |           nan |
-| H3        | K2        | B      |               0.57 |         2 |                   nan |                0 |            0 |           nan |
-| H4        | K3        | A      |               2.96 |         3 |                   nan |                0 |            0 |           nan |
-| H4        | K3        | B      |               1.51 |        12 |                   nan |                0 |            0 |           nan |
-| H4        | K2        | A      |               1.44 |         2 |                   nan |                0 |            0 |           nan |
-| H4        | K2        | B      |               1.21 |        10 |                   nan |                0 |            0 |           nan |
+| H1        | K3        | A      |               0.58 |         2 |                nan    |                0 |            0 |         nan   |
+| H1        | K3        | B      |               0.79 |         9 |                nan    |                0 |            0 |         nan   |
+| H1        | K2        | A      |               0.83 |         2 |                nan    |                0 |            0 |         nan   |
+| H1        | K2        | B      |               0.58 |         5 |                nan    |                0 |            0 |         nan   |
+| H2        | K3        | A      |               0.88 |         1 |                nan    |                0 |            0 |         nan   |
+| H2        | K3        | B      |              -0.05 |         0 |                nan    |                0 |            0 |         nan   |
+| H2        | K2        | A      |               0.88 |         1 |                nan    |                0 |            0 |         nan   |
+| H2        | K2        | B      |              -0.27 |         0 |                nan    |                0 |            0 |         nan   |
+| H3        | K3        | A      |               1.53 |         3 |                nan    |                0 |            0 |         nan   |
+| H3        | K3        | B      |               0.69 |         2 |                nan    |                0 |            0 |         nan   |
+| H3        | K2        | A      |               0.06 |         1 |                nan    |                0 |            0 |         nan   |
+| H3        | K2        | B      |               0.57 |         2 |                nan    |                0 |            0 |         nan   |
+| H4        | K3        | A      |               2.96 |         3 |                nan    |                0 |            0 |         nan   |
+| H4        | K3        | B      |               1.51 |        12 |                nan    |                0 |            0 |         nan   |
+| H4        | K2        | A      |               1.44 |         2 |                nan    |                0 |            0 |         nan   |
+| H4        | K2        | B      |               1.21 |        10 |                nan    |                0 |            0 |         nan   |
+| L1        | K3        | A      |               5.15 |         3 |                  5.85 |                3 |            3 |           8.9 |
+| L1        | K3        | B      |               2.76 |        15 |                  4.8  |               15 |           15 |          33.6 |
+| L1        | K2        | A      |               4.59 |         3 |                  4.76 |                3 |            3 |           5.8 |
+| L1        | K2        | B      |               2.06 |        11 |                  4.83 |               12 |           11 |          32.8 |
+| L2        | K3        | A      |               3.39 |         3 |                  3.86 |                3 |            3 |          15.5 |
+| L2        | K3        | B      |               1.31 |        11 |                  2.76 |               15 |           15 |          50.7 |
+| L2        | K2        | A      |               3.18 |         3 |                  3.32 |                3 |            3 |          12.2 |
+| L2        | K2        | B      |               1.01 |        10 |                  3.28 |               12 |           10 |          46.2 |
+| L3        | K3        | A      |               4.89 |         3 |                  5.37 |                3 |            3 |          12.1 |
+| L3        | K3        | B      |               2.52 |        15 |                  4.2  |               15 |           15 |          45.1 |
+| L3        | K2        | A      |               4.65 |         3 |                  4.8  |                3 |            3 |          10.2 |
+| L3        | K2        | B      |               2.01 |        11 |                  4.78 |               12 |           11 |          40.1 |
 
 ## Notes
 
-- H1: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape.md`.
-- H2: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape.md`.
-- H3: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape.md`.
-- H4: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape.md`.
-- L1: not counted yet (SRX8894563, SRX8894564, SRX8894567, SRX8894568); skipped.
-- L2: not counted yet (SRX8894563, SRX8894564, SRX8894567, SRX8894568, SRX8894553, SRX8894554, SRX8894555, SRX8894556, SRX8894557, SRX8894558, SRX8894559, SRX8894560); skipped.
-- L3: not counted yet (SRX8894553, SRX8894554, SRX8894555, SRX8894556, SRX8894557, SRX8894558, SRX8894559, SRX8894560); skipped.
+- H1: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape/SHAPE.md` and the level bound in `ceiling/CEILING.md`.
+- H2: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape/SHAPE.md` and the level bound in `ceiling/CEILING.md`.
+- H3: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape/SHAPE.md` and the level bound in `ceiling/CEILING.md`.
+- H4: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape/SHAPE.md` and the level bound in `ceiling/CEILING.md`.
 
-Tables: `per_gene.tsv` (all 18 K3 genes, all 15 K2 genes, PP_2628), `per_unit.tsv`, `qc.tsv`; DESeq2 per contrast: `de/`. Interpretation: `NOTES.md`.
+Tables: `per_gene.tsv` (all 18 K3 genes, all 15 K2 genes, PP_2628), `per_unit.tsv`, `context.tsv`, `factorial.tsv`, `genotype.tsv`, `qc.tsv`; DESeq2 per contrast and per main effect: `de/`. Strand-blind tests: `shape/SHAPE.md`, `ceiling/CEILING.md`. Interpretation: `NOTES.md`.

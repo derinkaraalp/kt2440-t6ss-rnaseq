@@ -4,42 +4,55 @@ Strand cannot be recovered from an unstranded library, but position can. Over ts
 
 Windows (1-based, inclusive): `w5_tssM3_5prime` 3,003,420-3,005,100, `stack_3005146` 3,005,101-3,005,229, `asRNA` 3,005,230-3,005,455, `w_mid` 3,005,456-3,006,099, `w3_tssM3_3prime` 3,006,100-3,007,040. Fragments are proper pairs (or single reads) with MAPQ >= 10; depth is divided by each sample's median-of-ratios size factor, so values compare within a study, not between studies. `r53` is a ratio of two windows in the same sample and does compare between studies.
 
-## Calibration, and the validation it doubles as
+## Calibration, and what it is worth out of sample
 
-Over 19 groups from 8 independent studies, spanning sense shares 0.13-0.96: **Spearman +0.93**, R² 0.91, residual sd 0.082 (sense share = 0.146 x r53 + 0.660). The groups whose answer is already known from the strand — GSE281821 ppGpp0, GSE149827 evolved, GSE214391 selenite at one end; GSE287362 and ALE at the other — are separated by the statistic alone, which is what makes it usable on the unstranded study.
+Over 28 groups from 9 independent studies, spanning sense shares 0.13-0.96: **Spearman +0.96**, R² 0.90, residual sd 0.072 (sense share = 0.145 x r53 + 0.646).
+
+That fit is in-sample. Holding out one whole study at a time and predicting its groups from the other 8 gives mean |error| 0.052 and RMSE 0.075 over 28 groups (`calibration_loso.tsv`). That is the figure to read for a new study.
+
+Where it works and where it does not: the statistic separates the antisense-dominated end cleanly (GSE281821 ppGpp0, GSE149827 evolved, GSE214391 selenite all sit below r53 = -2.8) and then saturates. Above about r53 = 0.2 it carries little information: the largest residual in the table is **ALE galETKM_A6**, truly 0.96 sense but predicted 0.71, sitting in the same r53 band as groups that really are about 0.70. So it is usable over roughly 0.1-0.7, which is the range the unstranded groups fall in, and it should not be used to call anything above that.
 
 | study     | group                              |   n |   tssM3_sense_share |     r53 |   sense_share_from_shape |     f5 |
 |:----------|:-----------------------------------|----:|--------------------:|--------:|-------------------------:|-------:|
-| GSE149827 | Evolved_glucose_M9                 |   2 |              0.1335 | -3.5484 |                    0.143 | 0.1227 |
-| GSE214391 | Selenite_1mM_1h                    |   2 |              0.1378 | -4.2612 |                    0.039 | 0.0784 |
-| GSE281821 | ppGpp0_mutant                      |   3 |              0.1925 | -2.8496 |                    0.245 | 0.178  |
-| GSE118554 | Citrate_sole_carbon                |   3 |              0.3408 | -1.7815 |                    0.401 | 0.2995 |
-| GSE214391 | LB_control                         |   2 |              0.39   | -1.843  |                    0.392 | 0.2859 |
-| GSE149827 | WT_glucose_M9_TEA_hydrogen_sulfate |   2 |              0.4456 | -1.3055 |                    0.47  | 0.3577 |
-| GSE118554 | Glucose_sole_carbon_control        |   3 |              0.5041 | -0.6436 |                    0.567 | 0.4523 |
-| GSE281821 | WT_KT2440tel                       |   3 |              0.5705 | -0.3757 |                    0.606 | 0.4622 |
-| GSE333645 | RBDO                               |   2 |              0.5855 | -0.1138 |                    0.644 | 0.5186 |
-| GSE149827 | WT_glucose_M9_external_reference   |   4 |              0.6782 |  0.1918 |                    0.688 | 0.5377 |
-| GSE322955 | M9_glucose                         |   2 |              0.6926 |  0.0042 |                    0.661 | 0.5332 |
-| GSE333645 | Gluconate                          |   2 |              0.7024 |  0.5836 |                    0.745 | 0.5844 |
-| GSE333645 | R3HB                               |   2 |              0.7115 |  0.7244 |                    0.766 | 0.62   |
-| GSE322955 | M9_glucose_NaCl                    |   2 |              0.7156 |  0.6162 |                    0.75  | 0.6176 |
-| GSE287362 | Liquid_M9_citrate_12h_control      |   2 |              0.8072 |  1.3981 |                    0.864 | 0.6738 |
-| GSE287362 | Liquid_M9_citrate_24h_control      |   2 |              0.8522 |  1.7064 |                    0.909 | 0.5889 |
-| GSE287362 | Solid_surface_M9_citrate_12h       |   2 |              0.8786 |  0.9186 |                    0.794 | 0.1705 |
-| GSE287362 | Solid_surface_M9_citrate_24h       |   2 |              0.9321 |  1.1525 |                    0.828 | 0.1172 |
-| ALE       | galETKM_A6                         |   2 |              0.9613 |  0.412  |                    0.72  | 0.4938 |
+| GSE149827 | Evolved_glucose_M9                 |   2 |              0.1335 | -3.5484 |                    0.13  | 0.1227 |
+| GSE214391 | Selenite_1mM_1h                    |   2 |              0.1378 | -4.2612 |                    0.027 | 0.0784 |
+| GSE281821 | ppGpp0_mutant                      |   3 |              0.1925 | -2.8496 |                    0.232 | 0.178  |
+| GSE118554 | Citrate_sole_carbon                |   3 |              0.3408 | -1.7815 |                    0.387 | 0.2995 |
+| GSE85475  | WT_control_0min                    |   3 |              0.3505 | -1.7054 |                    0.398 | 0.3145 |
+| GSE214391 | LB_control                         |   2 |              0.39   | -1.843  |                    0.378 | 0.2859 |
+| GSE85475  | NaCl_7min                          |   3 |              0.4115 | -1.112  |                    0.484 | 0.3654 |
+| GSE149827 | WT_glucose_M9_TEA_hydrogen_sulfate |   2 |              0.4456 | -1.3055 |                    0.456 | 0.3577 |
+| GSE85475  | NaCl_60min                         |   3 |              0.47   | -1.3911 |                    0.444 | 0.308  |
+| GSE118554 | Glucose_sole_carbon_control        |   3 |              0.5041 | -0.6436 |                    0.552 | 0.4523 |
+| GSE281821 | WT_KT2440tel                       |   3 |              0.5705 | -0.3757 |                    0.591 | 0.4622 |
+| GSE333645 | RBDO                               |   2 |              0.5855 | -0.1138 |                    0.629 | 0.5186 |
+| ALE       | galETKM_A5                         |   2 |              0.59   | -0.0668 |                    0.636 | 0.5129 |
+| ALE       | xylD_A4                            |   2 |              0.6117 | -0.0301 |                    0.641 | 0.5047 |
+| ALE       | xylD_A1                            |   2 |              0.6278 |  0.1151 |                    0.662 | 0.4996 |
+| ALE       | xylD_A3                            |   2 |              0.6578 |  0.2494 |                    0.682 | 0.549  |
+| ALE       | galETKM_A8                         |   2 |              0.6578 |  0.3719 |                    0.7   | 0.5762 |
+| GSE149827 | WT_glucose_M9_external_reference   |   4 |              0.6782 |  0.1918 |                    0.674 | 0.5377 |
+| ALE       | xylD_A2                            |   2 |              0.6802 |  0.2618 |                    0.684 | 0.5467 |
+| GSE322955 | M9_glucose                         |   2 |              0.6926 |  0.0042 |                    0.646 | 0.5332 |
+| GSE333645 | Gluconate                          |   2 |              0.7024 |  0.5836 |                    0.73  | 0.5844 |
+| GSE333645 | R3HB                               |   2 |              0.7115 |  0.7244 |                    0.751 | 0.62   |
+| GSE322955 | M9_glucose_NaCl                    |   2 |              0.7156 |  0.6162 |                    0.735 | 0.6176 |
+| GSE287362 | Liquid_M9_citrate_12h_control      |   2 |              0.8072 |  1.3981 |                    0.849 | 0.6738 |
+| GSE287362 | Liquid_M9_citrate_24h_control      |   2 |              0.8522 |  1.7064 |                    0.893 | 0.5889 |
+| GSE287362 | Solid_surface_M9_citrate_12h       |   2 |              0.8786 |  0.9186 |                    0.779 | 0.1705 |
+| GSE287362 | Solid_surface_M9_citrate_24h       |   2 |              0.9321 |  1.1525 |                    0.813 | 0.1172 |
+| ALE       | galETKM_A6                         |   2 |              0.9613 |  0.4119 |                    0.705 | 0.4938 |
 
 ### The unstranded groups, placed on it
 
 | study       | group          |   n |     r53 |   sense_share_from_shape |
 |:------------|:---------------|----:|--------:|-------------------------:|
-| HNS_protein | WT_noplasmid   |   2 | -1.9553 |                    0.375 |
-| HNS_protein | WT_pCAR1       |   2 | -1.7965 |                    0.399 |
-| HNS_protein | turA_noplasmid |   2 | -2.8136 |                    0.25  |
-| HNS_protein | turA_pCAR1     |   2 | -1.6185 |                    0.424 |
+| HNS_protein | WT_noplasmid   |   2 | -1.9553 |                    0.362 |
+| HNS_protein | WT_pCAR1       |   2 | -1.7965 |                    0.385 |
+| HNS_protein | turA_noplasmid |   2 | -2.8136 |                    0.237 |
+| HNS_protein | turA_pCAR1     |   2 | -1.6185 |                    0.411 |
 
-Read with the residual sd, that is an estimated sense share of roughly ±0.16.
+Read with the residual sd, that is an estimated sense share of roughly ±0.14, and with the leave-one-study-out error ±0.15 — wide enough that these groups cannot be ordered against each other. What survives the band is that all of them are well under half sense.
 
 ## Where the coverage gain sits, per contrast
 
@@ -54,10 +67,32 @@ Read with the residual sd, that is an estimated sense share of roughly ±0.16.
 | GSE333645   | RBDO vs Gluconate                                             | antisense (T4)                             |                 -0.079 |       -0.522 |                  0.618 |          1.752 |                      0.697 |
 | GSE322955   | M9_glucose_NaCl vs M9_glucose                                 | sense (T9 P031, +1.32)                     |                  1.56  |        1.732 |                  0.948 |          0.342 |                     -0.612 |
 | GSE287362   | Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control | sense, but a 51 nt stack (T2 P026)         |                 -0.624 |        2.698 |                 -0.07  |         -0.181 |                      0.554 |
+| ALE         | galETKM_A6 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4                 | unknown (T10 L3)                           |                  2.531 |        3.269 |                  2.276 |          0.554 |                     -0.255 |
+| ALE         | galETKM_A6 vs galETKM_A5+galETKM_A8                           | unknown (T10 L1)                           |                  2.428 |        3.388 |                  2.146 |          0.502 |                     -0.282 |
 | HNS_protein | turA_pCAR1 vs WT_pCAR1                                        | unknown, unstranded (T10 H1)               |                  0.242 |        0.471 |                  0.064 |         -0.193 |                     -0.178 |
 | HNS_protein | turA_noplasmid vs WT_noplasmid                                | unknown, unstranded (T10 H2)               |                 -0.391 |       -0.343 |                  0.467 |          0.374 |                      0.858 |
 | HNS_protein | WT_pCAR1 vs WT_noplasmid                                      | unknown, unstranded (T10 H3)               |                  0.431 |        2.027 |                  0.272 |         -0.43  |                     -0.159 |
 | HNS_protein | turA_pCAR1 vs WT_noplasmid                                    | unknown, unstranded (T10 H4 = João's HNS1) |                  0.673 |        2.498 |                  0.336 |         -0.622 |                     -0.337 |
+
+### The divergent gap and unit B
+
+The windows above are all inside tssM3. The internal-promoter idea is about the 326 bp gap between the two units (3,000,996-3,001,321) and about unit B as a whole, so those are measured too. Unit B is sliced from its 3′ end (PP_2610) to its 5′ end (PP_2624): a promoter change lifts the slices together, read-through from the convergent neighbour decays along them.
+
+| study       | contrast                                                      |   gain_K3_gap_326bp |   gain_K3_unitA |   gain_K3_unitB |   gain_K3_unitB_1of5 |   gain_K3_unitB_2of5 |   gain_K3_unitB_3of5 |   gain_K3_unitB_4of5 |   gain_K3_unitB_5of5 |
+|:------------|:--------------------------------------------------------------|--------------------:|----------------:|----------------:|---------------------:|---------------------:|---------------------:|---------------------:|---------------------:|
+| GSE281821   | ppGpp0_mutant vs WT_KT2440tel                                 |               1.383 |           1.325 |          -0.313 |                0.278 |               -0.306 |               -0.431 |               -0.539 |               -0.51  |
+| GSE149827   | Evolved_glucose_M9 vs WT_glucose_M9_external_reference        |               0.061 |           1.492 |          -0.221 |               -0.102 |                0.101 |               -0.575 |               -0.264 |                0.116 |
+| GSE214391   | Selenite_1mM_1h vs LB_control                                 |              -0.798 |           1.674 |          -0.119 |                0.623 |               -0.045 |               -0.135 |               -0.086 |               -0.775 |
+| GSE118554   | Citrate_sole_carbon vs Glucose_sole_carbon_control            |               2.587 |           0.719 |           0.527 |                0.163 |                0.091 |                0.654 |                0.643 |                1.28  |
+| GSE333645   | RBDO vs Gluconate                                             |              -0.642 |           0.106 |           0.488 |               -0.813 |                0.715 |                0.569 |                0.658 |                0.596 |
+| GSE322955   | M9_glucose_NaCl vs M9_glucose                                 |               2.6   |           1.276 |           0.988 |                0.495 |                0.888 |                0.678 |                1.138 |                1.841 |
+| GSE287362   | Solid_surface_M9_citrate_24h vs Liquid_M9_citrate_24h_control |              -0.263 |           1.557 |          -0.251 |                0.35  |               -0.257 |                0.001 |               -0.293 |               -0.983 |
+| ALE         | galETKM_A6 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4                 |               4.876 |           3.231 |           2.485 |                3.256 |                2.495 |                1.415 |                1.84  |                3.433 |
+| ALE         | galETKM_A6 vs galETKM_A5+galETKM_A8                           |               6.186 |           3.215 |           2.794 |                3.455 |                2.363 |                1.707 |                2.426 |                4.033 |
+| HNS_protein | turA_pCAR1 vs WT_pCAR1                                        |               0.717 |           0.277 |           0.772 |                0.801 |                0.743 |                0.737 |                0.84  |                0.743 |
+| HNS_protein | turA_noplasmid vs WT_noplasmid                                |               2.364 |           0.248 |           0.217 |               -0.159 |               -0.031 |                0.375 |               -0.117 |                0.608 |
+| HNS_protein | WT_pCAR1 vs WT_noplasmid                                      |               3.427 |           0.629 |           0.714 |                0.343 |                0.576 |                0.39  |                0.721 |                1.274 |
+| HNS_protein | turA_pCAR1 vs WT_noplasmid                                    |               4.144 |           0.907 |           1.486 |                1.144 |                1.319 |                1.127 |                1.561 |                2.017 |
 
 ## How far the statistic carries: every K3 gene
 
@@ -65,24 +100,24 @@ The same test was run on thirds of every K3 gene, and correlated against that ge
 
 | gene    | strand   |   n_groups |   spearman |   sense_share_min |   sense_share_max |
 |:--------|:---------|-----------:|-----------:|------------------:|------------------:|
-| PP_2627 | +        |         19 |       0.85 |              0.13 |              0.96 |
-| PP_2619 | -        |         19 |       0.72 |              0    |              0.85 |
-| PP_2617 | -        |         19 |       0.63 |              0.07 |              0.92 |
-| PP_2622 | -        |         17 |       0.54 |              0    |              1    |
-| PP_2623 | -        |         19 |       0.46 |              0.1  |              0.96 |
-| PP_2626 | +        |         19 |       0.38 |              0.39 |              0.99 |
-| PP_2624 | -        |         19 |       0.37 |              0.14 |              1    |
-| PP_2611 | -        |         19 |       0.32 |              0.04 |              0.56 |
-| PP_2620 | -        |         19 |       0.32 |              0.1  |              0.96 |
-| PP_2616 | -        |         19 |       0.28 |              0.01 |              0.59 |
-| PP_2612 | -        |         19 |       0.07 |              0.21 |              0.78 |
-| PP_2628 | -        |         19 |       0.07 |              0.46 |              0.99 |
-| PP_2621 | -        |         19 |      -0.03 |              0    |              0.75 |
-| PP_2615 | -        |         19 |      -0.12 |              0.01 |              0.89 |
-| PP_2625 | +        |         19 |      -0.15 |              0.5  |              1    |
-| PP_2614 | -        |         19 |      -0.49 |              0.16 |              0.91 |
-| PP_2613 | -        |         19 |      -0.6  |              0.02 |              0.84 |
-| PP_2618 | -        |         19 |      -0.71 |              0.02 |              0.82 |
+| PP_2627 | +        |         28 |       0.91 |              0.13 |              0.96 |
+| PP_2624 | -        |         28 |       0.68 |              0.14 |              1    |
+| PP_2617 | -        |         28 |       0.65 |              0.07 |              0.92 |
+| PP_2619 | -        |         28 |       0.61 |              0    |              0.85 |
+| PP_2623 | -        |         28 |       0.5  |              0.1  |              0.96 |
+| PP_2622 | -        |         26 |       0.45 |              0    |              1    |
+| PP_2616 | -        |         28 |       0.41 |              0.01 |              0.8  |
+| PP_2611 | -        |         28 |       0.25 |              0.04 |              0.75 |
+| PP_2626 | +        |         28 |       0.18 |              0.39 |              0.99 |
+| PP_2620 | -        |         28 |       0.11 |              0.1  |              0.96 |
+| PP_2612 | -        |         28 |       0.05 |              0.21 |              0.79 |
+| PP_2628 | -        |         28 |       0.02 |              0.46 |              0.99 |
+| PP_2621 | -        |         28 |      -0.02 |              0    |              0.75 |
+| PP_2625 | +        |         28 |      -0.24 |              0.5  |              1    |
+| PP_2618 | -        |         28 |      -0.26 |              0.02 |              0.82 |
+| PP_2615 | -        |         28 |      -0.4  |              0.01 |              0.92 |
+| PP_2613 | -        |         28 |      -0.46 |              0.02 |              0.88 |
+| PP_2614 | -        |         28 |      -0.52 |              0.16 |              0.94 |
 
 ## Caveats
 
@@ -92,19 +127,21 @@ The same test was run on thirds of every K3 gene, and correlated against that ge
 
 - `f5` (the share of tssM3 coverage in the 5′ window) is reported too and should **not** be read: the GSE287362 solid-surface groups are ~90 % sense yet score low on it, because their coverage is one 51 nt stack (T7). A localised sense feature looks antisense-like to `f5`; `r53` avoids that window entirely.
 
-## Is the antisense RNA in this window the one T7 described?
+## How much of this window is the antisense RNA T7 described?
 
-T7 gave the RNA its ends: 5′ (the higher coordinate, it is on the − strand) 3,005,438 and 3,005,451–456; 3′ 3,005,229–233 and 3,005,270–273. This test takes paired-end fragments lying wholly inside 3,005,150–3,005,520 and 100–350 bp long, and asks how often their ends land on those positions (±2 bp). Single-end libraries are left out: there a read end is where the read stops, not where the RNA does. Chance level, from the share of the window the end sets cover: 4.0 % high end, 4.6 % low end, 0.19 % both.
+T7 gave the RNA its ends: 5′ (the higher coordinate, it is on the − strand) 3,005,438 and 3,005,451–456; 3′ 3,005,229–233 and 3,005,270–273. This test takes paired-end fragments lying wholly inside 3,005,150–3,005,520 and 100–350 bp long, and asks how often their ends land on those positions (±2 bp). Single-end libraries are left out: there a read end is where the read stops, not where the RNA does.
 
-| study       |   n_fragments |   hi_end_T7_% |   lo_end_T7_% |   both_ends_T7_% |
-|:------------|--------------:|--------------:|--------------:|-----------------:|
-| ALE         |           267 |          18.3 |          15.4 |              5.3 |
-| GSE149827   |            65 |          36.9 |          35.4 |             15.4 |
-| GSE281821   |            66 |          27.3 |          31.8 |             15.2 |
-| GSE322955   |            44 |          40.9 |          29.5 |             11.4 |
-| GSE333645   |           409 |          52.6 |          30.6 |             20.8 |
-| HNS_protein |           705 |          12.5 |          12.6 |              1.6 |
+The reference rates come from the stranded libraries, where each fragment's strand is known, so both ends of the mixture are measured rather than assumed: a −-strand (antisense) fragment hits both ends 30.0 % of the time (n = 506), a +-strand (tssM3 mRNA) fragment 1.1 % (n = 531). Scattering ends uniformly over the window would give 0.19 %, but that is not the question - the question is how much of the window is the small RNA rather than mRNA passing through, and `asRNA_share_of_window` solves the two-component mixture for it.
 
-Per sample: `asrna_ends.tsv`.
+| study       |   n_fragments |   hi_end_T7_% |   lo_end_T7_% |   both_ends_T7_% |   n_minus |   minus_both_% |   n_plus |   plus_both_% |   asRNA_share_of_window |
+|:------------|--------------:|--------------:|--------------:|-----------------:|----------:|---------------:|---------:|--------------:|------------------------:|
+| ALE         |           453 |          36   |          19.9 |             10.6 |       151 |           31.1 |      302 |           0.3 |                    0.33 |
+| GSE149827   |            65 |          36.9 |          35.4 |             15.4 |        29 |           24.1 |       36 |           8.3 |                    0.49 |
+| GSE281821   |            66 |          27.3 |          31.8 |             15.2 |        26 |           38.5 |       40 |           0   |                    0.49 |
+| GSE322955   |            44 |          40.9 |          29.5 |             11.4 |        25 |           20   |       19 |           0   |                    0.36 |
+| GSE333645   |           409 |          52.6 |          30.6 |             20.8 |       275 |           30.2 |      134 |           1.5 |                    0.68 |
+| HNS_protein |           705 |          12.5 |          12.6 |              1.6 |         0 |          nan   |        0 |         nan   |                    0.02 |
+
+Per sample: `asrna_ends.tsv`; per group: `asrna_ends_per_group.tsv`.
 
 Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`, `asrna_ends.tsv`. Figure: `calibration.png`.

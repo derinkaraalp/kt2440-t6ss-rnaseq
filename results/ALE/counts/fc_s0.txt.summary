@@ -1,15 +1,15 @@
-Status	data/bam/ALE/SRX8894565.bam	data/bam/ALE/SRX8894566.bam
-Assigned	10859952	11122297
-Unassigned_Unmapped	124711	111807
-Unassigned_Read_Type	0	0
-Unassigned_Singleton	40022	45367
-Unassigned_MappingQuality	0	0
-Unassigned_Chimera	11594	15261
-Unassigned_FragmentLength	0	0
-Unassigned_Duplicate	0	0
-Unassigned_MultiMapping	0	0
-Unassigned_Secondary	0	0
-Unassigned_NonSplit	0	0
-Unassigned_NoFeatures	635451	430763
-Unassigned_Overlapping_Length	0	0
-Unassigned_Ambiguity	1889614	2158252
+Status	data/bam/ALE/SRX8894563.bam	data/bam/ALE/SRX8894564.bam	data/bam/ALE/SRX8894565.bam	data/bam/ALE/SRX8894566.bam	data/bam/ALE/SRX8894567.bam	data/bam/ALE/SRX8894568.bam	data/bam/ALE/SRX8894553.bam	data/bam/ALE/SRX8894554.bam	data/bam/ALE/SRX8894555.bam	data/bam/ALE/SRX8894556.bam	data/bam/ALE/SRX8894557.bam	data/bam/ALE/SRX8894558.bam	data/bam/ALE/SRX8894559.bam	data/bam/ALE/SRX8894560.bam
+Assigned	9866961	11339743	10859952	11122297	10001615	9840232	9137072	11934949	11539538	10845919	7591034	10594294	12480606	9610828
+Unassigned_Unmapped	69845	61102	124711	111807	92672	77707	187937	279221	265097	270862	183398	272718	260262	184051
+Unassigned_Read_Type	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Singleton	37409	39711	40022	45367	38105	34179	31480	37539	48582	38530	24398	35904	41386	30702
+Unassigned_MappingQuality	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Chimera	16593	16964	11594	15261	15417	9797	11512	14208	10342	13644	8812	6572	12286	8005
+Unassigned_FragmentLength	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Duplicate	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_MultiMapping	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Secondary	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_NonSplit	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_NoFeatures	849607	1200147	635451	430763	447956	510695	620881	571629	1845875	428216	465013	527269	533811	582284
+Unassigned_Overlapping_Length	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+Unassigned_Ambiguity	1595387	1612094	1889614	2158252	1836467	1576581	1327310	1617930	1695686	1423003	1007500	1392482	1635451	1261760

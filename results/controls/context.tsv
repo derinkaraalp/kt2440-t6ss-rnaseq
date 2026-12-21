@@ -1,0 +1,8 @@
+pair_id	study	contrast	question	n_cond	n_ctrl	genes_tested	padj<0.05_%	|log2FC|>1_%	genome_median_log2FC	K3_cluster_median_log2FC	K3_flank_median_log2FC	K3_excess_over_flank	K3_excess_percentile	K3_n_blocks	K2_cluster_median_log2FC	K2_flank_median_log2FC	K2_excess_over_flank	K2_excess_percentile	K2_n_blocks
+H1	HNS_protein	turA_pCAR1 vs WT_pCAR1	turA deletion, pCAR1 present in both arms	2	2	5713	43	11.9	0.015	0.766	0.525	0.241	77.8	5702	0.621	0.018	0.602	96.2	5705
+H2	HNS_protein	turA_noplasmid vs WT_noplasmid	turA deletion, no plasmid in either arm	2	2	5704	9.1	12.6	-0.003	0.05	-0.305	0.356	90.6	5702	-0.059	0.184	-0.243	16.3	5705
+H3	HNS_protein	WT_pCAR1 vs WT_noplasmid	pCAR1 carriage alone, turA intact in both arms	2	2	5710	20.5	11.8	-0.012	0.69	0.451	0.239	82.3	5702	0.526	0.371	0.155	72.8	5705
+H4	HNS_protein	turA_pCAR1 vs WT_noplasmid	Joao's HNS1: both variables change at once	2	2	5713	61.9	33.4	-0.01	1.598	0.974	0.624	87.4	5702	1.26	0.533	0.727	89.6	5705
+L1	ALE	galETKM_A6 vs galETKM_A5+A8	is K3 specific to the A6 lineage?	2	4	5703	23	13.2	-0.018	2.815	0.016	2.798	99.9	5702	2.609	0.169	2.44	98.9	5705
+L2	ALE	galETKM vs xylD	galactose vs xylose evolution background	6	8	5714	49.9	14.1	0.012	1.452	-0.302	1.753	99.6	5702	1.37	-0.13	1.5	99.1	5705
+L3	ALE	galETKM_A6 vs xylD	A6 against the other engineered background	2	8	5712	54	24.2	-0.027	2.624	-0.389	3.013	99.9	5702	2.539	-0.077	2.615	99.1	5705

@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.36 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.10 seconds.
+
+Fitting MAP dispersions...
+... done in 1.76 seconds.
+
+Fitting LFCs...
+... done in 0.99 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.35 seconds.
+
+Log2 fold change & Wald test p-value: plasmid pCAR1 vs none
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005  1347.589458       -0.637421  0.206818 -3.082034  0.002056  0.006426
+PP_RS00010  1571.426961       -0.604882  0.216060 -2.799602  0.005117  0.013752
+PP_RS00015   766.016764       -0.552656  0.212744 -2.597750  0.009384  0.022390
+PP_RS00020  3607.574339       -0.708979  0.237377 -2.986714  0.002820  0.008336
+PP_RS00025  1099.003550        0.217243  0.188083  1.155039  0.248074  0.335679
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  7346.111210       -0.735718  0.295158 -2.492621  0.012680  0.028756
+PP_RS28230  7973.480066       -0.711684  0.309760 -2.297529  0.021589  0.044095
+PP_RS28235  6539.144519       -0.914736  0.357293 -2.560182  0.010462  0.024532
+PP_RS28240  3305.039886       -0.492921  0.331533 -1.486792  0.137070  0.205731
+PP_RS28245   912.950893       -0.305392  0.344878 -0.885508  0.375883  0.470533
+
+[5717 rows x 6 columns]
+[deseq2:HNS_protein_plasmid_main] design ~turA + plasmid; plasmid pCAR1 vs none; genes tested 5717 of 5719; padj<0.05: 2871; size factors {'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584771': 1.0275, 'SRX7584777': 1.1082, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
+[deseq2:HNS_protein_plasmid_main] wrote results/controls/de/de_HNS_protein_plasmid_main.tsv

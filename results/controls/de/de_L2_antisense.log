@@ -1,0 +1,51 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.63 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+Fitting MAP dispersions...
+... done in 1.57 seconds.
+
+Fitting LFCs...
+... done in 1.04 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 1 outlier genes.
+
+Fitting dispersions...
+... done in 0.01 seconds.
+
+Fitting MAP dispersions...
+... done in 0.01 seconds.
+
+Fitting LFCs...
+... done in 0.01 seconds.
+
+Running Wald tests...
+... done in 0.37 seconds.
+
+Log2 fold change & Wald test p-value: group galETKM_A5+galETKM_A6+galETKM_A8 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4
+             baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                 ...                            
+PP_RS00005  39.049084       -0.034377  ...  8.810769e-01  9.423830e-01
+PP_RS00010  10.827738       -0.379245  ...  2.635296e-01  4.763359e-01
+PP_RS00015  11.472058        0.876685  ...  1.634434e-02  6.716218e-02
+PP_RS00020  66.334118       -0.189513  ...  2.176879e-01  4.237764e-01
+PP_RS00025  16.405144        0.142363  ...  6.262701e-01  7.897222e-01
+...               ...             ...  ...           ...           ...
+PP_RS28225  13.945198        0.818819  ...  5.008376e-03  2.655535e-02
+PP_RS28230  11.974157       -0.076494  ...  8.315006e-01  9.180758e-01
+PP_RS28235   9.347737       -0.654826  ...  5.275558e-02  1.612598e-01
+PP_RS28240  65.491166       -1.387671  ...  1.142802e-11  1.095474e-09
+PP_RS28245   3.335898        0.504261  ...  3.679987e-01           NaN
+
+[5664 rows x 6 columns]
+[deseq2:L2_antisense] design ~group; group galETKM_A5+galETKM_A6+galETKM_A8 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4; genes tested 5664 of 5719; padj<0.05: 1205; size factors {'SRX8894553': 0.8072, 'SRX8894554': 1.1174, 'SRX8894555': 1.3228, 'SRX8894556': 1.0894, 'SRX8894557': 0.7915, 'SRX8894558': 1.1046, 'SRX8894559': 1.2321, 'SRX8894560': 0.9407, 'SRX8894563': 1.0813, 'SRX8894564': 1.2882, 'SRX8894565': 0.9159, 'SRX8894566': 0.9001, 'SRX8894567': 0.9071, 'SRX8894568': 0.8506}
+[deseq2:L2_antisense] wrote results/controls/de/de_L2_antisense.tsv
