@@ -76,7 +76,7 @@ Read with the residual sd, that is an estimated sense share of roughly ±0.14, a
 
 ### The divergent gap and unit B
 
-The windows above are all inside tssM3. The internal-promoter idea is about the 326 bp gap between the two units (3,000,996-3,001,321) and about unit B as a whole, so those are measured too. Unit B is sliced from its 3′ end (PP_2610) to its 5′ end (PP_2624): a promoter change lifts the slices together, read-through from the convergent neighbour decays along them.
+The windows above are all inside tssM3. The internal-promoter idea is about the 326 bp gap between the two units (3,000,996-3,001,321) and about unit B as a whole, so those are measured too. Unit B is sliced from its 3′ end (PP_2610) to its 5′ end (PP_2624): a promoter change lifts the slices together, read-through from the convergent neighbour decays along them. **These gains are strand-blind, and the gap is exactly where they are misleading: the window holds the 3′ end of one transcript and the 5′ end of the other, so a single number over it mixes the two. The same-size window moved into either neighbouring gene gains as much. For the gap, read `../gap/GAP.md`, which splits it by strand; the column here is kept only as the strand-blind view.**
 
 | study       | contrast                                                      |   gain_K3_gap_326bp |   gain_K3_unitA |   gain_K3_unitB |   gain_K3_unitB_1of5 |   gain_K3_unitB_2of5 |   gain_K3_unitB_3of5 |   gain_K3_unitB_4of5 |   gain_K3_unitB_5of5 |
 |:------------|:--------------------------------------------------------------|--------------------:|----------------:|----------------:|---------------------:|---------------------:|---------------------:|---------------------:|---------------------:|
@@ -131,17 +131,23 @@ The same test was run on thirds of every K3 gene, and correlated against that ge
 
 T7 gave the RNA its ends: 5′ (the higher coordinate, it is on the − strand) 3,005,438 and 3,005,451–456; 3′ 3,005,229–233 and 3,005,270–273. This test takes paired-end fragments lying wholly inside 3,005,150–3,005,520 and 100–350 bp long, and asks how often their ends land on those positions (±2 bp). Single-end libraries are left out: there a read end is where the read stops, not where the RNA does.
 
-The reference rates come from the stranded libraries, where each fragment's strand is known, so both ends of the mixture are measured rather than assumed: a −-strand (antisense) fragment hits both ends 30.0 % of the time (n = 506), a +-strand (tssM3 mRNA) fragment 1.1 % (n = 531). Scattering ends uniformly over the window would give 0.19 %, but that is not the question - the question is how much of the window is the small RNA rather than mRNA passing through, and `asRNA_share_of_window` solves the two-component mixture for it.
+The reference rates come from the stranded libraries, where each fragment's strand is known, so both ends of the mixture are measured rather than assumed: a −-strand (antisense) fragment hits both ends 30.0 % of the time (n = 506), a +-strand (tssM3 mRNA) fragment 1.1 % (n = 531). Scattering ends uniformly over the window would give 0.19 %, but that is not the question - the question is how much of the window is small RNA rather than mRNA passing through, and `antisense_share_of_window` solves the two-component mixture.
 
-| study       |   n_fragments |   hi_end_T7_% |   lo_end_T7_% |   both_ends_T7_% |   n_minus |   minus_both_% |   n_plus |   plus_both_% |   asRNA_share_of_window |
-|:------------|--------------:|--------------:|--------------:|-----------------:|----------:|---------------:|---------:|--------------:|------------------------:|
-| ALE         |           453 |          36   |          19.9 |             10.6 |       151 |           31.1 |      302 |           0.3 |                    0.33 |
-| GSE149827   |            65 |          36.9 |          35.4 |             15.4 |        29 |           24.1 |       36 |           8.3 |                    0.49 |
-| GSE281821   |            66 |          27.3 |          31.8 |             15.2 |        26 |           38.5 |       40 |           0   |                    0.49 |
-| GSE322955   |            44 |          40.9 |          29.5 |             11.4 |        25 |           20   |       19 |           0   |                    0.36 |
-| GSE333645   |           409 |          52.6 |          30.6 |             20.8 |       275 |           30.2 |      134 |           1.5 |                    0.68 |
-| HNS_protein |           705 |          12.5 |          12.6 |              1.6 |         0 |          nan   |        0 |         nan   |                    0.02 |
+**What the solved number actually is.** It is the ANTISENSE share of the window, not the share that is T7's RNA. The two would be the same only if every minus-strand fragment there were that RNA, and the stranded studies say they are not: against the minus share their own strand gives directly, the solve is off by a mean of 0.07 (max 0.21, n = 5). The minus-strand reference pool is itself a mixture of intact antisense RNA and other antisense, so the number is an upper bound on how much of the window is T7's molecule.
+
+**Read the interval, not the point.** The unstranded study rests on a handful of both-end hits, so a 95 % binomial interval on that count is carried through the mixture into `share_ci95`.
+
+| study       |   n_fragments |   hi_end_T7_% |   lo_end_T7_% |   both_ends_T7_% |   n_minus |   minus_both_% |   n_plus |   plus_both_% |   antisense_share_of_window |   measured_minus_share |   both_ends_n | share_ci95   |
+|:------------|--------------:|--------------:|--------------:|-----------------:|----------:|---------------:|---------:|--------------:|----------------------------:|-----------------------:|--------------:|:-------------|
+| ALE         |           453 |          36   |          19.9 |             10.6 |       151 |           31.1 |      302 |           0.3 |                        0.33 |                   0.33 |            48 | 0.23 - 0.43  |
+| GSE149827   |            65 |          36.9 |          35.4 |             15.4 |        29 |           24.1 |       36 |           8.3 |                        0.49 |                   0.45 |            10 | 0.19 - 0.79  |
+| GSE281821   |            66 |          27.3 |          31.8 |             15.2 |        26 |           38.5 |       40 |           0   |                        0.49 |                   0.39 |            10 | 0.19 - 0.79  |
+| GSE322955   |            44 |          40.9 |          29.5 |             11.4 |        25 |           20   |       19 |           0   |                        0.36 |                   0.57 |             5 | 0.04 - 0.68  |
+| GSE333645   |           409 |          52.6 |          30.6 |             20.8 |       275 |           30.2 |      134 |           1.5 |                        0.68 |                   0.67 |            85 | 0.54 - 0.82  |
+| HNS_protein |           705 |          12.5 |          12.6 |              1.6 |         0 |          nan   |        0 |         nan   |                        0.02 |                 nan    |            11 | 0.00 - 0.05  |
 
 Per sample: `asrna_ends.tsv`; per group: `asrna_ends_per_group.tsv`.
+
+**`asrna_ends_per_group.tsv` should not be read as an estimate.** Per group the same solve has RMSE 0.25 against the directly measured minus share over the 17 stranded groups, and 5 of 21 rows are clipped at 0 or 1. Only the per-study table above carries enough fragments.
 
 Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`, `asrna_ends.tsv`. Figure: `calibration.png`.

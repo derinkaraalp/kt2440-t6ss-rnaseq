@@ -29,6 +29,11 @@ from remaining_patterns import (ALL_FEATURES, JOAO_GENES, PP_2628, UNITS, counts
                                 unit_tags, verdict)
 
 FLANK = 25            # genes each side of a cluster, for the neighbourhood control
+# K1 is the functional system and is not part of the K2/K3 question, but leaving it out of the
+# tables invites the obvious objection: if all three T6SS clusters move together, "an activation
+# at the K3 gap" is the wrong description. UNITS (from remaining_patterns) holds K2 and K3 only.
+K1_UNITS = {"K1": {"all": (3088, 3110, "both")}}
+ALL_UNITS = {**UNITS, **K1_UNITS}
 BIOTYPES = ("rRNA", "tRNA", "protein_coding")
 # a two-factor design is only possible where the sample sheet's groups are a crossed design;
 # HNS_protein's four groups are turA deletion x pCAR1 carriage
@@ -39,6 +44,13 @@ FACTORIAL = {"HNS_protein": {
                "turA_noplasmid": {"turA": "del", "plasmid": "none"},
                "turA_pCAR1": {"turA": "del", "plasmid": "pCAR1"}},
     "tests": [("plasmid_main", "plasmid:pCAR1:none"), ("turA_main", "turA:del:wt")],
+    # ~turA + plasmid + turA:plasmid is the saturated 4-group model and leaves 4 residual
+    # degrees of freedom, the same as the four-group design - so the interaction IS estimable
+    # baselines are forced so the coefficient is exactly (H1 - H2): the turA effect with the
+    # plasmid minus the turA effect without it. Left to row order the sign would flip.
+    "interaction": {"label": "turA_x_plasmid", "design": "~turA + plasmid + turA:plasmid",
+                    "coef": ":", "baseline": ["turA:wt", "plasmid:none"],
+                    "means": "(turA effect with pCAR1) - (turA effect without), i.e. H1 - H2"},
     "genotype": {"turA (PP_1366, mvaT)": "PP_1366"}}}
 
 CONTRASTS = Path("config/controls_contrasts.tsv")
@@ -206,7 +218,7 @@ def main() -> None:
                               "log2fc_q10": val("allQ10", tag, "log2FoldChange"),
                               "padj_q10": val("allQ10", tag, "padj")})
 
-        for cl, units in UNITS.items():
+        for cl, units in ALL_UNITS.items():
             for u, (lo, hi, strand) in units.items():
                 tags = unit_tags(lo, hi)
                 row = {**base, "cluster": cl, "unit": u, "strand": strand, "n_genes": len(tags)}
@@ -228,12 +240,20 @@ def main() -> None:
                 row["antisense_%"] = round(100 * an / (se + an), 1) if se + an else np.nan
                 unit_rows.append(row)
 
-        ctx = {**base, **genome_context(de["s0"])}
-        for cl, units in UNITS.items():
+        # the context columns must come from the same reads as the verdict they qualify: for a
+        # stranded study that is the sense table, not -s 0 (an earlier version used -s 0 for
+        # every study, which quoted unstranded percentiles beside sense unit medians)
+        ctx_from = "sense" if "sense" in de else "s0"
+        ctx = {**base, "context_from": ctx_from, **genome_context(de[ctx_from])}
+        for cl, units in ALL_UNITS.items():
             tags = [t for u in units.values() for t in unit_tags(u[0], u[1])]
-            nb = neighbourhood(de["s0"], annot, tags)
+            nb = neighbourhood(de[ctx_from], annot, tags)
             for k, v in nb.items():
                 ctx[f"{cl}_{k}"] = v
+            if ctx_from != "s0":                      # keep the -s 0 view for the record
+                for k, v in neighbourhood(de["s0"], annot, tags).items():
+                    if k.endswith(("excess_over_flank", "excess_percentile")):
+                        ctx[f"{cl}_{k}_s0"] = v
         ctx_rows.append(ctx)
 
         if not stranded:
@@ -275,14 +295,13 @@ def main() -> None:
                      ).to_csv(sheet, sep="\t", index=False)
         annot_f, _ = fc_read(cpath)
         lmap_f = locus_map(annot_f)
-        for label, contrast in spec["tests"]:
-            factor, alt_l, ref_l = contrast.split(":")
-            d = run_deseq(cpath, sheet, f"{st}_{label}", ref_l, alt_l, out=OUT,
-                          design=spec["design"], contrast=contrast)
-            for cl, units in UNITS.items():
+        def summarise(d, label, design):
+            """One row per cluster-unit for a fitted effect."""
+            out = []
+            for cl, units in ALL_UNITS.items():
                 for u, (lo, hi, _) in units.items():
                     tags = unit_tags(lo, hi)
-                    lf, up = [], 0
+                    lf, up, sig = [], 0, 0
                     for t in tags:
                         lt = lmap_f.get(t)
                         if lt is None or lt not in d.index:
@@ -290,16 +309,33 @@ def main() -> None:
                         v, pa = d.loc[lt, "log2FoldChange"], d.loc[lt, "padj"]
                         if pd.notna(v):
                             lf.append(float(v))
+                        sig += bool(pd.notna(pa) and pa < 0.05)
                         up += bool(pd.notna(v) and pd.notna(pa) and pa < 0.05 and v > 0)
                     gm = d["log2FoldChange"].dropna()
                     med = float(np.median(lf)) if lf else np.nan
-                    fac_rows.append({
-                        "study": st, "effect": label, "design": spec["design"],
+                    out.append({
+                        "study": st, "effect": label, "design": design,
                         "cluster": cl, "unit": u, "n_tested": len(lf),
                         "median_log2fc": round(med, 3) if lf else np.nan,
-                        "n_up": up,
+                        "n_up": up, "n_padj<0.05": sig,
                         "genome_percentile": round(100 * float((gm < med).mean()), 1)
                         if lf and len(gm) else np.nan})
+            return out
+
+        for label, contrast in spec["tests"]:
+            factor, alt_l, ref_l = contrast.split(":")
+            d = run_deseq(cpath, sheet, f"{st}_{label}", ref_l, alt_l, out=OUT,
+                          design=spec["design"], contrast=contrast)
+            fac_rows += summarise(d, label, spec["design"])
+        # the interaction: does the turA effect depend on the plasmid? NOTES once said this was
+        # not resolvable at n = 2, which is wrong - the saturated model has the same residual
+        # degrees of freedom as the four-group design. Fitted, it is a trend, not a result.
+        inter = spec.get("interaction")
+        if inter:
+            d = run_deseq(cpath, sheet, f"{st}_{inter['label']}", "", "", out=OUT,
+                          design=inter["design"], coef=inter["coef"],
+                          baseline=inter.get("baseline"))
+            fac_rows += summarise(d, inter["label"], inter["design"])
         for name, tag in spec.get("genotype", {}).items():
             lt = lmap_f.get(tag)
             if lt is None:
@@ -363,6 +399,7 @@ def main() -> None:
         k2 = pu[(pu["pair_id"] == x["pair_id"]) & (pu["cluster"] == "K2")]
         k2a = k2[k2["unit"] == "A"].iloc[0] if len(k2[k2["unit"] == "A"]) else None
         k2b = k2[k2["unit"] == "B"].iloc[0] if len(k2[k2["unit"] == "B"]) else None
+        k1 = pu[(pu["pair_id"] == x["pair_id"]) & (pu["cluster"] == "K1")]
         cx = ctx[ctx["pair_id"] == x["pair_id"]]
         vrows.append({"pair_id": x["pair_id"], "contrast": x["contrast"],
                       "reads": "sense" if col == "sense" else "all (unstranded)",
@@ -372,6 +409,8 @@ def main() -> None:
                       "K2 A/B up": (f"{int(k2a[f'n_up_{col}'])}/{int(k2a[f'n_tested_{col}'])}, "
                                     f"{int(k2b[f'n_up_{col}'])}/{int(k2b[f'n_tested_{col}'])}")
                       if k2a is not None and k2b is not None else "",
+                      "K1 up": (f"{int(k1.iloc[0][f'n_up_{col}'])}/"
+                                f"{int(k1.iloc[0][f'n_tested_{col}'])}") if len(k1) else "",
                       "genome padj<0.05 %": float(cx["padj<0.05_%"].iloc[0]) if len(cx) else np.nan,
                       "K3 excess over flank": float(cx["K3_excess_over_flank"].iloc[0])
                       if len(cx) and "K3_excess_over_flank" in cx else np.nan,
@@ -388,10 +427,28 @@ def main() -> None:
                "median minus the median of the 25 genes on each side, and `its percentile` ranks "
                "that excess against the same statistic for every contiguous block of the same "
                "size in the genome - so a K3 rise that its whole neighbourhood shares does not "
-               "pass for a K3 effect.", "",
-               pd.DataFrame(vrows).to_markdown(index=False), ""]
+               "pass for a K3 effect. For a stranded study these three columns are computed on "
+               "the SENSE table, like the verdict they qualify; `context.tsv` keeps the -s 0 "
+               "values in its `*_s0` columns. An earlier version used -s 0 for every study.", "",
+               "`K1 up` is the functional cluster PP_3088-3110, which is not part of the K2/K3 "
+               "question. It is in the table because if all three T6SS clusters move together, "
+               "'something acting at the K2/K3 gaps' is the wrong description of the contrast.",
+               "", pd.DataFrame(vrows).to_markdown(index=False), ""]
 
     if len(fac):
+        inter_note = ""
+        for st_, sp_ in FACTORIAL.items():
+            if sp_.get("interaction") and (fac["effect"] == sp_["interaction"]["label"]).any():
+                inter_note = (
+                    f" The last block is the INTERACTION, `{sp_['interaction']['design']}`: that "
+                    f"model is the saturated four-group model and leaves the same residual "
+                    f"degrees of freedom, so the interaction is estimable after all. Its "
+                    f"coefficient is {sp_['interaction']['means']}; the baselines are forced "
+                    f"({', '.join(sp_['interaction']['baseline'])}) so the sign does not depend "
+                    f"on the order of rows in the sample sheet. Read `n_padj<0.05` beside the "
+                    f"median: an additive main effect averages over this term, so where the "
+                    f"interaction is large the main effect is not the effect in either "
+                    f"background.")
         md += ["## The crossed design, fitted as one model", "",
                "Each pairwise contrast above uses four of the eight samples and leaves two "
                "residual degrees of freedom; PyDESeq2 says so in its own log. H4 is also not an "
@@ -399,7 +456,7 @@ def main() -> None:
                "construction. Fitting all eight samples at once with the design below gives each "
                "main effect five residual degrees of freedom and separates the two variables. "
                "`genome_percentile` places the unit's median in that effect's own genome-wide "
-               "distribution.", "",
+               "distribution." + inter_note, "",
                fac.to_markdown(index=False), ""]
     if len(geno):
         g = geno.pivot_table(index=["study", "feature"], columns="group", values="CPM",

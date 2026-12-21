@@ -3,24 +3,24 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 1.63 seconds.
+... done in 0.98 seconds.
 
 Fitting dispersion trend curve...
 ... done in 0.08 seconds.
 
 Fitting MAP dispersions...
-... done in 1.69 seconds.
+... done in 1.13 seconds.
 
 Fitting LFCs...
-... done in 1.05 seconds.
+... done in 0.81 seconds.
 
 Calculating cook's distance...
-... done in 0.01 seconds.
+... done in 0.00 seconds.
 
 Replacing 0 outlier genes.
 
 Running Wald tests...
-... done in 0.45 seconds.
+... done in 0.31 seconds.
 
 Log2 fold change & Wald test p-value: turA del vs wt
                baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
@@ -38,5 +38,5 @@ PP_RS28240  3305.039886       -0.576571  0.331528 -1.739133  0.082011  0.205190
 PP_RS28245   912.950893       -0.362191  0.344873 -1.050215  0.293619  0.476205
 
 [5717 rows x 6 columns]
-[deseq2:HNS_protein_turA_main] design ~turA + plasmid; turA del vs wt; genes tested 5717 of 5719; padj<0.05: 1212; size factors {'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584771': 1.0275, 'SRX7584777': 1.1082, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
+[deseq2:HNS_protein_turA_main] design ~turA + plasmid; del_vs_wt; genes tested 5717 of 5719; padj<0.05: 1212; size factors {'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584771': 1.0275, 'SRX7584777': 1.1082, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
 [deseq2:HNS_protein_turA_main] wrote results/controls/de/de_HNS_protein_turA_main.tsv

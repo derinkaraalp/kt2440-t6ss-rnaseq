@@ -3,16 +3,16 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 1.30 seconds.
+... done in 1.07 seconds.
 
 Fitting dispersion trend curve...
 ... done in 0.08 seconds.
 
 Fitting MAP dispersions...
-... done in 1.44 seconds.
+... done in 1.23 seconds.
 
 Fitting LFCs...
-... done in 0.87 seconds.
+... done in 0.88 seconds.
 
 Calculating cook's distance...
 ... done in 0.01 seconds.
@@ -20,7 +20,7 @@ Calculating cook's distance...
 Replacing 0 outlier genes.
 
 Running Wald tests...
-... done in 0.34 seconds.
+... done in 0.31 seconds.
 
 Log2 fold change & Wald test p-value: group galETKM_A6 vs galETKM_A5+galETKM_A8
              baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
@@ -38,5 +38,5 @@ PP_RS28240  32.874630       -0.805202  0.403116 -1.997445  0.045777  0.265029
 PP_RS28245   3.879384        0.795704  0.991086  0.802860  0.422056  0.819443
 
 [5556 rows x 6 columns]
-[deseq2:L1_antisense] design ~group; group galETKM_A6 vs galETKM_A5+galETKM_A8; genes tested 5556 of 5719; padj<0.05: 563; size factors {'SRX8894563': 1.1111, 'SRX8894564': 1.3327, 'SRX8894567': 0.9343, 'SRX8894568': 0.8747, 'SRX8894565': 0.94, 'SRX8894566': 0.9264}
+[deseq2:L1_antisense] design ~group; galETKM_A6_vs_galETKM_A5+galETKM_A8; genes tested 5556 of 5719; padj<0.05: 563; size factors {'SRX8894563': 1.1111, 'SRX8894564': 1.3327, 'SRX8894567': 0.9343, 'SRX8894568': 0.8747, 'SRX8894565': 0.94, 'SRX8894566': 0.9264}
 [deseq2:L1_antisense] wrote results/controls/de/de_L1_antisense.tsv

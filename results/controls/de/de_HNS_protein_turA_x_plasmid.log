@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.95 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+Fitting MAP dispersions...
+... done in 1.21 seconds.
+
+Fitting LFCs...
+... done in 0.83 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.29 seconds.
+
+Log2 fold change & Wald test p-value, contrast vector: [0. 0. 0. 1.]
+               baseMean  log2FoldChange  ...        pvalue      padj
+Geneid                                   ...                        
+PP_RS00005  1347.589458       -0.797937  ...  4.632769e-03  0.031418
+PP_RS00010  1571.426961       -0.868516  ...  1.868058e-03  0.015822
+PP_RS00015   766.016764       -0.858698  ...  2.088188e-03  0.017327
+PP_RS00020  3607.574339       -0.997506  ...  5.587397e-04  0.006479
+PP_RS00025  1099.003550       -0.634245  ...  2.940845e-02  0.116999
+...                 ...             ...  ...           ...       ...
+PP_RS28225  7346.111210       -1.351319  ...  4.456104e-05  0.000891
+PP_RS28230  7973.480066       -1.446772  ...  2.190300e-05  0.000524
+PP_RS28235  6539.144519       -1.565161  ...  2.987530e-07  0.000016
+PP_RS28240  3305.039886       -1.076669  ...  3.127564e-02  0.122190
+PP_RS28245   912.950893       -0.723026  ...  2.054690e-01  0.405296
+
+[5717 rows x 6 columns]
+[deseq2:HNS_protein_turA_x_plasmid] design ~turA + plasmid + turA:plasmid; turA[T.del]:plasmid[T.pCAR1]; genes tested 5717 of 5719; padj<0.05: 1006; size factors {'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584771': 1.0275, 'SRX7584777': 1.1082, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
+[deseq2:HNS_protein_turA_x_plasmid] wrote results/controls/de/de_HNS_protein_turA_x_plasmid.tsv

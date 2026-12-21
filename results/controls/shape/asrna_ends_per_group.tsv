@@ -1,4 +1,4 @@
-study	group	n_fragments	hi_end_T7_%	lo_end_T7_%	both_ends_T7_%	n_minus	minus_both_%	n_plus	plus_both_%	asRNA_share_of_window
+study	group	n_fragments	hi_end_T7_%	lo_end_T7_%	both_ends_T7_%	n_minus	minus_both_%	n_plus	plus_both_%	antisense_share_of_window
 ALE	galETKM_A5	46.0	56.5	37.0	28.3	31.0	41.9	15.0	0.0	0.94
 ALE	galETKM_A6	267.0	18.3	15.4	5.3	26.0	50.0	241.0	0.4	0.15
 ALE	galETKM_A8	27.0	70.4	29.6	25.9	20.0	35.0	7.0	0.0	0.86

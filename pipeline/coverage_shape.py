@@ -471,10 +471,39 @@ def main() -> None:
             return np.nan
         return round(float(np.clip((obs - lo_) / (hi_ - lo_), 0, 1)), 2)
 
-    pe_st["asRNA_share_of_window"] = [as_fraction(v, "both") for v in pe_st["both_ends_T7_%"]]
+    pe_st["antisense_share_of_window"] = [as_fraction(v, "both") for v in pe_st["both_ends_T7_%"]]
+    # how well does the solved share reproduce the share the strand gives directly? only the
+    # stranded studies can answer, and they are the check on what the number means
+    pe_st["measured_minus_share"] = [
+        round(float(n_m / (n_m + n_p)), 2) if (n_m + n_p) else np.nan
+        for n_m, n_p in zip(pe_st["n_minus"].fillna(0), pe_st["n_plus"].fillna(0))]
+    chk = pe_st.dropna(subset=["antisense_share_of_window", "measured_minus_share"])
+    chk = chk[chk["n_minus"].fillna(0) + chk["n_plus"].fillna(0) > 0]
+    solve_err = (chk["antisense_share_of_window"] - chk["measured_minus_share"]).abs()
+    # a binomial interval on the unstranded studies' own both-end count, propagated through
+    # the mixture, so a single-digit count is not quoted as a point estimate
+    span = REF["minus"]["both"] - REF["plus"]["both"]
+    pe_st["both_ends_n"] = (pe_st["both_ends_T7_%"] / 100 * pe_st["n_fragments"]).round().astype(
+        "Int64")
+    se = np.sqrt((pe_st["both_ends_T7_%"] / 100).clip(0, 1)
+                 * (1 - (pe_st["both_ends_T7_%"] / 100).clip(0, 1))
+                 / pe_st["n_fragments"].replace(0, np.nan)) * 100
+    pe_st["share_ci95"] = [
+        f"{max(0, v - 1.96 * e / span):.2f} - {min(1, v + 1.96 * e / span):.2f}"
+        if np.isfinite(v) and np.isfinite(e) and span > 0 else ""
+        for v, e in zip(pe_st["antisense_share_of_window"], se)]
     peg = pe.groupby(["study", "group"]).apply(pooled, include_groups=False).reset_index()
-    peg["asRNA_share_of_window"] = [as_fraction(v, "both") for v in peg["both_ends_T7_%"]]
+    peg["antisense_share_of_window"] = [as_fraction(v, "both") for v in peg["both_ends_T7_%"]]
     peg.to_csv(OUT / "asrna_ends_per_group.tsv", sep="\t", index=False)
+    # per group the same solve is noise: check it against the measured minus share and say so
+    pm = peg.dropna(subset=["antisense_share_of_window"]).copy()
+    pm["measured"] = [n_m / (n_m + n_p) if (n_m + n_p) else np.nan
+                      for n_m, n_p in zip(pm["n_minus"].fillna(0), pm["n_plus"].fillna(0))]
+    pm = pm.dropna(subset=["measured"])
+    grp_rmse = float(np.sqrt(((pm["antisense_share_of_window"] - pm["measured"]) ** 2).mean())) \
+        if len(pm) else np.nan
+    grp_clipped = int(((peg["antisense_share_of_window"] == 0)
+                       | (peg["antisense_share_of_window"] == 1)).sum())
 
     # ---- figure
     fig, ax = plt.subplots(1, 2, figsize=(12, 5))
@@ -589,7 +618,7 @@ def main() -> None:
            f"326 bp gap between the two units ({K3_GAP[0]:,}-{K3_GAP[1]:,}) and about unit B as "
            "a whole, so those are measured too. Unit B is sliced from its 3\u2032 end (PP_2610) "
            "to its 5\u2032 end (PP_2624): a promoter change lifts the slices together, "
-           "read-through from the convergent neighbour decays along them.", "",
+           "read-through from the convergent neighbour decays along them. **These gains are strand-blind, and the gap is exactly where they are misleading: the window holds the 3\u2032 end of one transcript and the 5\u2032 end of the other, so a single number over it mixes the two. The same-size window moved into either neighbouring gene gains as much. For the gap, read `../gap/GAP.md`, which splits it by strand; the column here is kept only as the strand-blind view.**", "",
            pc[["study", "contrast", "gain_K3_gap_326bp", "gain_K3_unitA", "gain_K3_unitB"]
               + [c for c in pc.columns if c.startswith("gain_K3_unitB_")]]
            .to_markdown(index=False), "",
@@ -627,10 +656,24 @@ def main() -> None:
            f"time (n = {REF['minus']['n']:,}), a +-strand (tssM3 mRNA) fragment "
            f"{REF['plus']['both']} % (n = {REF['plus']['n']:,}). Scattering ends uniformly over "
            f"the window would give {c_both:.2f} %, but that is not the question - the question "
-           "is how much of the window is the small RNA rather than mRNA passing through, and "
-           "`asRNA_share_of_window` solves the two-component mixture for it.", "",
+           "is how much of the window is small RNA rather than mRNA passing through, and "
+           "`antisense_share_of_window` solves the two-component mixture.", "",
+           "**What the solved number actually is.** It is the ANTISENSE share of the window, not "
+           "the share that is T7's RNA. The two would be the same only if every minus-strand "
+           "fragment there were that RNA, and the stranded studies say they are not: against the "
+           "minus share their own strand gives directly, the solve is off by a mean of "
+           f"{solve_err.mean():.2f} (max {solve_err.max():.2f}, n = {len(chk)}). The minus-strand "
+           "reference pool is itself a mixture of intact antisense RNA and other antisense, so "
+           "the number is an upper bound on how much of the window is T7's molecule.", "",
+           "**Read the interval, not the point.** The unstranded study rests on a handful of "
+           "both-end hits, so a 95 % binomial interval on that count is carried through the "
+           "mixture into `share_ci95`.", "",
            pe_st.to_markdown(index=False), "",
            "Per sample: `asrna_ends.tsv`; per group: `asrna_ends_per_group.tsv`.", "",
+           f"**`asrna_ends_per_group.tsv` should not be read as an estimate.** Per group the "
+           f"same solve has RMSE {grp_rmse:.2f} against the directly measured minus share over "
+           f"the {len(pm)} stranded groups, and {grp_clipped} of {len(peg)} rows are clipped at "
+           f"0 or 1. Only the per-study table above carries enough fragments.", "",
            "Tables: `per_sample.tsv`, `per_group.tsv`, `per_contrast.tsv`, `asrna_ends.tsv`. "
            "Figure: `calibration.png`.", ""]
     (OUT / "SHAPE.md").write_text("\n".join(md))

@@ -219,8 +219,29 @@ both, T9's ALE1 was a cross-study artefact.
 - What this leaves of "both units up" and of the internal-promoter idea.
 - Anything skipped, failed or uncertain.
 
-**Result** (`results/controls/`: SUMMARY.md, NOTES.md, shape/SHAPE.md, ceiling/CEILING.md). The
-two halves answer opposite ways, so the decision rule above has no single branch for them.
+**Result** (`results/controls/`: SUMMARY.md, NOTES.md, gap/GAP.md, shape/SHAPE.md,
+ceiling/CEILING.md). The two halves answer opposite ways, so the decision rule above has no
+single branch for them.
+
+**Revised 2026-12-21 after an adversarial check** (4 agents over the tables, the ALE half, the
+new tools and completeness). Four claims in the first write-up were wrong or overstated and are
+corrected in `results/controls/NOTES.md` section 5; two pipeline bugs were found and fixed. What
+changed in substance:
+- Three ALE contrasts were missing and are now run. **L4** (galETKM_A5+A8 vs xylD, i.e. the
+  background with A6 taken out) is flat at K2/K3, which closes L2 and L3: neither was evidence
+  independent of A6. **L5** (A5 vs A8) and **L6** (xylD_A1 vs A2+A3) are the matching placebos
+  and are flat at K2/K3 while moving 33.2 % and 11.6 % of the genome.
+- **The gap argument was replaced by a direct measurement.** `pipeline/gap_promoter.py` profiles
+  both gaps by strand: in A6, minus-strand coverage is confined to the K3 gap's left third and
+  plus-strand coverage to its right third, turning over at 3,001,024 and 3,001,314. K2's 274 bp
+  gap repeats it in the same samples (4,601,904 and 4,602,144).
+- **Unit B's promoter is salt-inducible in a wild type.** GSE85475 NaCl reaches K3 unit B 0.689
+  x the median gene at 0.82 sense share (A6: 0.708 at 0.81) and turns over at the same position;
+  GSE322955 NaCl repeats it. What distinguishes A6 is **unit A**, not unit B.
+- **K1 is now in every table.** It rises in L1 too (+3.80, 18/22), so A6 is a trans-acting
+  change, not "an activation at the K3 gap". L6 lifts K1 while leaving K2/K3 flat.
+- The HNS ceiling test was broken (two different denominators) and is rebuilt; the interaction
+  term, said to be unresolvable, is estimable and is a trend (+0.84 on K3 unit B, 1/15 genes).
 
 - **ALE: survives, and larger than T9 could see.** In L1 — A6 against its own sister lineages,
   same engineered background, same batch — every one of the 18 K3 genes is significantly up on
@@ -306,10 +327,22 @@ two halves answer opposite ways, so the decision rule above has no single branch
   (SRX7584767, 7584769, 7584778, 7584780, ~3.6 GB) make a second, independent 2x2. The 14
   stationary-phase runs replicate the whole design. Still unstranded, so strand stays out of
   reach whatever is added.
-- **T12 — why does the A6 lineage switch K2 and K3 on?** The RNA-seq says it happened and says
-  where (the 326 bp divergent gap gains more than either unit). It cannot say why. If the study
-  published genome sequences of the evolved lineages, a variant in or near that gap, or in a
-  regulator, would be the thing to look for; otherwise this is a wet-lab question.
+- **T12 — why does the A6 lineage switch K2 and K3 on?** The RNA-seq says it happened and
+  (since 2026-12-21) says where: two divergent promoters inside the 326 bp gap, measured by
+  strand, with the same architecture at K2's 274 bp gap. It cannot say why, and no structural
+  evidence is reachable from these BAMs (bowtie2 ran end-to-end, so there are no soft clips).
+  A6 also lifts K1 and several unrelated loci, so a trans-acting regulatory change is the
+  hypothesis. First step, and cheap: one ENA query for whether PRJNA655507 carries DNA-seq runs
+  for the evolved lineages. If it does, a variant in or near either gap, or in a shared
+  regulator, is directly testable; otherwise this is a wet-lab question.
+- **T13 — the salt induction of K3 unit B.** New, and the most promising lead in the project:
+  unit B fires from its own promoter in WILD-TYPE KT2440 under NaCl, in two independent studies
+  (GSE85475 7 and 60 min, GSE322955 glucose +/- NaCl), reaching the level the evolved A6 lineage
+  reaches. K3 is therefore not silent, only uninduced under the conditions everyone has looked
+  at. Worth doing: (a) ask ENA whether GSE85475's BioProject holds further time points or
+  stresses beyond the nine runs processed (single-end, ~0.3-0.5 GB per run) and build an
+  induction curve; (b) check whether unit A moves at any of them; (c) the same osmotic
+  comparison in the other stranded studies already on disk. `results/controls/gap/`.
 
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts

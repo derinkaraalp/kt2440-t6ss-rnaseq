@@ -3,21 +3,21 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 0.73 seconds.
+... done in 1.05 seconds.
 
 Fitting dispersion trend curve...
-... done in 0.07 seconds.
+... done in 0.09 seconds.
 
 /opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
   self.fit_dispersion_prior()
 Fitting MAP dispersions...
-... done in 0.94 seconds.
+... done in 1.07 seconds.
 
 Fitting LFCs...
-... done in 0.53 seconds.
+... done in 0.70 seconds.
 
 Calculating cook's distance...
-... done in 0.00 seconds.
+... done in 0.01 seconds.
 
 Replacing 0 outlier genes.
 
@@ -40,5 +40,5 @@ PP_RS28240  3532.336236       -1.163135  ...  7.739688e-15  3.014834e-13
 PP_RS28245  1024.335536       -0.771511  ...  3.618541e-07  3.115783e-06
 
 [5683 rows x 6 columns]
-[deseq2:H1_allQ10] design ~group; group turA_pCAR1 vs WT_pCAR1; genes tested 5683 of 5719; padj<0.05: 2420; size factors {'SRX7584771': 0.8355, 'SRX7584777': 0.8706, 'SRX7584773': 1.1459, 'SRX7584775': 1.2236}
+[deseq2:H1_allQ10] design ~group; turA_pCAR1_vs_WT_pCAR1; genes tested 5683 of 5719; padj<0.05: 2420; size factors {'SRX7584771': 0.8355, 'SRX7584777': 0.8706, 'SRX7584773': 1.1459, 'SRX7584775': 1.2236}
 [deseq2:H1_allQ10] wrote results/controls/de/de_H1_allQ10.tsv

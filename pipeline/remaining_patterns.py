@@ -112,11 +112,19 @@ def merged_counts(studies: dict, label: str, q10: bool = False, work: Path = WOR
 
 def run_deseq(counts: Path, sheet: Path, label: str, ref: str, alt: str,
                out: Path = OUT, design: str | None = None,
-               contrast: str | None = None) -> pd.DataFrame:
-    """One DESeq2 run, cached on its output file. `design`/`contrast` are only for a sample sheet
-    that carries more than one factor (T10's crossed HNS design); left out, this is the two-group
-    model used everywhere else."""
+               contrast: str | None = None, coef: str | None = None,
+               baseline: list[str] | None = None) -> pd.DataFrame:
+    """One DESeq2 run, cached on its output file. `design`/`contrast`/`coef` are only for a
+    sample sheet that carries more than one factor (T10's crossed HNS design); left out, this is
+    the two-group model used everywhere else. `coef` tests one design-matrix coefficient by name,
+    which is the only way to test an interaction term.
+
+    The cache is on the output file alone: if the count table or the sample sheet changes, delete
+    the stale de_<label>.tsv (or the whole de/ directory) to force a refit."""
     dest = out / "de" / f"de_{label}.tsv"
+    if dest.exists() and (dest.stat().st_mtime < counts.stat().st_mtime
+                          or dest.stat().st_mtime < sheet.stat().st_mtime):
+        dest.unlink()                 # the inputs moved under it; refit rather than reuse
     if not dest.exists():
         (out / "de").mkdir(parents=True, exist_ok=True)
         cmd = [sys.executable, "pipeline/deseq2.py", "--counts", str(counts),
@@ -126,6 +134,10 @@ def run_deseq(counts: Path, sheet: Path, label: str, ref: str, alt: str,
             cmd += ["--design", design]
         if contrast:
             cmd += ["--contrast", contrast]
+        if coef:
+            cmd += ["--coef", coef]
+        for b_ in (baseline or []):
+            cmd += ["--baseline", b_]
         with open(out / "de" / f"de_{label}.log", "w") as log:
             subprocess.run(cmd, check=True, stdout=log, stderr=subprocess.STDOUT)
     return pd.read_csv(dest, sep="\t", index_col=0, low_memory=False)

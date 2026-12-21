@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.96 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.05 seconds.
+
+Fitting LFCs...
+... done in 0.75 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.34 seconds.
+
+Log2 fold change & Wald test p-value: group galETKM_A5 vs galETKM_A8
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  2073.158854       -0.239201  ...  3.456278e-02  9.355599e-02
+PP_RS00010  1321.817935       -0.425224  ...  6.116935e-04  2.965520e-03
+PP_RS00015   914.675798       -0.490419  ...  3.619939e-04  1.893932e-03
+PP_RS00020  4808.386481       -0.562398  ...  1.750020e-07  1.761321e-06
+PP_RS00025   506.863633        0.273783  ...  7.553289e-02  1.730359e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  5372.957628       -1.175832  ...  1.078114e-28  1.046177e-26
+PP_RS28230  6119.821687       -0.803737  ...  2.748051e-13  5.721954e-12
+PP_RS28235  4805.270627       -0.507608  ...  9.495891e-06  6.849561e-05
+PP_RS28240  6322.986916       -0.557720  ...  4.053080e-07  3.810784e-06
+PP_RS28245  1798.231380        0.554485  ...  1.604347e-06  1.370624e-05
+
+[5696 rows x 6 columns]
+[deseq2:L5_s0] design ~group; galETKM_A5_vs_galETKM_A8; genes tested 5696 of 5719; padj<0.05: 1633; size factors {'SRX8894567': 0.9462, 'SRX8894568': 0.91, 'SRX8894563': 0.9902, 'SRX8894564': 1.1856}
+[deseq2:L5_s0] wrote results/controls/de/de_L5_s0.tsv

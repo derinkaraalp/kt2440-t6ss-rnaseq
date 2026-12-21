@@ -3,24 +3,24 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 1.36 seconds.
+... done in 1.00 seconds.
 
 Fitting dispersion trend curve...
-... done in 0.10 seconds.
+... done in 0.09 seconds.
 
 Fitting MAP dispersions...
-... done in 1.76 seconds.
+... done in 1.14 seconds.
 
 Fitting LFCs...
-... done in 0.99 seconds.
+... done in 0.67 seconds.
 
 Calculating cook's distance...
-... done in 0.01 seconds.
+... done in 0.00 seconds.
 
 Replacing 0 outlier genes.
 
 Running Wald tests...
-... done in 0.35 seconds.
+... done in 0.26 seconds.
 
 Log2 fold change & Wald test p-value: plasmid pCAR1 vs none
                baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
@@ -38,5 +38,5 @@ PP_RS28240  3305.039886       -0.492921  0.331533 -1.486792  0.137070  0.205731
 PP_RS28245   912.950893       -0.305392  0.344878 -0.885508  0.375883  0.470533
 
 [5717 rows x 6 columns]
-[deseq2:HNS_protein_plasmid_main] design ~turA + plasmid; plasmid pCAR1 vs none; genes tested 5717 of 5719; padj<0.05: 2871; size factors {'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584771': 1.0275, 'SRX7584777': 1.1082, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
+[deseq2:HNS_protein_plasmid_main] design ~turA + plasmid; pCAR1_vs_none; genes tested 5717 of 5719; padj<0.05: 2871; size factors {'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584771': 1.0275, 'SRX7584777': 1.1082, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
 [deseq2:HNS_protein_plasmid_main] wrote results/controls/de/de_HNS_protein_plasmid_main.tsv

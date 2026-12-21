@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.95 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.15 seconds.
+
+Fitting LFCs...
+... done in 0.75 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.27 seconds.
+
+Log2 fold change & Wald test p-value: group galETKM_A5 vs galETKM_A8
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  2039.438947       -0.213499  ...  4.901549e-02  1.241975e-01
+PP_RS00010  1310.132294       -0.389021  ...  1.317323e-03  5.725993e-03
+PP_RS00015   896.878336       -0.461332  ...  7.360712e-04  3.429408e-03
+PP_RS00020  4734.828784       -0.535299  ...  1.584390e-07  1.488094e-06
+PP_RS00025   489.304569        0.298896  ...  5.426141e-02  1.341064e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  5328.160540       -1.142772  ...  1.279952e-30  1.173142e-28
+PP_RS28230  6088.965932       -0.767805  ...  8.133855e-14  1.607419e-12
+PP_RS28235  4788.701434       -0.470992  ...  3.044228e-05  1.919705e-04
+PP_RS28240  6269.182680       -0.525178  ...  4.132137e-07  3.630817e-06
+PP_RS28245  1786.904803        0.597991  ...  1.140488e-07  1.096353e-06
+
+[5645 rows x 6 columns]
+[deseq2:L5_senseQ10] design ~group; galETKM_A5_vs_galETKM_A8; genes tested 5645 of 5719; padj<0.05: 1713; size factors {'SRX8894567': 0.9643, 'SRX8894568': 0.9159, 'SRX8894563': 0.984, 'SRX8894564': 1.1604}
+[deseq2:L5_senseQ10] wrote results/controls/de/de_L5_senseQ10.tsv

@@ -3,18 +3,18 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 0.99 seconds.
+... done in 0.91 seconds.
 
 Fitting dispersion trend curve...
-... done in 0.10 seconds.
+... done in 0.09 seconds.
 
 /opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
   self.fit_dispersion_prior()
 Fitting MAP dispersions...
-... done in 0.96 seconds.
+... done in 1.36 seconds.
 
 Fitting LFCs...
-... done in 0.62 seconds.
+... done in 0.84 seconds.
 
 Calculating cook's distance...
 ... done in 0.00 seconds.
@@ -22,7 +22,7 @@ Calculating cook's distance...
 Replacing 0 outlier genes.
 
 Running Wald tests...
-... done in 0.26 seconds.
+... done in 0.30 seconds.
 
 Log2 fold change & Wald test p-value: group WT_pCAR1 vs WT_noplasmid
                baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
@@ -40,5 +40,5 @@ PP_RS28240  3802.173166        0.080088  0.237490  0.337229  0.735945  0.854689
 PP_RS28245  1002.758446        0.090460  0.264192  0.342402  0.732048  0.852955
 
 [5679 rows x 6 columns]
-[deseq2:H3_allQ10] design ~group; group WT_pCAR1 vs WT_noplasmid; genes tested 5679 of 5719; padj<0.05: 1131; size factors {'SRX7584765': 0.9274, 'SRX7584787': 0.9489, 'SRX7584771': 1.0149, 'SRX7584777': 1.1181}
+[deseq2:H3_allQ10] design ~group; WT_pCAR1_vs_WT_noplasmid; genes tested 5679 of 5719; padj<0.05: 1131; size factors {'SRX7584765': 0.9274, 'SRX7584787': 0.9489, 'SRX7584771': 1.0149, 'SRX7584777': 1.1181}
 [deseq2:H3_allQ10] wrote results/controls/de/de_H3_allQ10.tsv
