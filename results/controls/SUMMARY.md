@@ -187,4 +187,4 @@ The two are 99.4 % identical at protein level and 516 bp each, so reads multi-ma
 - H3: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape/SHAPE.md` and the level bound in `ceiling/CEILING.md`.
 - H4: HNS_protein is unstranded (-s 0); the -s 0 column is all reads on both strands. See the coverage-shape test in `shape/SHAPE.md` and the level bound in `ceiling/CEILING.md`.
 
-Tables: `per_gene.tsv` (all 18 K3 genes, all 15 K2 genes, PP_2628), `per_unit.tsv`, `context.tsv`, `factorial.tsv`, `genotype.tsv`, `qc.tsv`; DESeq2 per contrast and per main effect: `de/`. Strand-blind tests: `shape/SHAPE.md`, `ceiling/CEILING.md`. Interpretation: `NOTES.md`.
+Tables: `per_gene.tsv` (all 18 K3 genes, all 15 K2 genes, PP_2628), `per_unit.tsv`, `context.tsv`, `factorial.tsv`, `genotype.tsv`, `qc.tsv`; DESeq2 per contrast and per main effect: `de/`. Strand-blind tests: `shape/SHAPE.md`, `ceiling/CEILING.md` (figure: `ceiling/levels.png`, where each cluster sits per lineage and arm). Interpretation: `NOTES.md`.

@@ -435,7 +435,8 @@ def main() -> None:
         md += ["## Notes", ""] + [f"- {n}" for n in dict.fromkeys(notes)] + [""]
     md += ["Tables: `per_gene.tsv` (all 18 K3 genes, all 15 K2 genes, PP_2628), `per_unit.tsv`, "
            "`context.tsv`, `factorial.tsv`, `genotype.tsv`, `qc.tsv`; DESeq2 per contrast and "
-           "per main effect: `de/`. Strand-blind tests: `shape/SHAPE.md`, `ceiling/CEILING.md`. "
+           "per main effect: `de/`. Strand-blind tests: `shape/SHAPE.md`, `ceiling/CEILING.md` "
+           "(figure: `ceiling/levels.png`, where each cluster sits per lineage and arm). "
            "Interpretation: `NOTES.md`.", ""]
     (OUT / "SUMMARY.md").write_text("\n".join(md))
     print(f"[T10] {len(pg)} gene rows, {len(pu)} unit rows, {len(qc)} QC rows -> {OUT}/SUMMARY.md")
