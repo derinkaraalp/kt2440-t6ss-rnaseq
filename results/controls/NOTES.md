@@ -346,9 +346,13 @@ in both arms of a contrast without complaint (it now refuses).
 - **The F-numbers in the ALE titles** (galETKM F85/F90/F92 against xylD F10/F11/F14) are
   unexplained in ENA's metadata. L4 makes this moot for the K3 question, but it still means L2
   and L3 compare lineages at different points of their evolution.
-- **No DNA evidence.** Whether PRJNA655507 carries DNA-seq runs for the evolved lineages was not
-  checked; if it does, a variant in or near either gap, or in a shared regulator, is directly
-  testable and would answer T12. One ENA query would say.
+- **No DNA evidence, and none to be had from this BioProject.** Checked in this pass: ENA
+  returns 14 runs for PRJNA655507, all `library_strategy=RNA-Seq`, and querying its 14
+  BioSamples across all studies returns the same 14 runs and nothing else. So the variant that
+  would explain A6 cannot be found in public data for these isolates; T12 needs either the
+  authors' unpublished sequencing or new DNA from the strains, which the Sevilla lab does not
+  hold. What RNA-seq alone could still add is a shared-regulator search (which other operons
+  move with K2/K3 across the seven lineages); that costs nothing and is in T12 now.
 - **Contamination of A6 by an unsequenced library cannot be excluded from these data alone.**
   The genes 40–50× *down* in A6 against both sisters argue strongly against it — added RNA
   cannot lower a gene — and the galETKM background markers are intact, but a run manifest for

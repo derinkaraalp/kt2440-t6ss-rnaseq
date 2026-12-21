@@ -332,9 +332,11 @@ changed in substance:
   strand, with the same architecture at K2's 274 bp gap. It cannot say why, and no structural
   evidence is reachable from these BAMs (bowtie2 ran end-to-end, so there are no soft clips).
   A6 also lifts K1 and several unrelated loci, so a trans-acting regulatory change is the
-  hypothesis. First step, and cheap: one ENA query for whether PRJNA655507 carries DNA-seq runs
-  for the evolved lineages. If it does, a variant in or near either gap, or in a shared
-  regulator, is directly testable; otherwise this is a wet-lab question.
+  hypothesis. The ENA query was run on 2026-12-21 and closes the cheap route: PRJNA655507 holds
+  14 runs, all RNA-Seq, and its 14 BioSamples carry no runs in any other study, so no public DNA
+  exists for these isolates. A variant is therefore a wet-lab question (or a request to the
+  authors). What is still free: search the seven lineages for operons whose expression tracks
+  K2/K3 across them, which would name candidate regulators without any new data.
 - **T13 — the salt induction of K3 unit B.** New, and the most promising lead in the project:
   unit B fires from its own promoter in WILD-TYPE KT2440 under NaCl, in two independent studies
   (GSE85475 7 and 60 min, GSE322955 glucose +/- NaCl), reaching the level the evolved A6 lineage
