@@ -25,10 +25,19 @@ Usage: /opt/t6ss-venv/bin/python pipeline/antisense_ceiling.py      (from the re
 """
 from pathlib import Path
 
+import matplotlib
 import numpy as np
 import pandas as pd
 
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.ticker import LogLocator, NullFormatter  # noqa: E402
+
 OUT = Path("results/controls/ceiling")
+SERIES = {"sense": "#257de0", "antisense": "#f47230"}   # dataviz reference palette, slots 1 and 2
+# the figure is about these two studies: the matched ALE lineages and the unstranded HNS arms
+FIG_STUDIES = ["ALE", "HNS_protein"]
 SETS = {                       # name -> (first PP_ number, last PP_ number, strand)
     "K3 unit A (PP_2625-2627)": (2625, 2627, "+"),
     "K3 unit B (PP_2610-2624)": (2610, 2624, "-"),
@@ -229,6 +238,59 @@ def main() -> None:
            f"ceiling, because their antisense level cannot be read: "
            f"{', '.join(dropped) if dropped else 'none'}.", "",
            "Tables: `per_sample.tsv`, `per_set.tsv`.", ""]
+    # ---- figure: where each cluster sits, lineage by lineage
+    fig_sets = ["K3 unit A (PP_2625-2627)", "K3 unit B (PP_2610-2624)",
+                "K2 unit A (PP_4071-4073)", "K2 unit B (PP_4074-4085)"]
+    sub = ps[ps["study"].isin(FIG_STUDIES) & ps["set"].isin(fig_sets)]
+    if len(sub):
+        g = sub.groupby(["study", "group", "set"], as_index=False)[
+            ["level_sense", "level_antisense", "level_all"]].mean()
+        groups = [(st, gr) for st in FIG_STUDIES
+                  for gr in sorted(g.loc[g["study"] == st, "group"].dropna().unique())]
+        fig, axes = plt.subplots(1, len(fig_sets), figsize=(14, 0.34 * len(groups) + 2.9),
+                                 sharey=True)
+        y = np.arange(len(groups))
+        for ax, name in zip(np.atleast_1d(axes), fig_sets):
+            t = g[g["set"] == name].set_index(["study", "group"])
+            se = [t["level_sense"].get(k, np.nan) for k in groups]
+            an = [t["level_antisense"].get(k, np.nan) for k in groups]
+            al = [t["level_all"].get(k, np.nan) for k in groups]
+            ax.barh(y - 0.2, se, 0.36, color=SERIES["sense"], label="sense")
+            ax.barh(y + 0.2, an, 0.36, color=SERIES["antisense"], label="antisense")
+            # the unstranded arms have no split: show the one number they do have
+            for i, (v, s_) in enumerate(zip(al, se)):
+                if np.isnan(s_) and not np.isnan(v):
+                    ax.barh(y[i], v, 0.72, color="#9aa4ad")
+            ceil = pset.loc[pset["set"] == name, "antisense_ceiling"]
+            cv = float(ceil.iloc[0]) if len(ceil) else np.nan
+            if np.isfinite(cv):
+                ax.axvline(cv, color=SERIES["antisense"], lw=1, ls="--")
+            ax.set_xscale("log")
+            vals = [v for v in se + an + al + [cv] if np.isfinite(v) and v > 0]
+            ax.set_xlim(min(vals) / 2.2, max(vals) * 1.7)
+            ax.xaxis.set_major_locator(LogLocator(base=10.0))
+            ax.xaxis.set_minor_formatter(NullFormatter())
+            ax.tick_params(axis="x", labelsize=8)
+            ax.set_title(name.split(" (")[0], fontsize=10)
+            ax.grid(axis="x", lw=0.4, alpha=0.4)
+            ax.set_axisbelow(True)
+        np.atleast_1d(axes)[0].set_yticks(y)
+        np.atleast_1d(axes)[0].set_yticklabels([f"{st} {gr}" for st, gr in groups], fontsize=8)
+        np.atleast_1d(axes)[0].invert_yaxis()
+        fig.legend(handles=[Patch(color=SERIES["sense"], label="sense"),
+                            Patch(color=SERIES["antisense"], label="antisense"),
+                            Patch(color="#9aa4ad", label="unstranded (both strands)"),
+                            plt.Line2D([], [], color=SERIES["antisense"], ls="--",
+                                       label="antisense-only ceiling")],
+                   fontsize=8, frameon=False, ncol=4, loc="lower center",
+                   bbox_to_anchor=(0.5, 0.0))
+        fig.suptitle("Where each cluster sits, as a multiple of that sample's median gene "
+                     "(log scale)", fontsize=10)
+        fig.tight_layout(rect=(0, 0.06, 1, 0.95))
+        fig.savefig(OUT / "levels.png", dpi=160)
+        plt.close(fig)
+        md += ["Figure: `levels.png`.", ""]
+
     (OUT / "CEILING.md").write_text("\n".join(md))
     print(f"[ceiling] {len(ps)} sample-set rows, {len(pset)} sets -> {OUT}/CEILING.md")
     print(pset.to_string(index=False))

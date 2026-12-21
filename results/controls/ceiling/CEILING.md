@@ -133,3 +133,5 @@ And the measured sense share of the same sets:
 - Samples whose own wrong-strand share is above 0.25 are left out of the ceiling, because their antisense level cannot be read: SRX2012748.
 
 Tables: `per_sample.tsv`, `per_set.tsv`.
+
+Figure: `levels.png`.
