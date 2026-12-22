@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.97 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.34 seconds.
+
+Fitting LFCs...
+... done in 0.76 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.28 seconds.
+
+Log2 fold change & Wald test p-value: group M9_glucose_H2O2 vs M9_glucose_woTE
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   275.688657       -0.350911  0.215427 -1.628908  0.103332  0.265612
+PP_RS00010   422.548228       -0.092434  0.195499 -0.472810  0.636348  0.806074
+PP_RS00015   439.925567       -0.536126  0.205391 -2.610269  0.009047  0.042114
+PP_RS00020   763.184852       -0.236611  0.176301 -1.342084  0.179569  0.383331
+PP_RS00025   221.340716       -0.114998  0.222956 -0.515789  0.606002  0.785423
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225   962.870231       -0.249723  0.204446 -1.221460  0.221912  0.438697
+PP_RS28230   914.136618       -0.525414  0.180372 -2.912955  0.003580  0.019441
+PP_RS28235  1207.509177       -0.781967  0.201530 -3.880159  0.000104  0.000883
+PP_RS28240   855.539694       -0.618523  0.175053 -3.533342  0.000410  0.003065
+PP_RS28245   346.898016       -0.614777  0.205456 -2.992254  0.002769  0.015713
+
+[5574 rows x 6 columns]
+[deseq2:S12] design ~group; M9_glucose_H2O2_vs_M9_glucose_woTE; genes tested 5574 of 5719; padj<0.05: 1102; size factors {'SRX32368498': 1.1531, 'SRX32368499': 1.9379, 'SRX32368488': 0.6181, 'SRX32368489': 0.7357}
+[deseq2:S12] wrote results/stress_panel/de/de_S12.tsv

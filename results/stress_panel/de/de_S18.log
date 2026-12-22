@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.01 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.11 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.34 seconds.
+
+Fitting LFCs...
+... done in 0.75 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.32 seconds.
+
+Log2 fold change & Wald test p-value: group M9_mixed_carbon vs M9_glucose
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   650.498372        0.142010  0.246116  0.577004  0.563937  0.998269
+PP_RS00010   839.928054       -0.000521  0.240898 -0.002163  0.998274  0.998922
+PP_RS00015   917.419092        0.030674  0.236020  0.129964  0.896595  0.998269
+PP_RS00020  1617.879977        0.010652  0.244550  0.043557  0.965258  0.998269
+PP_RS00025   254.858911       -0.082683  0.271976 -0.304009  0.761121  0.998269
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  5205.084177        0.088755  0.237881  0.373106  0.709070  0.998269
+PP_RS28230  4744.136943        0.183825  0.246645  0.745303  0.456088  0.998269
+PP_RS28235  5563.046350        0.157199  0.235943  0.666260  0.505245  0.998269
+PP_RS28240  2483.513556       -0.016051  0.243306 -0.065971  0.947401  0.998269
+PP_RS28245   760.435412        0.019641  0.260532  0.075389  0.939905  0.998269
+
+[5605 rows x 6 columns]
+[deseq2:S18] design ~group; M9_mixed_carbon_vs_M9_glucose; genes tested 5605 of 5719; padj<0.05: 146; size factors {'SRX32368478': 0.9691, 'SRX32368479': 0.5314, 'SRX32368480': 1.2624, 'SRX32368481': 1.5728}
+[deseq2:S18] wrote results/stress_panel/de/de_S18.tsv

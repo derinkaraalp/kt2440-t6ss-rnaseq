@@ -3,24 +3,24 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 3.52 seconds.
+... done in 1.70 seconds.
 
 Fitting dispersion trend curve...
-... done in 0.53 seconds.
+... done in 0.19 seconds.
 
 Fitting MAP dispersions...
-... done in 3.85 seconds.
+... done in 1.64 seconds.
 
 Fitting LFCs...
-... done in 2.39 seconds.
+... done in 1.07 seconds.
 
 Calculating cook's distance...
-... done in 0.02 seconds.
+... done in 0.01 seconds.
 
 Replacing 0 outlier genes.
 
 Running Wald tests...
-... done in 0.74 seconds.
+... done in 0.35 seconds.
 
 Log2 fold change & Wald test p-value: group IP_60min vs WT_control_0min
                baseMean  log2FoldChange     lfcSE      stat    pvalue      padj

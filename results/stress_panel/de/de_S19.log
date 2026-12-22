@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.94 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.06 seconds.
+
+Fitting LFCs...
+... done in 0.67 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.30 seconds.
+
+Log2 fold change & Wald test p-value: group CAMHB vs M9_glucose
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   499.155777        0.333456  ...  2.088036e-01  4.188622e-01
+PP_RS00010   558.015171       -0.216651  ...  4.235122e-01  6.437291e-01
+PP_RS00015   803.793268        0.565893  ...  2.672435e-02  9.140521e-02
+PP_RS00020  1454.241427        0.610387  ...  1.285761e-02  5.084977e-02
+PP_RS00025   174.872644       -0.202029  ...  4.969288e-01  7.037991e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  4073.023468        0.335045  ...  1.742895e-01  3.699771e-01
+PP_RS28230  3707.556334        0.419778  ...  8.738718e-02  2.281124e-01
+PP_RS28235  4596.059795        0.533353  ...  2.787444e-02  9.459571e-02
+PP_RS28240  1637.766898       -0.257346  ...  2.911989e-01  5.159609e-01
+PP_RS28245   362.341468       -1.538261  ...  4.858892e-08  6.338698e-07
+
+[5548 rows x 6 columns]
+[deseq2:S19] design ~group; CAMHB_vs_M9_glucose; genes tested 5548 of 5719; padj<0.05: 1373; size factors {'SRX32368478': 1.3587, 'SRX32368479': 0.7434, 'SRX32368482': 1.0351, 'SRX32368483': 0.9844}
+[deseq2:S19] wrote results/stress_panel/de/de_S19.tsv

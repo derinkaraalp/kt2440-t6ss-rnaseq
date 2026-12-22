@@ -196,6 +196,11 @@ def verdict_of(level: float, lower: float, pct: float, raw_cond: float,
     if r1 and r2 and r3:
         return "INDUCED"
     if not (r1 or r2 or r3):
+        # Distinguish the three rules all saying no from rules 2-3 never having been asked.
+        # DESeq2 drops tssB3 when the control group carries almost no reads on it, and then
+        # only the level rule - the pre-registration's primary one - actually ran.
+        if not (np.isfinite(lower) or np.isfinite(pct)):
+            return "not induced (level only; log2FC not estimable)"
         return "not induced"
     passed = [n for n, ok in (("level", r1), ("lower bound", r2), ("percentile", r3)) if ok]
     return "mixed (" + ", ".join(passed) + " only)"
@@ -347,11 +352,16 @@ def main() -> None:
             row["tssB3 lfc_lower95"] = round(lfc - 1.96 * se, 3) if np.isfinite(se) else np.nan
             row["tssB3 padj"] = float(r.get("padj", np.nan))
             tested = de["log2FoldChange"].dropna()
+            # With lfc NaN - DESeq2 filtered tssB3 out, which happens when the control group
+            # has almost no reads on it - every `tested <= lfc` is False and the percentile
+            # would come out 0.00, asserting that tssB3 ranks below every gene in the contrast.
+            # It was not ranked at all. Leave it, and the margin, unmeasured.
             row["tssB3 lfc_percentile"] = round(float((tested <= lfc).mean() * 100), 2) \
-                if len(tested) else np.nan
+                if len(tested) and np.isfinite(lfc) else np.nan
             # a 0.1-unit pass of rule 3 and a 2-unit pass are not the same evidence
             row["tssB3 lfc_margin_over_p99"] = round(
-                float(lfc - np.percentile(tested, LFC_PERCENTILE)), 3) if len(tested) else np.nan
+                float(lfc - np.percentile(tested, LFC_PERCENTILE)), 3) \
+                if len(tested) and np.isfinite(lfc) else np.nan
             row["n_genes_at_or_above_p99"] = int((tested >= np.percentile(
                 tested, LFC_PERCENTILE)).sum()) if len(tested) else 0
             row["genes_padj<0.05_%"] = round(float((de["padj"] < 0.05).sum()

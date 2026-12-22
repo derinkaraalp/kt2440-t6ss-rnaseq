@@ -156,3 +156,65 @@
 ||                                                                            ||
 || Process BAM file SRX32368492.bam...                                        ||
 ||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 7950257                                              ||
+||    Successfully assigned alignments : 2222876 (28.0%)                      ||
+||    Running time : 0.18 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368493.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 10053722                                             ||
+||    Successfully assigned alignments : 3936842 (39.2%)                      ||
+||    Running time : 0.23 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368494.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5510836                                              ||
+||    Successfully assigned alignments : 1956409 (35.5%)                      ||
+||    Running time : 0.09 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368495.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 7294934                                              ||
+||    Successfully assigned alignments : 4228103 (58.0%)                      ||
+||    Running time : 0.12 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368496.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5825287                                              ||
+||    Successfully assigned alignments : 1321445 (22.7%)                      ||
+||    Running time : 0.11 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368497.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6314742                                              ||
+||    Successfully assigned alignments : 3904261 (61.8%)                      ||
+||    Running time : 0.09 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368498.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5895876                                              ||
+||    Successfully assigned alignments : 3189141 (54.1%)                      ||
+||    Running time : 0.09 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX32368499.bam...                                        ||
+||    Strand specific : reversely stranded                                    ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 9532633                                              ||
+||    Successfully assigned alignments : 5144083 (54.0%)                      ||
+||    Running time : 0.17 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "results/GSE322955/count  ||
+|| s/fc_s2_Q10.txt.summary"                                                   ||
+||                                                                            ||
+\\============================================================================//
+

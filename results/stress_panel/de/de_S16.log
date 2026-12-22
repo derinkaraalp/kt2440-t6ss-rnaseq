@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.10 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.20 seconds.
+
+Fitting LFCs...
+... done in 0.82 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.32 seconds.
+
+Log2 fold change & Wald test p-value: group NF_M9_glucose vs M9_glucose_woTE
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   410.591339        0.607618  ...  2.909544e-03  7.724197e-03
+PP_RS00010   589.660888        0.657689  ...  4.563577e-04  1.381184e-03
+PP_RS00015   605.902426        0.280341  ...  1.383894e-01  2.288698e-01
+PP_RS00020  1099.003846        0.616864  ...  6.474552e-04  1.917326e-03
+PP_RS00025   187.782831       -0.825804  ...  7.124320e-04  2.093550e-03
+...                 ...             ...  ...           ...           ...
+PP_RS28225  2719.726047        1.985050  ...  3.829020e-31  6.841183e-30
+PP_RS28230  2456.161303        1.740496  ...  5.220684e-23  6.710520e-22
+PP_RS28235  2952.610152        1.427982  ...  4.138484e-15  3.386607e-14
+PP_RS28240  1678.171366        1.060431  ...  6.127071e-10  3.467909e-09
+PP_RS28245   594.050462        0.760271  ...  6.821902e-05  2.340934e-04
+
+[5577 rows x 6 columns]
+[deseq2:S16] design ~group; NF_M9_glucose_vs_M9_glucose_woTE; genes tested 5577 of 5719; padj<0.05: 2523; size factors {'SRX32368498': 1.1035, 'SRX32368499': 1.8414, 'SRX32368496': 0.4032, 'SRX32368497': 1.2605}
+[deseq2:S16] wrote results/stress_panel/de/de_S16.tsv
