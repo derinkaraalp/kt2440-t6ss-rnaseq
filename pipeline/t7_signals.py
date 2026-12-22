@@ -51,6 +51,11 @@ STUDIES = {  # study -> sample sheet (columns: sample, group, ...)
     "GSE214391": "results/GSE214391/samples.tsv",
     "GSE118554": "results/GSE118554/samples.tsv",
     "GSE287362": "results/GSE287362/samples.tsv",
+    # T9: the remaining-pattern studies (config/remaining_patterns_samples.tsv)
+    "HNS_protein": "results/HNS_protein/samples.tsv",
+    "ALE": "results/ALE/samples.tsv",
+    "GSE322955": "results/GSE322955/samples.tsv",
+    "GSE85475": "results/GSE85475/samples.tsv",
 }
 LO, HI = 3_004_900, 3_005_700          # profile window (1-based, inclusive)
 STACK, STACK_UP = (3_005_146, 3_005_196), (3_005_060, 3_005_140)
@@ -122,7 +127,14 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     rows, end_rows, prof = [], [], []
     for st, sheet in STUDIES.items():
+        res = Path("results") / st
+        if not (res / "strandedness_call.txt").exists() or not Path(sheet).exists():
+            print(f"[t7] {st}: not processed yet; skipped.")
+            continue
         call, paired = study_info(st)
+        if call not in ("1", "2"):
+            print(f"[t7] {st}: library unstranded (-s {call}); skipped, strand is required.")
+            continue
         meta = pd.read_csv(sheet, sep="\t", dtype=str).set_index("sample")
         ids = list(meta.index)
         annot, sense = fc_table(Path("results") / st / f"counts/fc_s{call}.txt")
@@ -197,7 +209,7 @@ def main() -> None:
     cor = pd.DataFrame(cor)
 
     # figure: rows = studies, columns = plus / minus strand, group means
-    studies = list(STUDIES)
+    studies = [st for st in STUDIES if st in set(ps["study"])]   # skipped studies have no rows
     fig, axes = plt.subplots(len(studies), 2, figsize=(11, 2.3 * len(studies)), sharex=True,
                              gridspec_kw={"hspace": 0.55, "wspace": 0.12})
     for row, st in enumerate(studies):

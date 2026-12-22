@@ -39,6 +39,11 @@ STUDIES = {  # study -> sample sheet (columns: sample, group, ...)
     "GSE214391": "results/GSE214391/samples.tsv",
     "GSE118554": "results/GSE118554/samples.tsv",
     "GSE287362": "results/GSE287362/samples.tsv",
+    # T9: the remaining-pattern studies (config/remaining_patterns_samples.tsv)
+    "HNS_protein": "results/HNS_protein/samples.tsv",
+    "ALE": "results/ALE/samples.tsv",
+    "GSE322955": "results/GSE322955/samples.tsv",
+    "GSE85475": "results/GSE85475/samples.tsv",
 }
 UNITS = {   # cluster -> unit -> (first old_locus_tag number, last, expected strand, label)
     "K2": {"A": (4071, 4073, "-", "tssM2-tssA2-vasI2"),
@@ -48,6 +53,8 @@ UNITS = {   # cluster -> unit -> (first old_locus_tag number, last, expected str
 }
 # condition vs control, by group name, as the sample sheets and config/tssM3_only_contrasts.tsv
 # define them (GSE281821 and GSE333645 are not in that file; their reference is WT / Gluconate).
+# Each entry is (study, condition group, control group) or, when the control comes from another
+# study, (study, condition group, control group, control study) - ALE1 of T9 is such a contrast.
 CONTRASTS = [
     ("GSE281821", "ppGpp0_mutant", "WT_KT2440tel"),
     ("GSE333645", "RBDO", "Gluconate"),
@@ -58,6 +65,16 @@ CONTRASTS = [
     ("GSE118554", "Citrate_sole_carbon", "Glucose_sole_carbon_control"),
     ("GSE287362", "Solid_surface_M9_citrate_12h", "Liquid_M9_citrate_12h_control"),
     ("GSE287362", "Solid_surface_M9_citrate_24h", "Liquid_M9_citrate_24h_control"),
+    # T9, from config/remaining_patterns_contrasts.tsv
+    ("GSE85475", "NaCl_7min", "WT_control_0min"),
+    ("GSE85475", "NaCl_60min", "WT_control_0min"),
+    ("GSE322955", "M9_glucose_NaCl", "M9_glucose"),
+    ("HNS_protein", "turA_pCAR1", "WT_noplasmid"),
+    ("ALE", "galETKM_A6", "WT_glucose_M9_external_reference", "GSE149827"),
+    # T10, from config/controls_contrasts.tsv. A '+' pools several groups on one side.
+    ("ALE", "galETKM_A6", "galETKM_A5+galETKM_A8"),
+    ("ALE", "galETKM_A5+galETKM_A6+galETKM_A8", "xylD_A1+xylD_A2+xylD_A3+xylD_A4"),
+    ("ALE", "galETKM_A6", "xylD_A1+xylD_A2+xylD_A3+xylD_A4"),
 ]
 PSEUDO = 1.0          # reads added to each unit sum before dividing
 LOW_READS = 20        # a unit with fewer sense reads than this is flagged as near the floor
@@ -91,6 +108,9 @@ def main() -> None:
 
     for st, sheet in STUDIES.items():
         res = Path("results") / st
+        if not (res / "strandedness_call.txt").exists() or not Path(sheet).exists():
+            notes.append(f"{st}: not processed yet; skipped.")
+            continue
         call = (res / "strandedness_call.txt").read_text().strip()
         if call not in ("1", "2"):
             notes.append(f"{st}: no stranded call (-s {call}); skipped.")
@@ -151,20 +171,32 @@ def main() -> None:
     pg.to_csv(out_dir / "per_group.tsv", sep="\t", index=False, float_format="%.4g")
 
     # condition minus control, so the question becomes 'does the effect itself change?'
+    def side(cl, st, label):
+        """One side of a contrast. A '+'-joined label pools those groups at the sample level."""
+        parts = label.split("+")
+        sub = ps[(ps["cluster"] == cl) & (ps["study"] == st) & (ps["group"].isin(parts))]
+        if sub["group"].nunique() != len(parts):
+            return None
+        return sub.agg(agg)
+
     crows = []
     for cl in UNITS:
-        d = pg[pg["cluster"] == cl].set_index(["study", "group"])
-        for st, cond, ctrl in CONTRASTS:
-            if (st, cond) not in d.index or (st, ctrl) not in d.index:
-                notes.append(f"{st}: group {cond} or {ctrl} not found; contrast skipped.")
+        for entry in CONTRASTS:
+            st, cond, ctrl = entry[0], entry[1], entry[2]
+            ctrl_st = entry[3] if len(entry) > 3 else st
+            c, r = side(cl, st, cond), side(cl, ctrl_st, ctrl)
+            if c is None or r is None:
+                notes.append(f"{st}: group {cond} or {ctrl_st}/{ctrl} not counted; "
+                             f"contrast skipped.")
                 continue
-            c, r = d.loc[(st, cond)], d.loc[(st, ctrl)]
             du = c["log2_ratio_unstranded"] - r["log2_ratio_unstranded"]
             ds = c["log2_ratio_sense"] - r["log2_ratio_sense"]
-            crows.append({"cluster": cl, "study": st, "contrast": f"{cond} vs {ctrl}",
+            label = f"{cond} vs {ctrl}" + (f" [{ctrl_st}]" if ctrl_st != st else "")
+            crows.append({"cluster": cl, "study": st, "contrast": label,
                           "delta_unstranded": du, "delta_sense": ds, "change": ds - du,
                           "sign_flip": (du > 0) != (ds > 0),
-                          "near_floor": bool(c["near_floor"] or r["near_floor"])})
+                          "near_floor": bool(c["near_floor"] or r["near_floor"]),
+                          "cross_study": ctrl_st != st})
     pc = pd.DataFrame(crows)
     pc.to_csv(out_dir / "per_contrast.tsv", sep="\t", index=False, float_format="%.4g")
 

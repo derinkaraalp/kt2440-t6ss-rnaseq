@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.94 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.12 seconds.
+
+Fitting MAP dispersions...
+... done in 1.58 seconds.
+
+Fitting LFCs...
+... done in 0.77 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.43 seconds.
+
+Log2 fold change & Wald test p-value: group xylD_A1 vs xylD_A2+xylD_A3
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005  1552.673398       -0.109154  0.121761 -0.896460  0.370007  0.694525
+PP_RS00010  1315.738006        0.112406  0.136018  0.826410  0.408572  0.725948
+PP_RS00015   946.753714        0.082975  0.129974  0.638394  0.523217  0.799734
+PP_RS00020  4556.682532        0.105507  0.115796  0.911151  0.362216  0.686691
+PP_RS00025   797.745048        0.295980  0.135133  2.190294  0.028503  0.169973
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  4112.394688        0.128287  0.164564  0.779561  0.435649  0.744828
+PP_RS28230  4424.888551        0.093503  0.118129  0.791530  0.428635  0.739775
+PP_RS28235  3125.210024        0.157211  0.206214  0.762369  0.445840  0.755585
+PP_RS28240  5021.567017        0.164105  0.120017  1.367347  0.171517  0.478817
+PP_RS28245  1194.720441        0.073011  0.513448  0.142197  0.886924  0.966013
+
+[5704 rows x 6 columns]
+[deseq2:L6_s0] design ~group; xylD_A1_vs_xylD_A2+xylD_A3; genes tested 5704 of 5719; padj<0.05: 615; size factors {'SRX8894555': 1.2227, 'SRX8894556': 1.0896, 'SRX8894557': 0.7562, 'SRX8894558': 1.0617, 'SRX8894553': 0.8421, 'SRX8894554': 1.1182}
+[deseq2:L6_s0] wrote results/controls/de/de_L6_s0.tsv

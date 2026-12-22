@@ -1,0 +1,9 @@
+sample	group	strand	size_factor	inside_PP_2628	across_PP_2628_stop_from_gap	across_PP_2628_stop_from_tssM3	inside_gap	tssM3_into_gap	inside_tssM3	other	across_PP_2628_stop_total
+SRX32368478	M9_glucose	+	1.5377	25	0	1	0	0	190	359	1
+SRX32368478	M9_glucose	-	1.5377	162	7	10	0	1	64	86	17
+SRX32368479	M9_glucose	+	0.8427	11	1	1	0	1	91	111	2
+SRX32368479	M9_glucose	-	0.8427	85	8	6	0	1	39	52	14
+SRX32368486	M9_glucose_NaCl	+	0.5541	6	0	2	0	1	163	414	2
+SRX32368486	M9_glucose_NaCl	-	0.5541	70	4	7	0	1	61	58	11
+SRX32368487	M9_glucose_NaCl	+	1.4316	40	0	3	0	0	412	722	3
+SRX32368487	M9_glucose_NaCl	-	1.4316	179	15	20	0	6	127	130	35

@@ -61,7 +61,9 @@ config/      sample sheets; t6ss_targets.tsv (59 T6SS genes/effectors + earlier 
 pipeline/    get_reference.sh, fetch_fastq.sh, run_sample.sh (paired/single-end, SRR or SRX),
              count.sh, infer_strand.py, deseq2.py, summarize.py, run_study.sh, run_all.sh
              (orchestrator; every step is resumable); strand_checks.py, readthrough.py,
-             tssM3_only.py + run_tssM3_only.sh (T2), describe_study.py (T4)
+             tssM3_only.py + run_tssM3_only.sh (T2), describe_study.py (T4),
+             t7_signals.py (T7), unit_ratio.py (T8), remaining_patterns.py (T9),
+             controls.py + coverage_shape.py + antisense_ceiling.py + gap_promoter.py (T10)
 setup/       cloud_setup.sh (apt: bowtie2 samtools subread fastp; venv /opt/t6ss-venv)
 tests/       run_test.sh: offline synthetic end-to-end test, paired + single-end (~2 min)
 results/     committed outputs (small tables, QC, SUMMARY.md)

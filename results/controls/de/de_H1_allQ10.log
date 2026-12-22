@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.05 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.07 seconds.
+
+Fitting LFCs...
+... done in 0.70 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.28 seconds.
+
+Log2 fold change & Wald test p-value: group turA_pCAR1 vs WT_pCAR1
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  1343.697428       -1.021367  ...  5.180898e-10  7.707603e-09
+PP_RS00010  1597.215811       -1.097052  ...  2.312455e-12  5.452980e-11
+PP_RS00015   796.392946       -1.168739  ...  1.887656e-12  4.525260e-11
+PP_RS00020  3538.838189       -1.178712  ...  1.453983e-14  5.330957e-13
+PP_RS00025  1462.997468       -0.565000  ...  1.080975e-04  5.304991e-04
+...                 ...             ...  ...           ...           ...
+PP_RS28225  7142.534733       -1.204244  ...  3.114963e-16  1.624067e-14
+PP_RS28230  7903.103991       -1.307753  ...  1.988736e-17  1.412748e-15
+PP_RS28235  5915.036172       -1.289542  ...  3.497901e-16  1.774872e-14
+PP_RS28240  3532.336236       -1.163135  ...  7.739688e-15  3.014834e-13
+PP_RS28245  1024.335536       -0.771511  ...  3.618541e-07  3.115783e-06
+
+[5683 rows x 6 columns]
+[deseq2:H1_allQ10] design ~group; turA_pCAR1_vs_WT_pCAR1; genes tested 5683 of 5719; padj<0.05: 2420; size factors {'SRX7584771': 0.8355, 'SRX7584777': 0.8706, 'SRX7584773': 1.1459, 'SRX7584775': 1.2236}
+[deseq2:H1_allQ10] wrote results/controls/de/de_H1_allQ10.tsv

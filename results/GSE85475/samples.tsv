@@ -1,0 +1,10 @@
+sample	study	group	runs	layout	read_count	instrument	title
+SRX2012752	GSE85475	NaCl_60min	SRR4019226	SINGLE	11030900	Illumina HiSeq 2000	NaCl_1_60 - NaCl after 60 min of the addtion, replica 1
+SRX2012754	GSE85475	NaCl_60min	SRR4019228	SINGLE	12020341	Illumina HiSeq 2000	NaCl_2_60 - NaCl after 60 min of the addtion, replica 2
+SRX2012756	GSE85475	NaCl_60min	SRR4019230	SINGLE	9953778	Illumina HiSeq 2000	NaCl_3_60 - NaCl after 60 min of the addtion, replica 3
+SRX2012751	GSE85475	NaCl_7min	SRR4019225	SINGLE	11838623	Illumina HiSeq 2000	NaCl_1_7 - NaCl after 7 min of the addtion, replica 1
+SRX2012753	GSE85475	NaCl_7min	SRR4019227	SINGLE	16160195	Illumina HiSeq 2000	NaCl_2_7 - NaCl after 7 min of the addtion, replica 2
+SRX2012755	GSE85475	NaCl_7min	SRR4019229	SINGLE	12234095	Illumina HiSeq 2000	NaCl_3_7 - NaCl after 7 min of the addtion, replica 3
+SRX2012748	GSE85475	WT_control_0min	SRR4019222	SINGLE	16443816	Illumina HiSeq 2000	C_1_0 - Control sample 1
+SRX2012749	GSE85475	WT_control_0min	SRR4019223	SINGLE	12904478	Illumina HiSeq 2000	C_2_0 - Control sample 2
+SRX2012750	GSE85475	WT_control_0min	SRR4019224	SINGLE	15041702	Illumina HiSeq 2000	C_3_0 - Control sample 3

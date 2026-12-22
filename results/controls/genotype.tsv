@@ -1,0 +1,9 @@
+study	sample	group	feature	CPM
+HNS_protein	SRX7584789	turA_noplasmid	turA (PP_1366, mvaT) [PP_1366]	0.22
+HNS_protein	SRX7584791	turA_noplasmid	turA (PP_1366, mvaT) [PP_1366]	0.6
+HNS_protein	SRX7584765	WT_noplasmid	turA (PP_1366, mvaT) [PP_1366]	468.22
+HNS_protein	SRX7584787	WT_noplasmid	turA (PP_1366, mvaT) [PP_1366]	467.82
+HNS_protein	SRX7584771	WT_pCAR1	turA (PP_1366, mvaT) [PP_1366]	595.26
+HNS_protein	SRX7584777	WT_pCAR1	turA (PP_1366, mvaT) [PP_1366]	630.7
+HNS_protein	SRX7584773	turA_pCAR1	turA (PP_1366, mvaT) [PP_1366]	9.01
+HNS_protein	SRX7584775	turA_pCAR1	turA (PP_1366, mvaT) [PP_1366]	0.93

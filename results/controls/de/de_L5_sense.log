@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.06 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.36 seconds.
+
+Fitting LFCs...
+... done in 0.79 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.33 seconds.
+
+Log2 fold change & Wald test p-value: group galETKM_A5 vs galETKM_A8
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  2038.842972       -0.214643  ...  5.758982e-02  1.368930e-01
+PP_RS00010  1310.541655       -0.390477  ...  1.775963e-03  7.276041e-03
+PP_RS00015   897.125469       -0.462264  ...  9.340617e-04  4.134941e-03
+PP_RS00020  4734.612484       -0.536313  ...  5.826111e-07  5.031909e-06
+PP_RS00025   489.341489        0.299001  ...  5.708071e-02  1.360623e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  5328.893868       -1.142810  ...  1.029031e-27  7.852889e-26
+PP_RS28230  6089.485739       -0.768861  ...  1.193858e-12  2.119512e-11
+PP_RS28235  4789.667117       -0.472349  ...  5.805341e-05  3.416922e-04
+PP_RS28240  6269.962535       -0.526355  ...  1.397360e-06  1.123381e-05
+PP_RS28245  1800.405253        0.594335  ...  3.636691e-07  3.245097e-06
+
+[5662 rows x 6 columns]
+[deseq2:L5_sense] design ~group; galETKM_A5_vs_galETKM_A8; genes tested 5662 of 5719; padj<0.05: 1699; size factors {'SRX8894567': 0.9636, 'SRX8894568': 0.9165, 'SRX8894563': 0.9839, 'SRX8894564': 1.1622}
+[deseq2:L5_sense] wrote results/controls/de/de_L5_sense.tsv

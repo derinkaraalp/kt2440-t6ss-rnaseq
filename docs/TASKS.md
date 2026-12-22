@@ -1,11 +1,10 @@
 # Tasks
 
-Active: **T9**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13, T8 on
-2026-12-17 (see Done); the task descriptions are kept
-below for reference. Commit and push after each task, so finished work is
-saved even if the session stops. If one dataset or step cannot be done (download blocked, data
-not on ENA, unexpected format), write down why, skip it, and continue with the rest.
-At the end, one short Turkish report to the owner covering all three tasks.
+Active: **T10**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13,
+T8 and T9 on 2026-12-17 (see Done); the task descriptions are kept below for reference.
+Commit and push after each task, so finished work is saved even if the session stops. If one
+dataset or step cannot be done (download blocked, data not on ENA, unexpected format), write
+down why, skip it, and continue with the rest. One short Turkish report per task to the owner.
 
 Background for all three: in GSE281821 the tssM3 (PP_2627) "up in ppGpp0" signal turned out to
 be antisense, concentrated over the 3′ end of tssM3 and the 77 bp gap to the convergent gene
@@ -104,7 +103,7 @@ superseded in its first cell or in the README if the results agree).
 - T4: hcp2/hcp3 multi-mapping and sense/antisense; whether the tssM3/PP_2628 pattern is there.
 - Anything skipped, failed or uncertain.
 
-## T9 — the other two K3 patterns: do they survive strand-aware counting?  (ACTIVE)
+## T9 — the other two K3 patterns: do they survive strand-aware counting?  (DONE 2026-12-17)
 
 **Why.** Of the three K3 patterns in João's package, the "tssM3 only" one turned out not to be
 tssM3 mRNA (T2, T3). Two patterns are left, and both rest on the same unstranded counts:
@@ -165,6 +164,110 @@ tssM3. Same for unit B and for tssB3 in the NaCl contrasts.
 - What this leaves of the internal-promoter idea at PP_2624/PP_2625.
 - Anything skipped, failed or uncertain.
 
+## T10 — controls for the two "both units up" supports  (DONE 2026-12-21)
+
+**Why.** T9 left the "both units up" pattern resting on two contrasts that cannot carry it:
+ALE1 is cross-study, and HNS1 is unstranded. Both of João's contrasts also turn out to be
+mis-designed in a way that is fixable from the same BioProjects, at the cost of 16 more samples.
+
+**What the metadata says** (ENA, 2026-12-19):
+- **PRJNA655507 (ALE)** has **no wild-type sample at all**. All 14 runs are engineered,
+  adaptively evolved isolates in two backgrounds: `KT2440 galETKM` (lineages A5, A6, A8) and
+  `KT2440 xylD` (lineages A1-A4). So T9's ALE1 — A6 against GSE149827 WT glucose M9 — differs in
+  strain engineering, evolution, carbon source *and* study/batch: four variables, not three.
+  There is no same-study WT control to be had. What the study does offer is **sister lineages in
+  the same batch**, which controls everything except the evolution trajectory.
+- **PRJNA602340 (HNS)** has 28 runs covering turA, turB and pmr deletions, with and without
+  pCAR1, in log and stationary phase. João's HNS1 compares KT2440(pCAR1) ΔturA against KT2440
+  **without the plasmid**, so it changes the plasmid and the deletion at once. The study contains
+  the missing arms, giving a **2x2 factorial in log phase** (turA x pCAR1, n = 2 each).
+
+**New samples** (`config/controls_samples.tsv`, 22 rows = 6 already processed + 16 new):
+ALE 12 (SRX8894553-560, 8894563, 8894564, 8894567, 8894568); HNS_protein 4 (SRX7584771,
+7584777, 7584789, 7584791). Contrasts: `config/controls_contrasts.tsv`.
+
+**Steps**
+1. Process the 16 new samples with the existing pipeline into the two existing study
+   directories; recount each study at -s 0/1/2 and re-call strandedness with the larger n.
+2. PyDESeq2 (settings as in T1/T2) for the seven contrasts:
+   - **H1** turA_pCAR1 vs WT_pCAR1 - the turA effect with the plasmid in both arms.
+   - **H2** turA_noplasmid vs WT_noplasmid - the turA effect with no plasmid in either arm.
+   - **H3** WT_pCAR1 vs WT_noplasmid - the plasmid effect alone.
+   - **H4** turA_pCAR1 vs WT_noplasmid - João's HNS1, the diagonal, for comparison.
+   - **L1** galETKM_A6 vs galETKM_A5+A8 - is K3 specific to the A6 lineage?
+   - **L2** galETKM vs xylD - the two engineered backgrounds against each other.
+   - **L3** galETKM_A6 vs xylD - A6 against the other background.
+3. Per gene and per unit for K3 and K2, as in T9, plus the unit ratio where the study is
+   stranded. HNS_protein is unstranded, so report it at -s 0 only and say so.
+4. **Coverage-shape test for the unstranded library.** Strand cannot be recovered, but position
+   can: a sense transcript covers the gene body, while the two known antisense sources sit at
+   fixed places - PP_2628 read-through over the tssM3 3' end, and the ~200 nt antisense RNA at
+   3,005,230-3,005,455 (T7). Bin coverage over the K3 region, take the condition/control ratio
+   per bin, and ask where the gain sits. **Validate the test on GSE281821 with the strand
+   hidden**, where the answer is known from T3: if the method does not call that case antisense,
+   it is not trustworthy on HNS_protein either.
+
+**Reading the result** (state it per contrast): if the K3 rise survives H1 and H2, turA
+represses K3 and the "both units up" pattern has a real cause; if it only appears in H3 or H4,
+it was the plasmid or the mis-matched control. For ALE: if K3 is up in L1, it belongs to the A6
+lineage; if it is flat in L1 but up in L2/L3, it belongs to the galETKM background; if flat in
+both, T9's ALE1 was a cross-study artefact.
+
+**Report to the owner (Turkish, short)**
+- What the two mis-designed contrasts were actually comparing.
+- Per contrast: does the K3 rise survive a matched control?
+- What this leaves of "both units up" and of the internal-promoter idea.
+- Anything skipped, failed or uncertain.
+
+**Result** (`results/controls/`: SUMMARY.md, NOTES.md, gap/GAP.md, shape/SHAPE.md,
+ceiling/CEILING.md). The two halves answer opposite ways, so the decision rule above has no
+single branch for them.
+
+**Revised 2026-12-21 after an adversarial check** (4 agents over the tables, the ALE half, the
+new tools and completeness). Four claims in the first write-up were wrong or overstated and are
+corrected in `results/controls/NOTES.md` section 5; two pipeline bugs were found and fixed. What
+changed in substance:
+- Three ALE contrasts were missing and are now run. **L4** (galETKM_A5+A8 vs xylD, i.e. the
+  background with A6 taken out) is flat at K2/K3, which closes L2 and L3: neither was evidence
+  independent of A6. **L5** (A5 vs A8) and **L6** (xylD_A1 vs A2+A3) are the matching placebos
+  and are flat at K2/K3 while moving 33.2 % and 11.6 % of the genome.
+- **The gap argument was replaced by a direct measurement.** `pipeline/gap_promoter.py` profiles
+  both gaps by strand: in A6, minus-strand coverage is confined to the K3 gap's left third and
+  plus-strand coverage to its right third, turning over at 3,001,024 and 3,001,314. K2's 274 bp
+  gap repeats it in the same samples (4,601,904 and 4,602,144).
+- **Unit B's promoter is salt-inducible in a wild type.** GSE85475 NaCl reaches K3 unit B 0.689
+  x the median gene at 0.82 sense share (A6: 0.708 at 0.81) and turns over at the same position;
+  GSE322955 NaCl repeats it. What distinguishes A6 is **unit A**, not unit B.
+- **K1 is now in every table.** It rises in L1 too (+3.80, 18/22), so A6 is a trans-acting
+  change, not "an activation at the K3 gap". L6 lifts K1 while leaving K2/K3 flat.
+- The HNS ceiling test was broken (two different denominators) and is rebuilt; the interaction
+  term, said to be unresolvable, is estimable and is a trend (+0.84 on K3 unit B, 1/15 genes).
+
+- **ALE: survives, and larger than T9 could see.** In L1 — A6 against its own sister lineages,
+  same engineered background, same batch — every one of the 18 K3 genes is significantly up on
+  *sense* reads (+3.18 to +6.85; unit A median +5.85 3/3, unit B +4.80 15/15), and K2 with it.
+  K3's excess over its 25-gene flanks is +2.80, the 99.9th percentile of all 18-gene blocks.
+  Only A6 of the seven lineages does this: K3 unit B sense level 0.68-0.79 x the median gene
+  against 0.023-0.036 in the other six, with the sense share rising from 0.15-0.27 to 0.79-0.84.
+  The 326 bp divergent gap gains +6.19, more than either unit it separates, while PP_2628 moves
+  +0.50 - an activation at the shared intergenic region, not read-through.
+- **HNS: does not survive; the plasmid carries it.** ΔturA alone (H2) leaves unit B flat
+  (-0.05, 0/15). Fitted as the 2x2 it is (`~turA + plasmid`, factorial.tsv), the plasmid main
+  effect on K3 is +1.48 unit A / +1.07 unit B against turA's +0.72 / +0.46. H4 = H1 + H3 by
+  construction (Pearson 1.0000), so Joao's contrast is the two effects added, not a third
+  observation. K3's excess over its flanks is only the 78th-91st percentile, against 43 % and
+  62 % of the genome being significant in H1 and H4. Everything here is unstranded.
+- **Strand, for the unstranded study**: `r53` (shape) now calibrates over 28 groups from 9
+  studies, Spearman +0.96, leave-one-study-out RMSE 0.075; the four HNS arms sit at 0.24-0.41
+  sense share but their bands overlap, so they cannot be ordered. The new level bound
+  (`ceiling/`) does not decide HNS: every arm is at 0.07-0.20 of the antisense-only ceiling.
+- **Pipeline fixes found on the way**: `count.sh` reused a count table when a study gained
+  samples (results/HNS_protein kept the four T9 samples after four new arms were aligned);
+  `coverage_shape.py` took its calibration studies from a hard-coded contrast list, so GSE85475
+  never calibrated it; the T7 fragment-end test was published against a uniform null, which is
+  the wrong one - the measured sense/antisense rates (1.1 % and 30.0 % on both ends) put the T7
+  RNA at ~2 % of the HNS window, 33 % of ALE's and 68 % of GSE333645's.
+
 ## Done
 - T1 — GSE281821 recount with strandedness check (2026-12-02). Reverse stranded (-s 2); the
   earlier -s 0 run reproduced exactly at `-t gene`; tssM3 'up' was antisense; hcp2, hcp3, Tke4
@@ -181,22 +284,68 @@ tssM3. Same for unit B and for tssB3 in the NaCl contrasts.
   ~40 % of antisense pairs kept at MAPQ >= 10; tssM3 antisense follows PP_2628 (highest in RBDO),
   plus a PP_2628-independent antisense component. `results/GSE333645/SUMMARY.md`, `NOTES.md`.
   The Colab notebook is marked as superseded.
+- T9 — the other two K3 patterns (2026-12-17). The sense signal is real — nothing collapses the
+  way "tssM3 only" did — but the patterns are not what their labels say. tssB3 (PP_2624) is the
+  one robust result: up +4.86 to +6.29 on sense reads in all three NaCl contrasts (antisense
+  3-12 %), in two independent studies, and the most responsive K3 gene in three of the four
+  testable contrasts. Per contrast, genes significantly up on sense reads out of those tested:
+  P011 unit A 3/3, unit B 15/15 (the whole locus, and K2 rises as much; 48 % of all genes move
+  more than twofold); P012 0/3 and 2/11 (tssB3 and PP_2611 only); P031 1/3 and 2/13 (tssB3,
+  tssC3, tssM3 only); ALE1 3/3 and 15/15, but cross-study and again not K3-specific; HNS1
+  untestable, HNS_protein is unstranded. PP_2628 is flat or falling on sense reads in all four
+  testable contrasts, so there is no read-through inflation; in ALE1 it shows the mirror effect
+  (+0.96 at -s 0, antisense +4.19, sense +0.02). hcp2 in P011 does not survive MAPQ >= 10
+  (+2.64 -> +0.91, ns), hcp3 does. SRX2012748 confirmed bad on a second axis (48.07 % alignment
+  and no strand preference); excluding it changes little. The divergent internal-promoter reading
+  at PP_2624/PP_2625 is now poorly supported (its two supports are untestable and confounded);
+  a promoter just upstream of tssB3 on the B side gains support. `results/remaining_patterns/`.
 - T7 — two signals inside tssM3, checked in all six stranded datasets (2026-12-13; chosen by
   the owner from the backlog). The sense stack at 3,005,146 occurs only in GSE287362 (solid
   surface; weaker in 24 h liquid). The minus-strand signal is a discrete ~185-225 nt antisense
-  RNA (5' ends 3,005,438 / 3,005,451-456, 3' ends 3,005,230-233 / 3,005,270-273), present in all
+  RNA (5' ends 3,005,438 / 3,005,451-456, 3' ends 3,005,229-233 / 3,005,270-273), present in all
   six datasets and not following PP_2628. `results/t7_signals/SUMMARY.md`, `NOTES.md`.
 - T8 — sense-only unit ratio for K2 and K3 (2026-12-17; raised by João). log2(unit A per kb /
   unit B per kb) across the six stranded datasets, unstranded vs sense only. K2: the condition
   effect is stable (no sign flips in 9 contrasts). K3: 3 of 9 contrasts flip sign, the largest
-  change being GSE149827 evolved vs WT (+1.56 unstranded -> -0.42 sense). The size of the change
-  tracks PP_2628 (Spearman -0.75, n = 7), i.e. the read-through of T3. `results/unit_ratio/`.
+  change being GSE149827 evolved vs WT (+1.56 unstranded -> -0.42 sense). **Corrected by T9**:
+  with the four contrasts T9 added, K2 has no sign flips in 13 contrasts and K3 flips 3 of 13;
+  the PP_2628 correlation reported here (Spearman -0.75 on the signed change, n = 7, not on its
+  size) does not survive them (Spearman -0.05, Pearson -0.42, n = 11), because the antisense
+  background over unit B shifts the ratio on its own. What holds is the direction: in 11 of the
+  13 K3 contrasts an unstranded ratio overstates "unit A up". `results/unit_ratio/`.
 - T6 — T6SS heatmap for GSE333645 (2026-12-13): 59 targets, João-style log2FC from unstranded
   and sense-only counts, sense TPM and antisense share. K1 is the only expressed cluster (RBDO:
   tssB1/C1/E1 up, Tke2/Tke3 down); K2/K3 are sense-silent and 8 of their genes look expressed
   only through antisense reads. `results/GSE333645/t6/`. Comparison with João's heatmap: open.
 
 ## Backlog (not started)
+
+- **T11 — the arms of PRJNA602340 that T10 did not use.** 20 of 28 runs are untouched. The 4
+  log-phase `pmr` runs (SRX7584781, 7584783, ~2.0 GB) matter most: pmr is pCAR1's own
+  H-NS-family protein, so they separate "the plasmid's regulator" from "carrying a 199 kb
+  plasmid at all", which is the open question T10 ends on. The 4 log-phase `turB` runs
+  (SRX7584767, 7584769, 7584778, 7584780, ~3.6 GB) make a second, independent 2x2. The 14
+  stationary-phase runs replicate the whole design. Still unstranded, so strand stays out of
+  reach whatever is added.
+- **T12 — why does the A6 lineage switch K2 and K3 on?** The RNA-seq says it happened and
+  (since 2026-12-21) says where: two divergent promoters inside the 326 bp gap, measured by
+  strand, with the same architecture at K2's 274 bp gap. It cannot say why, and no structural
+  evidence is reachable from these BAMs (bowtie2 ran end-to-end, so there are no soft clips).
+  A6 also lifts K1 and several unrelated loci, so a trans-acting regulatory change is the
+  hypothesis. The ENA query was run on 2026-12-21 and closes the cheap route: PRJNA655507 holds
+  14 runs, all RNA-Seq, and its 14 BioSamples carry no runs in any other study, so no public DNA
+  exists for these isolates. A variant is therefore a wet-lab question (or a request to the
+  authors). What is still free: search the seven lineages for operons whose expression tracks
+  K2/K3 across them, which would name candidate regulators without any new data.
+- **T13 — the salt induction of K3 unit B.** New, and the most promising lead in the project:
+  unit B fires from its own promoter in WILD-TYPE KT2440 under NaCl, in two independent studies
+  (GSE85475 7 and 60 min, GSE322955 glucose +/- NaCl), reaching the level the evolved A6 lineage
+  reaches. K3 is therefore not silent, only uninduced under the conditions everyone has looked
+  at. Worth doing: (a) ask ENA whether GSE85475's BioProject holds further time points or
+  stresses beyond the nine runs processed (single-end, ~0.3-0.5 GB per run) and build an
+  induction curve; (b) check whether unit A moves at any of them; (c) the same osmotic
+  comparison in the other stranded studies already on disk. `results/controls/gap/`.
+
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
   the suggested SeqHub regions. The sense-only unit ratio he raised is now done (see Done).

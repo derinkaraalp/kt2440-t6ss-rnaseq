@@ -1,0 +1,15 @@
+Status	data/bam/GSE85475/SRX2012752.bam	data/bam/GSE85475/SRX2012754.bam	data/bam/GSE85475/SRX2012756.bam	data/bam/GSE85475/SRX2012751.bam	data/bam/GSE85475/SRX2012753.bam	data/bam/GSE85475/SRX2012755.bam	data/bam/GSE85475/SRX2012748.bam	data/bam/GSE85475/SRX2012749.bam	data/bam/GSE85475/SRX2012750.bam
+Assigned	9356824	9798534	8090127	9139744	12400547	9179839	3550406	10154152	12452584
+Unassigned_Unmapped	115789	404336	121570	1098719	1723266	1297067	8526522	190419	163840
+Unassigned_Read_Type	0	0	0	0	0	0	0	0	0
+Unassigned_Singleton	0	0	0	0	0	0	0	0	0
+Unassigned_MappingQuality	0	0	0	0	0	0	0	0	0
+Unassigned_Chimera	0	0	0	0	0	0	0	0	0
+Unassigned_FragmentLength	0	0	0	0	0	0	0	0	0
+Unassigned_Duplicate	0	0	0	0	0	0	0	0	0
+Unassigned_MultiMapping	0	0	0	0	0	0	0	0	0
+Unassigned_Secondary	0	0	0	0	0	0	0	0	0
+Unassigned_NonSplit	0	0	0	0	0	0	0	0	0
+Unassigned_NoFeatures	1211390	1392094	947572	1392151	1695378	1478586	4264270	2232254	1994331
+Unassigned_Overlapping_Length	0	0	0	0	0	0	0	0	0
+Unassigned_Ambiguity	272720	303730	291160	159697	224017	182937	79090	294295	374958

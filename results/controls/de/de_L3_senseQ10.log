@@ -1,0 +1,51 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.29 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.10 seconds.
+
+Fitting MAP dispersions...
+... done in 1.64 seconds.
+
+Fitting LFCs...
+... done in 0.66 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 47 outlier genes.
+
+Fitting dispersions...
+... done in 0.03 seconds.
+
+Fitting MAP dispersions...
+... done in 0.04 seconds.
+
+Fitting LFCs...
+... done in 0.03 seconds.
+
+Running Wald tests...
+... done in 0.27 seconds.
+
+Log2 fold change & Wald test p-value: group galETKM_A6 vs xylD_A1+xylD_A2+xylD_A3+xylD_A4
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  1609.756827        0.302215  ...  1.361211e-03  3.455616e-03
+PP_RS00010  1416.074231        0.174604  ...  1.173200e-01  1.832632e-01
+PP_RS00015   970.991191       -0.055418  ...  5.538057e-01  6.443478e-01
+PP_RS00020  4843.338506        0.212640  ...  1.389762e-02  2.821216e-02
+PP_RS00025   732.901113       -0.834335  ...  1.746009e-09  9.496950e-09
+...                 ...             ...  ...           ...           ...
+PP_RS28225  4674.227460        0.571632  ...  3.050785e-05  1.009352e-04
+PP_RS28230  4908.043741        0.496561  ...  3.035588e-10  1.758846e-09
+PP_RS28235  3394.038663        0.435679  ...  1.646113e-02  3.301520e-02
+PP_RS28240  5249.459274        0.369676  ...  1.197934e-03  3.081021e-03
+PP_RS28245  1279.879833        0.556347  ...  7.678818e-02  1.276211e-01
+
+[5684 rows x 6 columns]
+[deseq2:L3_senseQ10] design ~group; galETKM_A6_vs_xylD_A1+xylD_A2+xylD_A3+xylD_A4; genes tested 5684 of 5719; padj<0.05: 2991; size factors {'SRX8894553': 0.813, 'SRX8894554': 1.078, 'SRX8894555': 1.1846, 'SRX8894556': 1.0657, 'SRX8894557': 0.7296, 'SRX8894558': 1.0269, 'SRX8894559': 1.2111, 'SRX8894560': 0.9063, 'SRX8894565': 1.0155, 'SRX8894566': 1.0672}
+[deseq2:L3_senseQ10] wrote results/controls/de/de_L3_senseQ10.tsv

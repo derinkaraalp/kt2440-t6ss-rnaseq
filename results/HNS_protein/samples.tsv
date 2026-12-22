@@ -1,0 +1,9 @@
+sample	study	group	runs	layout	read_count	instrument	title
+SRX7584789	HNS_protein	turA_noplasmid	SRR10917455	PAIRED	5369710	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584791	HNS_protein	turA_noplasmid	SRR10917453	PAIRED	6036072	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584765	HNS_protein	WT_noplasmid	SRR10917479	PAIRED	6400729	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584787	HNS_protein	WT_noplasmid	SRR10917457	PAIRED	7073130	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584771	HNS_protein	WT_pCAR1	SRR10917473	PAIRED	6525248	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584777	HNS_protein	WT_pCAR1	SRR10917467	PAIRED	7173600	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584773	HNS_protein	turA_pCAR1	SRR10917470	PAIRED	5753192	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440
+SRX7584775	HNS_protein	turA_pCAR1	SRR10917472	PAIRED	6457778	Illumina HiSeq 2500	Microbe sample from Pseudomonas putida KT2440

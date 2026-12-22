@@ -12,6 +12,8 @@
 # have the same layout.
 #
 # Usage: pipeline/count.sh SAMPLES_TSV OUT_DIR [REF_DIR]
+#   env STRAND_EXCLUDE=SAMPLE[,SAMPLE...]  leave those samples out of the strandedness consensus
+#   (for a run already shown to be bad on other grounds; see pipeline/infer_strand.py).
 set -euo pipefail
 
 SAMPLES="$1"; OUT="$2"; REF_DIR="${3:-data/reference}"
@@ -37,30 +39,60 @@ layout=$(printf '%s\n' "${layouts[@]}" | sort -u)
 if [[ "$layout" == "PAIRED" ]]; then pair_opts=(-p --countReadPairs -B -C); else pair_opts=(); fi
 echo "$layout" > "$CNT/layout.txt"
 
+# A finished count is reused only when it was produced by the same featureCounts call: the same
+# BAMs in the same order AND the same options and annotation. Two earlier versions were weaker.
+# Testing for the output file alone (until 2026-12-19) silently kept a stale table when a study
+# gained samples: the T10 control arms were added to results/HNS_protein and the counts still
+# held the four T9 samples. Comparing only the BAM column names (until 2026-12-21) still reused a
+# table produced with different options - a copy of fc_s0.txt named fc_s2.txt passed that guard -
+# which matters here because this project was already burned by a -t gene -> -t gene,pseudogene
+# change, and TASKS has asked for re-alignment under the same BAM names before.
+# featureCounts records its own command line on the file's first line, so compare that.
+FC_FIXED=(-t gene,pseudogene -g locus_tag
+          --extraAttributes old_locus_tag,Name,gene_biotype)
+
+fc_signature_of() {  # fc_signature_of FILE -> the recorded call, minus what cannot change a count
+  grep -m1 '^# Program:' "$1" \
+    | grep -o '"[^"]*"' | tr -d '"' \
+    | awk '$0 != "featureCounts" {
+             if (skip) { skip = 0; next }                 # value of -T / -o
+             if ($0 == "-T" || $0 == "-o") { skip = 1; next }
+             print }'
+}
+
+fc_signature_want() {  # fc_signature_want extra-args... -> the call this script would make
+  printf '%s\n' "${pair_opts[@]}" "${FC_FIXED[@]}" -a "$REF_DIR/annotation.gff" "$@" "${bams[@]}"
+}
+
+same_run() {  # same_run FILE extra-args... -> 0 when FILE came from exactly that call
+  local f="$1"; shift
+  [[ -s "$f" && -s "${f}.summary" ]] || return 1
+  [[ "$(fc_signature_of "$f")" == "$(fc_signature_want "$@")" ]]
+}
+
 fc() {  # fc OUTFILE extra-args...
   local out="$1"; shift
-  featureCounts -T "$THREADS" "${pair_opts[@]}" \
-    -t gene,pseudogene -g locus_tag --extraAttributes old_locus_tag,Name,gene_biotype \
+  featureCounts -T "$THREADS" "${pair_opts[@]}" "${FC_FIXED[@]}" \
     -a "$REF_DIR/annotation.gff" -o "$out" "$@" "${bams[@]}" > "${out%.txt}.log" 2>&1
 }
 
 for s in 0 1 2; do
-  if [[ ! -s "$CNT/fc_s${s}.txt.summary" ]]; then
+  if ! same_run "$CNT/fc_s${s}.txt" -s "$s"; then
     echo "[count] featureCounts -s $s"
     fc "$CNT/fc_s${s}.txt" -s "$s"
   fi
 done
 
-"$PY" pipeline/infer_strand.py "$CNT" "$OUT"
+"$PY" pipeline/infer_strand.py "$CNT" "$OUT" ${STRAND_EXCLUDE:+--exclude "$STRAND_EXCLUDE"}
 s=$(cat "$OUT/strandedness_call.txt")
-if [[ ! -s "$CNT/fc_s${s}_Q10.txt.summary" ]]; then
+if ! same_run "$CNT/fc_s${s}_Q10.txt" -s "$s" -Q 10; then
   echo "[count] featureCounts -s $s -Q 10"
   fc "$CNT/fc_s${s}_Q10.txt" -s "$s" -Q 10
 fi
 # stranded: the opposite strand at MAPQ >= 10 too (antisense counts of near-identical paralogs)
 if [[ "$s" != "0" ]]; then
   a=$((3 - s))
-  if [[ ! -s "$CNT/fc_s${a}_Q10.txt.summary" ]]; then
+  if ! same_run "$CNT/fc_s${a}_Q10.txt" -s "$a" -Q 10; then
     echo "[count] featureCounts -s $a -Q 10 (antisense)"
     fc "$CNT/fc_s${a}_Q10.txt" -s "$a" -Q 10
   fi

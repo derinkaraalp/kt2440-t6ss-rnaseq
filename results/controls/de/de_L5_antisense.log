@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.97 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.09 seconds.
+
+Fitting LFCs...
+... done in 0.80 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.30 seconds.
+
+Log2 fold change & Wald test p-value: group galETKM_A5 vs galETKM_A8
+             baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                       
+PP_RS00005  32.770434        0.377888  0.527469  0.716417  0.473734       NaN
+PP_RS00010   9.526843       -0.430566  0.845568 -0.509203  0.610610       NaN
+PP_RS00015  16.077564       -0.207584  0.686091 -0.302561  0.762224       NaN
+PP_RS00020  62.998097       -0.016601  0.354015 -0.046895  0.962597  0.989216
+PP_RS00025  17.878322        0.385240  0.629400  0.612075  0.540488       NaN
+...               ...             ...       ...       ...       ...       ...
+PP_RS28225  18.286275       -0.219448  0.632543 -0.346931  0.728643       NaN
+PP_RS28230   9.673087        0.273627  0.904185  0.302623  0.762178       NaN
+PP_RS28235   7.805629        0.520307  0.983304  0.529142  0.596707       NaN
+PP_RS28240  39.822574        0.179089  0.428846  0.417608  0.676234       NaN
+PP_RS28245   3.252484       -0.671254  1.435776 -0.467520  0.640128       NaN
+
+[5456 rows x 6 columns]
+[deseq2:L5_antisense] design ~group; galETKM_A5_vs_galETKM_A8; genes tested 5456 of 5719; padj<0.05: 234; size factors {'SRX8894567': 0.8971, 'SRX8894568': 0.8445, 'SRX8894563': 1.0704, 'SRX8894564': 1.2779}
+[deseq2:L5_antisense] wrote results/controls/de/de_L5_antisense.tsv

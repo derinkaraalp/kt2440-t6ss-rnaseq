@@ -1,0 +1,100 @@
+
+        ==========     _____ _    _ ____  _____  ______          _____  
+        =====         / ____| |  | |  _ \|  __ \|  ____|   /\   |  __ \ 
+          =====      | (___ | |  | | |_) | |__) | |__     /  \  | |  | |
+            ====      \___ \| |  | |  _ <|  _  /|  __|   / /\ \ | |  | |
+              ====    ____) | |__| | |_) | | \ \| |____ / ____ \| |__| |
+        ==========   |_____/ \____/|____/|_|  \_\______/_/    \_\_____/
+	  v2.0.6
+
+//========================== featureCounts setting ===========================\\
+||                                                                            ||
+||             Input files : 8 BAM files                                      ||
+||                                                                            ||
+||                           SRX7584789.bam                                   ||
+||                           SRX7584791.bam                                   ||
+||                           SRX7584765.bam                                   ||
+||                           SRX7584787.bam                                   ||
+||                           SRX7584771.bam                                   ||
+||                           SRX7584777.bam                                   ||
+||                           SRX7584773.bam                                   ||
+||                           SRX7584775.bam                                   ||
+||                                                                            ||
+||             Output file : fc_s0.txt                                        ||
+||                 Summary : fc_s0.txt.summary                                ||
+||              Paired-end : yes                                              ||
+||        Count read pairs : yes                                              ||
+||              Annotation : annotation.gff (GTF)                             ||
+||      Dir for temp files : results/HNS_protein/counts                       ||
+||                                                                            ||
+||                 Threads : 2                                                ||
+||                   Level : meta-feature level                               ||
+||      Multimapping reads : not counted                                      ||
+|| Multi-overlapping reads : not counted                                      ||
+||   Min overlapping bases : 1                                                ||
+||                                                                            ||
+\\============================================================================//
+
+//================================= Running ==================================\\
+||                                                                            ||
+|| Load annotation file annotation.gff ...                                    ||
+||    Features : 5719                                                         ||
+||    Meta-features : 5719                                                    ||
+||    Chromosomes/contigs : 1                                                 ||
+||                                                                            ||
+|| Process BAM file SRX7584789.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5219819                                              ||
+||    Successfully assigned alignments : 4608886 (88.3%)                      ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584791.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5740916                                              ||
+||    Successfully assigned alignments : 5017111 (87.4%)                      ||
+||    Running time : 0.16 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584765.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6309031                                              ||
+||    Successfully assigned alignments : 5497392 (87.1%)                      ||
+||    Running time : 0.34 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584787.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6920074                                              ||
+||    Successfully assigned alignments : 6017253 (87.0%)                      ||
+||    Running time : 0.39 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584771.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6361266                                              ||
+||    Successfully assigned alignments : 5209512 (81.9%)                      ||
+||    Running time : 0.14 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584777.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6888327                                              ||
+||    Successfully assigned alignments : 5933059 (86.1%)                      ||
+||    Running time : 0.17 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584773.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5647372                                              ||
+||    Successfully assigned alignments : 4883709 (86.5%)                      ||
+||    Running time : 0.29 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584775.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6310210                                              ||
+||    Successfully assigned alignments : 5394219 (85.5%)                      ||
+||    Running time : 0.36 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "results/HNS_protein/cou  ||
+|| nts/fc_s0.txt.summary"                                                     ||
+||                                                                            ||
+\\============================================================================//
+
