@@ -85,6 +85,32 @@ arms was counted.
 If the result is mixed — say one arm meets rule 1 but not rules 2-3 — it is reported as mixed.
 No arm will be reclassified after the fact.
 
+### Where the protocol quotations come from
+
+Everything this document quotes about doses, timings and media is in
+`config/geo/GSE85475_protocol.txt` and `config/geo/GSE322955_protocol.txt`, extracted on
+2026-12-22 from the submitters' own series matrices at
+`ftp.ncbi.nlm.nih.gov/geo/series/<GSEnnn>/<GSE>/matrix/`. Both are the submitters' verbatim
+fields; only the expression matrix and the platform block were dropped. They are committed so
+that the quotations can be checked against the record rather than taken on trust - an audit of
+this document noted, rightly, that nothing in the repository backed them.
+
+The claims they support:
+
+- GSE85475, `!Sample_treatment_protocol_ch1`: "At mid-exponential growth phase (OD600~0.6)
+  different compounds were added at different concentrations. For RNA-seq experiments, the
+  following compound concentrations were used: **3 % NaCl, 0.05 mM H2O2 and 0.1 ug/mL of
+  imipenem**." Harvests at 7 and 60 min; the control "harvested just prior to compound
+  addition".
+- GSE322955, `!Sample_characteristics_ch1`, per sample: "glucose (2 g/L) **and trace element
+  solution**" for `PP_M9gluc`, against "glucose (2 g/L) and **NaCl (0.35 M)**", "glucose (2 g/L)
+  and **H2O2 (5 mM)**" and "**ceftazidime (1 ug/mL)**" - none of which name the trace element
+  solution. This per-sample difference is what the control change below rests on.
+- GSE322955 timings: "**30 min** (osmotic and oxidative)", "**1 h** (metal...)".
+
+So the two oxidative arms differ in dose by a factor of 100 (5 mM against 0.05 mM). An arm that
+responds in one and not the other cannot be told apart from a dose effect by this panel.
+
 ### Two groups are both an arm and a control, so the order of evaluation is fixed now
 
 `M9_glucose_woTE` is the condition of S17 and the control of S11, S12 and S16. `CAMHB` is the
