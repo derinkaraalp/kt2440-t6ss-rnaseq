@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-through test at the tssM3 (PP_2627, +) / PP_2628 (-) convergent pair (tasks T3, T4).
 
-Fragments: properly paired, primary, both mates MAPQ >= 10, from data/bam/<study>/<sample>.bam.
+Fragments: properly paired, primary, both mates MAPQ >= 10, from data/cache/<study>/ via cache_locus.
 Fragment strand = transcript strand, from the library type in OUT/strandedness_call.txt:
 RF (-s 2): strand of R2; FR (-s 1): strand of R1. Minus-strand fragments = PP_2628 sense =
 tssM3 antisense. Fragment span = leftmost mate start .. rightmost mate end (1-based, inclusive).
@@ -25,14 +25,18 @@ Usage: readthrough.py OUT_DIR SAMPLES_TSV [--de OUT/de/de_s2.tsv]
 """
 import argparse
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-import pysam  # noqa: E402
+
+import cache_locus  # noqa: E402
 
 CHROM = "NC_002947.4"
 REGION = (3_002_000, 3_010_500)            # 1-based; bins cover REGION[0] .. REGION[1] - 1
@@ -74,22 +78,14 @@ def size_factors(args, out: Path, ids: list[str], call: str) -> pd.Series:
     return np.exp(lg.sub(lg.mean(axis=1), axis=0).median(axis=0))
 
 
-def fragments(bam: Path, call: str):
-    """Yield (strand, L, R) for proper, primary pairs with both mates MAPQ >= MIN_MAPQ."""
-    mates: dict[str, list] = {}
-    with pysam.AlignmentFile(str(bam)) as fh:
-        for rd in fh.fetch(CHROM, REGION[0] - 1001, REGION[1] + 1000):
-            if rd.is_secondary or rd.is_supplementary or not rd.is_proper_pair or rd.is_unmapped:
-                continue
-            mates.setdefault(rd.query_name, []).append(rd)
-    for pair in mates.values():
-        if len(pair) != 2 or min(r.mapping_quality for r in pair) < MIN_MAPQ:
-            continue
-        key = next(r for r in pair if (r.is_read2 if call == "2" else r.is_read1))
-        strand = "-" if key.is_reverse else "+"
-        L = min(r.reference_start for r in pair) + 1
-        R = max(r.reference_end for r in pair)
-        if R >= REGION[0] and L <= REGION[1]:
+def fragments(z, call: str):
+    """Yield (strand, L, R) for cached fragments overlapping REGION.
+
+    pipeline/cache_locus.py has already kept only primary, properly paired fragments whose
+    mates both reach MIN_MAPQ, and resolved each one's transcript strand from the library's
+    layout and called strandedness."""
+    for strand, L, R in cache_locus.fragments(z, REGION[0], REGION[1]):
+        if strand in ("+", "-"):
             yield strand, L, R
 
 
@@ -124,7 +120,6 @@ def main() -> None:
     P = (g["PP_2628"]["start"], g["PP_2628"]["end"])
     G = (T[1] + 1, P[0] - 1)
     sf = size_factors(args, out, ids, call)
-    bam_dir = Path("data/bam") / out.name
     chk = out / "checks"
     chk.mkdir(parents=True, exist_ok=True)
 
@@ -141,7 +136,7 @@ def main() -> None:
     for i in ids:
         counts = {s: dict.fromkeys(CLASSES, 0) for s in "+-"}
         depth = {s: np.zeros(REGION[1] - REGION[0] + 2) for s in "+-"}
-        for strand, L, R in fragments(bam_dir / f"{i}.bam", call):
+        for strand, L, R in fragments(cache_locus.load(out.name, i), call):
             counts[strand][classify(L, R, T, G, P)] += 1
             a, b = max(L, REGION[0]) - REGION[0], min(R, REGION[1]) - REGION[0] + 1
             depth[strand][a] += 1

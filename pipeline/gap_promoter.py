@@ -105,7 +105,9 @@ def counted_samples(st: str, call: str) -> list[str]:
         return []
     head = pd.read_csv(f, sep="\t", comment="#", nrows=0)
     ids = [Path(c).name.removesuffix(".bam") for c in head.columns if c.endswith(".bam")]
-    return [i for i in ids if (Path("data/bam") / st / f"{i}.bam").exists()]
+    # cached coverage is enough; the BAM is only needed the first time a sample is cached
+    return [i for i in ids if (Path("data/cache") / st / f"{i}.npz").exists()
+            or (Path("data/bam") / st / f"{i}.bam").exists()]
 
 
 def fc_counts(st: str, call: str, ids: list[str]) -> tuple[pd.DataFrame, pd.Series]:

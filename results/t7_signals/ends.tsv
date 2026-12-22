@@ -74,12 +74,12 @@ GSE322955	paired-end, -s 2	M9_glucose	-3'	3,005,200-3,005,300	7.0	3,005,261 (2),
 GSE322955	paired-end, -s 2	M9_glucose_NaCl	+5'	3,005,100-3,005,250	27.0	3,005,233 (3), 3,005,102 (3), 3,005,237 (2)
 GSE322955	paired-end, -s 2	M9_glucose_NaCl	-5'	3,005,400-3,005,500	15.0	3,005,437 (4), 3,005,438 (3), 3,005,454 (2)
 GSE322955	paired-end, -s 2	M9_glucose_NaCl	-3'	3,005,200-3,005,300	10.0	3,005,271 (3), 3,005,270 (2), 3,005,222 (1)
-GSE85475	single-end, -s 2	NaCl_60min	+5'	3,005,100-3,005,250		not observable
-GSE85475	single-end, -s 2	NaCl_60min	-5'	3,005,400-3,005,500		not observable
-GSE85475	single-end, -s 2	NaCl_60min	-3'	3,005,200-3,005,300	44.0	3,005,233 (6), 3,005,271 (6), 3,005,273 (5)
-GSE85475	single-end, -s 2	NaCl_7min	+5'	3,005,100-3,005,250		not observable
-GSE85475	single-end, -s 2	NaCl_7min	-5'	3,005,400-3,005,500		not observable
-GSE85475	single-end, -s 2	NaCl_7min	-3'	3,005,200-3,005,300	32.0	3,005,271 (10), 3,005,233 (5), 3,005,240 (2)
 GSE85475	single-end, -s 2	WT_control_0min	+5'	3,005,100-3,005,250		not observable
 GSE85475	single-end, -s 2	WT_control_0min	-5'	3,005,400-3,005,500		not observable
 GSE85475	single-end, -s 2	WT_control_0min	-3'	3,005,200-3,005,300	13.0	3,005,265 (2), 3,005,214 (2), 3,005,233 (2)
+GSE85475	single-end, -s 2	NaCl_7min	+5'	3,005,100-3,005,250		not observable
+GSE85475	single-end, -s 2	NaCl_7min	-5'	3,005,400-3,005,500		not observable
+GSE85475	single-end, -s 2	NaCl_7min	-3'	3,005,200-3,005,300	32.0	3,005,271 (10), 3,005,233 (5), 3,005,240 (2)
+GSE85475	single-end, -s 2	NaCl_60min	+5'	3,005,100-3,005,250		not observable
+GSE85475	single-end, -s 2	NaCl_60min	-5'	3,005,400-3,005,500		not observable
+GSE85475	single-end, -s 2	NaCl_60min	-3'	3,005,200-3,005,300	44.0	3,005,233 (6), 3,005,271 (6), 3,005,273 (5)

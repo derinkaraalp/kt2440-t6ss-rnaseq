@@ -33,9 +33,9 @@ Signal 1: plus-strand (tssM3-sense) read stack starting at 3,005,146 (GSE287362,
 | ALE       | paired-end, -s 2 | xylD_A4                            |         32.71 |      31.77 |          1.03 |        0.5 |     24.75 |       1.59 |   17    |    3.5  |    943.23 |
 | GSE322955 | paired-end, -s 2 | M9_glucose                         |          7.76 |       5.96 |          1.28 |        0   |      3    |       1.18 |    3    |    2    |    164.08 |
 | GSE322955 | paired-end, -s 2 | M9_glucose_NaCl                    |         17.06 |      13.27 |          1.28 |        0   |     10.4  |       1.87 |    7    |    4.5  |    205.2  |
-| GSE85475  | single-end, -s 2 | NaCl_60min                         |         12.09 |       9.79 |          1.2  |      nan   |     11.95 |       1.98 |  nan    |    7.33 |   1057.72 |
-| GSE85475  | single-end, -s 2 | NaCl_7min                          |          5.25 |       2.22 |          2.67 |      nan   |     11.5  |       5.73 |  nan    |    6    |    828.42 |
 | GSE85475  | single-end, -s 2 | WT_control_0min                    |          4.3  |       4.9  |          0.94 |      nan   |      4.44 |       2.99 |  nan    |    1.67 |   1667.67 |
+| GSE85475  | single-end, -s 2 | NaCl_7min                          |          5.25 |       2.22 |          2.67 |      nan   |     11.5  |       5.73 |  nan    |    6    |    828.42 |
+| GSE85475  | single-end, -s 2 | NaCl_60min                         |         12.09 |       9.79 |          1.2  |      nan   |     11.95 |       1.98 |  nan    |    7.33 |   1057.72 |
 
 ## Most common RNA ends (fragments, summed per group)
 
@@ -116,15 +116,15 @@ Signal 1: plus-strand (tssM3-sense) read stack starting at 3,005,146 (GSE287362,
 | GSE322955 | M9_glucose_NaCl                    | +5'   | 3,005,100-3,005,250 |                                27 | 3,005,233 (3), 3,005,102 (3), 3,005,237 (2)      |
 | GSE322955 | M9_glucose_NaCl                    | -5'   | 3,005,400-3,005,500 |                                15 | 3,005,437 (4), 3,005,438 (3), 3,005,454 (2)      |
 | GSE322955 | M9_glucose_NaCl                    | -3'   | 3,005,200-3,005,300 |                                10 | 3,005,271 (3), 3,005,270 (2), 3,005,222 (1)      |
-| GSE85475  | NaCl_60min                         | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
-| GSE85475  | NaCl_60min                         | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
-| GSE85475  | NaCl_60min                         | -3'   | 3,005,200-3,005,300 |                                44 | 3,005,233 (6), 3,005,271 (6), 3,005,273 (5)      |
-| GSE85475  | NaCl_7min                          | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
-| GSE85475  | NaCl_7min                          | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
-| GSE85475  | NaCl_7min                          | -3'   | 3,005,200-3,005,300 |                                32 | 3,005,271 (10), 3,005,233 (5), 3,005,240 (2)     |
 | GSE85475  | WT_control_0min                    | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
 | GSE85475  | WT_control_0min                    | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
 | GSE85475  | WT_control_0min                    | -3'   | 3,005,200-3,005,300 |                                13 | 3,005,265 (2), 3,005,214 (2), 3,005,233 (2)      |
+| GSE85475  | NaCl_7min                          | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
+| GSE85475  | NaCl_7min                          | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
+| GSE85475  | NaCl_7min                          | -3'   | 3,005,200-3,005,300 |                                32 | 3,005,271 (10), 3,005,233 (5), 3,005,240 (2)     |
+| GSE85475  | NaCl_60min                         | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
+| GSE85475  | NaCl_60min                         | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
+| GSE85475  | NaCl_60min                         | -3'   | 3,005,200-3,005,300 |                                44 | 3,005,233 (6), 3,005,271 (6), 3,005,273 (5)      |
 
 ## Does the antisense RNA follow PP_2628 or the read-through level?
 
