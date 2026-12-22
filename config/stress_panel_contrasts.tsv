@@ -1,0 +1,17 @@
+pair_id	study	contrast	question	cond_group	ctrl_group	note
+S01	GSE85475	NaCl_7min vs WT_control_0min	osmotic, 7 min	NaCl_7min	WT_control_0min	Shared unchallenged 0 min control for all six stress groups. SRX2012748 is a known bad run (about 48% alignment) and its own library is not stranded (frac_s2 0.4758); it is excluded from strand-resolved statistics. the original observation, early
+S02	GSE85475	NaCl_60min vs WT_control_0min	osmotic, 60 min	NaCl_60min	WT_control_0min	Shared unchallenged 0 min control for all six stress groups. SRX2012748 is a known bad run (about 48% alignment) and its own library is not stranded (frac_s2 0.4758); it is excluded from strand-resolved statistics. the original observation, late
+S03	GSE85475	IP_7min vs WT_control_0min	imipenem (cell-wall antibiotic), 7 min	IP_7min	WT_control_0min	Shared unchallenged 0 min control for all six stress groups. SRX2012748 is a known bad run (about 48% alignment) and its own library is not stranded (frac_s2 0.4758); it is excluded from strand-resolved statistics. stress-specificity control, early
+S04	GSE85475	IP_60min vs WT_control_0min	imipenem (cell-wall antibiotic), 60 min	IP_60min	WT_control_0min	Shared unchallenged 0 min control for all six stress groups. SRX2012748 is a known bad run (about 48% alignment) and its own library is not stranded (frac_s2 0.4758); it is excluded from strand-resolved statistics. stress-specificity control, late
+S05	GSE85475	H2O2_7min vs WT_control_0min	oxidative, 7 min	H2O2_7min	WT_control_0min	Shared unchallenged 0 min control for all six stress groups. SRX2012748 is a known bad run (about 48% alignment) and its own library is not stranded (frac_s2 0.4758); it is excluded from strand-resolved statistics. stress-specificity control, early
+S06	GSE85475	H2O2_60min vs WT_control_0min	oxidative, 60 min	H2O2_60min	WT_control_0min	Shared unchallenged 0 min control for all six stress groups. SRX2012748 is a known bad run (about 48% alignment) and its own library is not stranded (frac_s2 0.4758); it is excluded from strand-resolved statistics. stress-specificity control, late
+S11	GSE322955	M9_glucose_NaCl vs M9_glucose	osmotic	M9_glucose_NaCl	M9_glucose	n=2 per arm. independent replication of S01/S02, different lab and medium
+S12	GSE322955	M9_glucose_H2O2 vs M9_glucose	oxidative	M9_glucose_H2O2	M9_glucose	n=2 per arm. independent replication of S05/S06
+S13	GSE322955	M9_glucose_Cu vs M9_glucose	copper	M9_glucose_Cu	M9_glucose	n=2 per arm. metal stress
+S14	GSE322955	M9_glucose_Zn vs M9_glucose	zinc	M9_glucose_Zn	M9_glucose	n=2 per arm. metal stress
+S15	GSE322955	M9_glucose_DPD vs M9_glucose	iron chelation (2,2'-dipyridyl)	M9_glucose_DPD	M9_glucose	n=2 per arm. iron starvation
+S16	GSE322955	NF_M9_glucose vs M9_glucose	nitrogen-free M9	NF_M9_glucose	M9_glucose	n=2 per arm. nutrient starvation
+S17	GSE322955	M9_glucose_woTE vs M9_glucose	M9 without trace elements	M9_glucose_woTE	M9_glucose	n=2 per arm. nutrient starvation
+S18	GSE322955	M9_mixed_carbon vs M9_glucose	mixed carbon source	M9_mixed_carbon	M9_glucose	n=2 per arm. carbon shift, not a stress
+S19	GSE322955	CAMHB vs M9_glucose	rich medium (cation-adjusted Mueller-Hinton broth)	CAMHB	M9_glucose	n=2 per arm. medium shift, not a stress
+S20	GSE322955	CAMHB_ceftazidime vs CAMHB	ceftazidime in rich medium	CAMHB_ceftazidime	CAMHB	n=2 per arm. cell-wall antibiotic; its own control is CAMHB, not M9

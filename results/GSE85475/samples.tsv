@@ -1,10 +1,22 @@
 sample	study	group	runs	layout	read_count	instrument	title
-SRX2012752	GSE85475	NaCl_60min	SRR4019226	SINGLE	11030900	Illumina HiSeq 2000	NaCl_1_60 - NaCl after 60 min of the addtion, replica 1
-SRX2012754	GSE85475	NaCl_60min	SRR4019228	SINGLE	12020341	Illumina HiSeq 2000	NaCl_2_60 - NaCl after 60 min of the addtion, replica 2
-SRX2012756	GSE85475	NaCl_60min	SRR4019230	SINGLE	9953778	Illumina HiSeq 2000	NaCl_3_60 - NaCl after 60 min of the addtion, replica 3
-SRX2012751	GSE85475	NaCl_7min	SRR4019225	SINGLE	11838623	Illumina HiSeq 2000	NaCl_1_7 - NaCl after 7 min of the addtion, replica 1
-SRX2012753	GSE85475	NaCl_7min	SRR4019227	SINGLE	16160195	Illumina HiSeq 2000	NaCl_2_7 - NaCl after 7 min of the addtion, replica 2
-SRX2012755	GSE85475	NaCl_7min	SRR4019229	SINGLE	12234095	Illumina HiSeq 2000	NaCl_3_7 - NaCl after 7 min of the addtion, replica 3
 SRX2012748	GSE85475	WT_control_0min	SRR4019222	SINGLE	16443816	Illumina HiSeq 2000	C_1_0 - Control sample 1
 SRX2012749	GSE85475	WT_control_0min	SRR4019223	SINGLE	12904478	Illumina HiSeq 2000	C_2_0 - Control sample 2
 SRX2012750	GSE85475	WT_control_0min	SRR4019224	SINGLE	15041702	Illumina HiSeq 2000	C_3_0 - Control sample 3
+SRX2012751	GSE85475	NaCl_7min	SRR4019225	SINGLE	11838623	Illumina HiSeq 2000	NaCl_1_7 - NaCl after 7 min of the addtion, replica 1
+SRX2012753	GSE85475	NaCl_7min	SRR4019227	SINGLE	16160195	Illumina HiSeq 2000	NaCl_2_7 - NaCl after 7 min of the addtion, replica 2
+SRX2012755	GSE85475	NaCl_7min	SRR4019229	SINGLE	12234095	Illumina HiSeq 2000	NaCl_3_7 - NaCl after 7 min of the addtion, replica 3
+SRX2012752	GSE85475	NaCl_60min	SRR4019226	SINGLE	11030900	Illumina HiSeq 2000	NaCl_1_60 - NaCl after 60 min of the addtion, replica 1
+SRX2012754	GSE85475	NaCl_60min	SRR4019228	SINGLE	12020341	Illumina HiSeq 2000	NaCl_2_60 - NaCl after 60 min of the addtion, replica 2
+SRX2012756	GSE85475	NaCl_60min	SRR4019230	SINGLE	9953778	Illumina HiSeq 2000	NaCl_3_60 - NaCl after 60 min of the addtion, replica 3
+SRX2012757	GSE85475	IP_7min	SRR4019231	SINGLE	10002463	Illumina HiSeq 2000	IP_1_7 - Imipenem after 7 min of the addtion, replica 1
+SRX2012759	GSE85475	IP_7min	SRR4019233	SINGLE	12020498	Illumina HiSeq 2000	IP_2_7 - Imipenem after 7 min of the addtion, replica 2
+SRX2012761	GSE85475	IP_7min	SRR4019235	SINGLE	9155103	Illumina HiSeq 2000	IP_3_7 - Imipenem after 7 min of the addtion, replica 3
+SRX2012758	GSE85475	IP_60min	SRR4019232	SINGLE	6463630	Illumina HiSeq 2000	IP_1_60 - Imipenem after 60 min of the addtion, replica 1
+SRX2012760	GSE85475	IP_60min	SRR4019234	SINGLE	7448644	Illumina HiSeq 2000	IP_2_60 - Imipenem after 60 min of the addtion, replica 2
+SRX2012762	GSE85475	IP_60min	SRR4019236	SINGLE	6398932	Illumina HiSeq 2000	IP_3_60 - - Imipenem after 60 min of the addtion, replica 3
+SRX2012763	GSE85475	H2O2_7min	SRR4019237	SINGLE	10416272	Illumina HiSeq 2000	H2O2_1_7 - H2O2 after 7 min of the addtion, replica 1
+SRX2012765	GSE85475	H2O2_7min	SRR4019239	SINGLE	7877310	Illumina HiSeq 2000	H2O2_2_7 - H2O2 after 7 min of the addtion, replica 2
+SRX2012767	GSE85475	H2O2_7min	SRR4019241	SINGLE	8575490	Illumina HiSeq 2000	H2O2_3_7 - H2O2 after 7 min of the addtion, replica 3
+SRX2012764	GSE85475	H2O2_60min	SRR4019238	SINGLE	9498177	Illumina HiSeq 2000	H2O2_1_60 - H2O2 after 60 min of the addtion, replica 1
+SRX2012766	GSE85475	H2O2_60min	SRR4019240	SINGLE	21650546	Illumina HiSeq 2000	H2O2_2_60 - H2O2 after 60 min of the addtion, replica 2
+SRX2012768	GSE85475	H2O2_60min	SRR4019242	SINGLE	16079399	Illumina HiSeq 2000	H2O2_3_60 - H2O2 after 60 min of the addtion, replica 3
