@@ -188,6 +188,17 @@ A6 is 1.564; and the one group in between is a rich medium.
   GSE85475 arms S01, S03, S05 where the extra time is seven minutes. The column
   `time_matched` in `config/stress_panel_contrasts.tsv` carries this, and it is the first thing
   to read beside any arm that scores.
+- **The H2O2 7-minute arm aligns badly, in all three replicates.** Recorded 2026-12-22 from
+  `results/GSE85475/qc/`, before the arm was counted or scored: 91.69 %, 74.62 % and 69.47 %
+  overall alignment, a group mean of 78.6 %, against 99.1 % for imipenem 7 min, 98.1 % for NaCl
+  60 min and 89.8 % for NaCl 7 min. Their Q30 is also slightly lower (0.918-0.937 against
+  0.924-0.939 elsewhere). Only SRX2012748, the run already known to be bad, aligns worse. This
+  is systematic, not one poor library, so roughly a fifth of this arm's sequencing is not
+  genomic and its effective depth is correspondingly smaller than its read count suggests. If
+  the arm scores below the cut, that reading has to be given with the minimum-count rule and the
+  raw sense totals beside it, because low depth and genuine silence look alike here. The level
+  statistic divides by the sample's own median detected gene, so it is not itself biased by this
+  - what shrinks is the number of reads any conclusion rests on.
 - Two time points cannot locate a peak. We will be able to say the gap-proximal signal is
   already maximal at 7 min and the body fills in by 60 min; not whether it declines after that,
   and not transcription rate versus message stability.
