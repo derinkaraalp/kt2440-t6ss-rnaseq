@@ -154,7 +154,15 @@ They do not overturn the headline; they narrow it.
    not move (1.2× and 0.9×). So unit A does fire under salt; it reaches 0.318 against A6's 3.21,
    a tenth. "What distinguishes A6 is unit A" survives as a statement about magnitude, not about
    whether the promoter can fire at all.
-2. *"As high as the evolved lineage" is true only in absolute units.* At 60 min the whole cell is
+2. *"As high as the evolved lineage" is true only in absolute units, and only without the
+   MAPQ filter.* CLAUDE.md requires a MAPQ >= 10 count beside the all-reads one, and
+   `ceiling/per_sample.tsv` now carries it. Unit B keeps only **74-76 %** of its reads there,
+   because hcp3 (PP_2615) multi-maps with hcp2 - and the two arms lose different amounts, so
+   the comparison inverts: all reads give A6 0.708 against NaCl 60 min 0.689, while at
+   MAPQ >= 10 it is A6 **0.481** against NaCl 60 min **0.597**. Neither ordering is worth
+   anything; the pair is a coin flip, which is the point. (tssB3 alone, the gene T13 tests,
+   keeps 92-99 % and is not affected: 1.959 -> 1.933 under salt, 0.0375 -> 0.0370 in the
+   control.) What does not flip is the comparison against the cell's own T6SS output: At 60 min the whole cell is
    transcriptionally elevated: K1 sits at 19.0 × the median gene against 2.9 in the control, and
    62.8 % of genes have padj < 0.05. Measured against the cell's own T6SS output, unit B / K1 is
    **0.036 under salt against 0.153 in A6** — A6 is 4.2× higher (`ceiling/per_sample.tsv`,
