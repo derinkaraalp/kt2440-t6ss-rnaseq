@@ -9,17 +9,29 @@
 
 //========================== featureCounts setting ===========================\\
 ||                                                                            ||
-||             Input files : 9 BAM files                                      ||
+||             Input files : 21 BAM files                                     ||
 ||                                                                            ||
-||                           SRX2012752.bam                                   ||
-||                           SRX2012754.bam                                   ||
-||                           SRX2012756.bam                                   ||
-||                           SRX2012751.bam                                   ||
-||                           SRX2012753.bam                                   ||
-||                           SRX2012755.bam                                   ||
 ||                           SRX2012748.bam                                   ||
 ||                           SRX2012749.bam                                   ||
 ||                           SRX2012750.bam                                   ||
+||                           SRX2012751.bam                                   ||
+||                           SRX2012753.bam                                   ||
+||                           SRX2012755.bam                                   ||
+||                           SRX2012752.bam                                   ||
+||                           SRX2012754.bam                                   ||
+||                           SRX2012756.bam                                   ||
+||                           SRX2012757.bam                                   ||
+||                           SRX2012759.bam                                   ||
+||                           SRX2012761.bam                                   ||
+||                           SRX2012758.bam                                   ||
+||                           SRX2012760.bam                                   ||
+||                           SRX2012762.bam                                   ||
+||                           SRX2012763.bam                                   ||
+||                           SRX2012765.bam                                   ||
+||                           SRX2012767.bam                                   ||
+||                           SRX2012764.bam                                   ||
+||                           SRX2012766.bam                                   ||
+||                           SRX2012768.bam                                   ||
 ||                                                                            ||
 ||             Output file : fc_s0.txt                                        ||
 ||                 Summary : fc_s0.txt.summary                                ||
@@ -43,59 +55,131 @@
 ||    Meta-features : 5719                                                    ||
 ||    Chromosomes/contigs : 1                                                 ||
 ||                                                                            ||
-|| Process BAM file SRX2012752.bam...                                         ||
-||    Single-end reads are included.                                          ||
-||    Total alignments : 10956723                                             ||
-||    Successfully assigned alignments : 9640862 (88.0%)                      ||
-||    Running time : 0.04 minutes                                             ||
-||                                                                            ||
-|| Process BAM file SRX2012754.bam...                                         ||
-||    Single-end reads are included.                                          ||
-||    Total alignments : 11898694                                             ||
-||    Successfully assigned alignments : 10196040 (85.7%)                     ||
-||    Running time : 0.05 minutes                                             ||
-||                                                                            ||
-|| Process BAM file SRX2012756.bam...                                         ||
-||    Single-end reads are included.                                          ||
-||    Total alignments : 9450429                                              ||
-||    Successfully assigned alignments : 8373696 (88.6%)                      ||
-||    Running time : 0.04 minutes                                             ||
-||                                                                            ||
-|| Process BAM file SRX2012751.bam...                                         ||
-||    Single-end reads are included.                                          ||
-||    Total alignments : 11790311                                             ||
-||    Successfully assigned alignments : 9273720 (78.7%)                      ||
-||    Running time : 0.04 minutes                                             ||
-||                                                                            ||
-|| Process BAM file SRX2012753.bam...                                         ||
-||    Single-end reads are included.                                          ||
-||    Total alignments : 16043208                                             ||
-||    Successfully assigned alignments : 12604438 (78.6%)                     ||
-||    Running time : 0.06 minutes                                             ||
-||                                                                            ||
-|| Process BAM file SRX2012755.bam...                                         ||
-||    Single-end reads are included.                                          ||
-||    Total alignments : 12138429                                             ||
-||    Successfully assigned alignments : 9418429 (77.6%)                      ||
-||    Running time : 0.04 minutes                                             ||
-||                                                                            ||
 || Process BAM file SRX2012748.bam...                                         ||
 ||    Single-end reads are included.                                          ||
 ||    Total alignments : 16420288                                             ||
 ||    Successfully assigned alignments : 7456256 (45.4%)                      ||
-||    Running time : 0.06 minutes                                             ||
+||    Running time : 0.09 minutes                                             ||
 ||                                                                            ||
 || Process BAM file SRX2012749.bam...                                         ||
 ||    Single-end reads are included.                                          ||
 ||    Total alignments : 12871120                                             ||
 ||    Successfully assigned alignments : 10346432 (80.4%)                     ||
-||    Running time : 0.04 minutes                                             ||
+||    Running time : 0.06 minutes                                             ||
 ||                                                                            ||
 || Process BAM file SRX2012750.bam...                                         ||
 ||    Single-end reads are included.                                          ||
 ||    Total alignments : 14985713                                             ||
 ||    Successfully assigned alignments : 12689386 (84.7%)                     ||
+||    Running time : 0.08 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012751.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 11790311                                             ||
+||    Successfully assigned alignments : 9273720 (78.7%)                      ||
+||    Running time : 0.06 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012753.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 16043208                                             ||
+||    Successfully assigned alignments : 12604438 (78.6%)                     ||
+||    Running time : 0.08 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012755.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 12138429                                             ||
+||    Successfully assigned alignments : 9418429 (77.6%)                      ||
+||    Running time : 0.06 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012752.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 10956723                                             ||
+||    Successfully assigned alignments : 9640862 (88.0%)                      ||
+||    Running time : 0.06 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012754.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 11898694                                             ||
+||    Successfully assigned alignments : 10196040 (85.7%)                     ||
+||    Running time : 0.06 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012756.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 9450429                                              ||
+||    Successfully assigned alignments : 8373696 (88.6%)                      ||
 ||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012757.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 9844090                                              ||
+||    Successfully assigned alignments : 8349861 (84.8%)                      ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012759.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 11927339                                             ||
+||    Successfully assigned alignments : 9903398 (83.0%)                      ||
+||    Running time : 0.06 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012761.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 9091753                                              ||
+||    Successfully assigned alignments : 7690333 (84.6%)                      ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012758.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 2720937                                              ||
+||    Successfully assigned alignments : 2092400 (76.9%)                      ||
+||    Running time : 0.02 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012760.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 7197748                                              ||
+||    Successfully assigned alignments : 5798628 (80.6%)                      ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012762.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 4060298                                              ||
+||    Successfully assigned alignments : 3555646 (87.6%)                      ||
+||    Running time : 0.03 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012763.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 10380751                                             ||
+||    Successfully assigned alignments : 7945785 (76.5%)                      ||
+||    Running time : 0.06 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012765.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 7483099                                              ||
+||    Successfully assigned alignments : 4830088 (64.5%)                      ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012767.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 8522133                                              ||
+||    Successfully assigned alignments : 5434040 (63.8%)                      ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012764.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 9418111                                              ||
+||    Successfully assigned alignments : 7744588 (82.2%)                      ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012766.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 21435700                                             ||
+||    Successfully assigned alignments : 14777892 (68.9%)                     ||
+||    Running time : 0.09 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012768.bam...                                         ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 16039491                                             ||
+||    Successfully assigned alignments : 11915532 (74.3%)                     ||
+||    Running time : 0.07 minutes                                             ||
 ||                                                                            ||
 || Write the final count table.                                               ||
 || Write the read assignment summary.                                         ||

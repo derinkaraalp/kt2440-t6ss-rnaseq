@@ -188,17 +188,34 @@ A6 is 1.564; and the one group in between is a rich medium.
   GSE85475 arms S01, S03, S05 where the extra time is seven minutes. The column
   `time_matched` in `config/stress_panel_contrasts.tsv` carries this, and it is the first thing
   to read beside any arm that scores.
-- **The H2O2 7-minute arm aligns badly, in all three replicates.** Recorded 2026-12-22 from
-  `results/GSE85475/qc/`, before the arm was counted or scored: 91.69 %, 74.62 % and 69.47 %
-  overall alignment, a group mean of 78.6 %, against 99.1 % for imipenem 7 min, 98.1 % for NaCl
-  60 min and 89.8 % for NaCl 7 min. Their Q30 is also slightly lower (0.918-0.937 against
-  0.924-0.939 elsewhere). Only SRX2012748, the run already known to be bad, aligns worse. This
-  is systematic, not one poor library, so roughly a fifth of this arm's sequencing is not
-  genomic and its effective depth is correspondingly smaller than its read count suggests. If
-  the arm scores below the cut, that reading has to be given with the minimum-count rule and the
-  raw sense totals beside it, because low depth and genuine silence look alike here. The level
-  statistic divides by the sample's own median detected gene, so it is not itself biased by this
-  - what shrinks is the number of reads any conclusion rests on.
+- **Both H2O2 arms align worse than the rest of the study**, the 7-minute arm much worse.
+  Measured from `results/GSE85475/qc/` once all 21 libraries were aligned and before any of
+  them was counted or scored (mean overall alignment, min-max over three replicates):
+
+  | arm | mean | range |
+  |---|---|---|
+  | H2O2 7 min | **78.59 %** | 69.47 - 91.69 |
+  | H2O2 60 min | **90.98 %** | 83.87 - 98.94 |
+  | NaCl 7 min | 89.75 % | 89.26 - 90.68 |
+  | imipenem 60 min | 96.72 % | 94.88 - 98.34 |
+  | NaCl 60 min | 98.08 % | 96.60 - 98.94 |
+  | imipenem 7 min | 99.13 % | 98.95 - 99.26 |
+  | 0-min control | 81.83 % | 48.07 - 98.91 |
+
+  The control arm's mean is low only because of SRX2012748 at 48.07 %; its other two
+  libraries are at 98.5 % and 98.9 %. The H2O2 arms are low across every replicate, so this
+  is a property of those libraries, not of one bad run. An interim note here (2026-12-22,
+  since corrected) said the problem was confined to the 7-minute arm; that was written from a
+  single 60-minute library at 98.94 % and the second came in at 83.87 %, so the claim was
+  withdrawn. The reading that the data supports: roughly a fifth of the 7-minute arm's
+  sequencing and a tenth of the 60-minute arm's is not genomic.
+
+  The level statistic is not biased by this - it divides by each sample's own median detected
+  gene - but the number of reads any conclusion rests on is smaller. So if either H2O2 arm
+  scores below the cut, that result must be reported with its raw sense totals and the
+  minimum-count rule beside it, because at this depth low coverage and genuine silence look
+  alike. Q30 is also marginally lower in the H2O2 libraries (0.918-0.937) than elsewhere
+  (0.924-0.939), which points the same way.
 - Two time points cannot locate a peak. We will be able to say the gap-proximal signal is
   already maximal at 7 min and the body fills in by 60 min; not whether it declines after that,
   and not transcription rate versus message stability.
