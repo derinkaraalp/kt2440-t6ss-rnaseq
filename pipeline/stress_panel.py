@@ -215,6 +215,13 @@ def outcome(pa: pd.DataFrame) -> tuple[str, list[str]]:
             tainted.update(controlled)
             why.append(f"{pid} itself meets the rule, so {', '.join(controlled)} are measured "
                        f"against an induced baseline and are uninterpretable.")
+    # "Not all arms scored" is about missing data and must be judged on the whole table:
+    # measured against `usable` it would also fire when arms were set aside as uninterpretable,
+    # which is a different thing and would hide a real verdict behind "provisional".
+    if (len(pa[pa["arm_class"] == "non_osmotic_stress"]) < 11
+            or len(pa[pa["arm_class"] == "osmotic"]) < 3):
+        why.append("NOT ALL ARMS ARE SCORED YET, so this is provisional.")
+        return "provisional - not all arms scored", why
     usable = pa[~pa["pair_id"].isin(tainted)]
     um = usable["verdict"] == "INDUCED"
     osm = usable[usable["arm_class"] == "osmotic"]
@@ -228,9 +235,13 @@ def outcome(pa: pd.DataFrame) -> tuple[str, list[str]]:
                + (f" ({', '.join(nos_met)})" if nos_met else "") + ".")
     why.append(f"non-osmotic stress arms below the {LEVEL_NULL_TOP} null top: "
                f"{len(nos_quiet)} of {len(nos)}.")
-    if len(nos) < 11 or len(osm) < 3:
-        why.append("NOT ALL ARMS ARE SCORED YET, so this is provisional.")
-        return "provisional - not all arms scored", why
+    if tainted:
+        why.append(f"with {len(tainted)} arm(s) set aside, the GENERAL rule is judged over the "
+                   f"{len(nos)} interpretable non-osmotic arms rather than all 11; "
+                   f"{GENERAL_N} of them must meet it.")
+        if len(nos) < GENERAL_N:
+            why.append(f"fewer than {GENERAL_N} non-osmotic arms remain interpretable, so the "
+                       "GENERAL outcome cannot be reached either way.")
     camhb = usable[usable["pair_id"] == "S19"]
     camhb_met = bool(len(camhb) and (camhb["verdict"] == "INDUCED").iloc[0])
     quiet4 = [p for p in ("S05", "S06", "S12", "S13", "S14", "S15")
