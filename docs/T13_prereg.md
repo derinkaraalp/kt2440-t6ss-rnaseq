@@ -56,16 +56,27 @@ real behaviour. "Unit A moves" = level >= 0.20 and lower 95 % bound > 1.
 
 ## What each outcome would mean, stated now
 
-Eight non-osmotic stress arms are about to arrive: imipenem 7 and 60 min, H2O2 7 and 60 min
-(GSE85475), and Cu, Zn, DPD (iron chelation), nitrogen-free M9, M9 without trace elements and
-ceftazidime (GSE322955). Two further arms are medium changes rather than stresses: mixed carbon
-and CAMHB (rich medium).
+**The denominator, by pair_id, so it cannot be chosen later.** The first version of this section
+said "eight non-osmotic stress arms", then listed ten, and omitted GSE322955's own H2O2 arm. That
+is exactly the latitude a pre-registration exists to remove, so every arm is now named and the
+classification lives in `config/stress_panel_contrasts.tsv` as the column **`arm_class`**, which
+`pipeline/stress_panel.py` counts from. Corrected 2026-12-22, before any of the thirteen pending
+arms was counted.
 
-- **CONFIRMED osmotic-specific** — both NaCl arms meet the rule and every non-osmotic stress
-  arm stays below 0.15 (the top of the null band).
-- **FALSIFIED as osmotic-specific** — any one non-osmotic stress arm meets the rule.
-- **GENERAL stress response** — three or more of the eight do.
-- **MEDIUM / OSMOLARITY, not stress** — CAMHB reaches >= 0.30 while H2O2, Cu, Zn and DPD all
+| class | n | arms |
+|---|---|---|
+| `osmotic` | 3 | S01 NaCl 7 min, S02 NaCl 60 min, S11 GSE322955 NaCl |
+| `non_osmotic_stress` | 11 | S03/S04 imipenem 7/60, S05/S06 H2O2 7/60, S12 H2O2 (GSE322955), S13 Cu, S14 Zn, S15 DPD, S16 nitrogen-free, S17 without trace elements, S20 ceftazidime |
+| `medium` | 2 | S18 mixed carbon, S19 CAMHB |
+
+- **CONFIRMED osmotic-specific** — all three osmotic arms meet the rule and all eleven
+  `non_osmotic_stress` arms stay below 0.15.
+- **FALSIFIED as osmotic-specific** — any one `non_osmotic_stress` arm meets the rule.
+- **GENERAL stress response** — **four or more of the eleven** do. (The first version said
+  "three or more of the eight". Three of eight is 37.5 %; four of eleven is 36.4 %, the nearest
+  integer count at the same proportion, so the bar is not being lowered to fit a result that
+  does not exist yet.)
+- **MEDIUM / OSMOLARITY, not stress** — S19 CAMHB meets the rule while H2O2, Cu, Zn and DPD all
   stay below 0.15. This one has to be named now because the single non-osmotic group already
   above the null band is GSE214391's **LB control at 0.290** — a rich medium with no stressor,
   and LB carries roughly 170 mM NaCl. An osmolarity dose-response explains that reading as
@@ -73,6 +84,56 @@ and CAMHB (rich medium).
 
 If the result is mixed — say one arm meets rule 1 but not rules 2-3 — it is reported as mixed.
 No arm will be reclassified after the fact.
+
+### Two groups are both an arm and a control, so the order of evaluation is fixed now
+
+`M9_glucose_woTE` is the condition of S17 and the control of S11, S12 and S16. `CAMHB` is the
+condition of S19 and the control of S20. **S17 and S19 are scored first.** If either meets the
+rule, the arms controlled by it are reported as **uninterpretable** — not as evidence for or
+against — because a treatment measured against an already-induced baseline can only fail rules 2
+and 3. Said now, so that it cannot look like a way of discarding an inconvenient arm later.
+
+### The 0.30 cut against the one unchallenged group that approaches it
+
+The sentence above - "the 0.30 cut is 2.6x the top of the null band" - was **wrong**, and the
+error is in the safe direction for the "general stress" hypothesis but not for a claim of
+induction. 2.6x is 0.30 / 0.115, which is the top of the band only after GSE214391's LB control
+is quietly set aside. Measured properly (`results/controls/ceiling/per_sample.tsv`, raw sense
+counts 84 and 79 for PP_2624):
+
+> LB control level **0.2897**, exact Poisson 95 % interval on its 163 counts **[0.2469, 0.3377]**.
+
+So 0.30 is **1.036x** the highest unchallenged group's point estimate and sits *inside* its own
+confidence interval. The threshold is **not** being changed - moving a pre-registered cut after
+three arms have scored is the thing this document exists to prevent. Instead, a reporting rule is
+added, and it can only make a claim of induction harder:
+
+> **Any arm whose tssB3 level lands between 0.30 and 0.3377 is reported as "not separable from
+> the LB control group", whatever rules 2 and 3 say.** It may still be listed as meeting the
+> pre-registered rule; it may not be described in the summary as induced on the strength of its
+> level.
+
+### A minimum count, also added before the data
+
+The level is a ratio, and 0.30 is a different number of reads in every library: from 5.5 reads
+(GSE118554 SRX4552621) to 115.9 (GSE214391 SRX17737871), a 21-fold spread, and 8.2 to 39.0 within
+GSE85475 alone. **Rule 1 may only fire when the condition group carries at least 16 sense reads
+on PP_2624 in total.** Sixteen is where the Poisson coefficient of variation of a group total
+falls to 25 %, which is what it takes to separate 0.30 from the 0.15 null top at 95 %. The three
+scored arms carry 185, 456 and 64 and are unaffected. The raw group total is printed beside every
+level so the guard can be checked by hand.
+
+### What rules 2 and 3 do and do not do
+
+Rule 3 is a within-contrast percentile, so **it admits about 1 % of tested genes in every arm, no
+matter how much of the transcriptome moved** - roughly 56 genes in a 5,700-gene contrast whether
+9 % or 48 % of genes are differentially expressed. It therefore does *not* tighten against a
+global response the way the first version of this document implied; what it does is stop tssB3
+being called induced when it is merely moving with everything else. One pre-specified gene has
+about a 1 % null chance per arm, so across eleven non-osmotic arms the chance that at least one
+clears rules 2 and 3 by position alone is of order 10 %. That is why FALSIFIED requires one arm
+and GENERAL requires four, and why the margin by which rule 3 is cleared (tssB3's log2FC minus
+the arm's own 99th percentile) is reported as a column rather than left as a pass/fail.
 
 ## Reported beside every condition, whatever the verdict
 
@@ -116,6 +177,17 @@ A6 is 1.564; and the one group in between is a rich medium.
 
 ## Known limits of this design, also stated now
 
+- **GSE322955 carries the same culture-age confound as GSE85475's 60-minute arms**, and the
+  first version of this document recorded it only for GSE85475. Its controls were harvested at
+  OD600 ~0.5 - the moment of addition - while NaCl and H2O2 were harvested 30 min later, Cu and
+  Zn 1 h later, and ceftazidime 1 h after its own addition at OD600 ~0.2. So S11-S14 and S20 are
+  "treatment plus 30-60 min of extra culture" against "no treatment, no extra time", which is
+  the structure this document already criticises in S02. GSE322955 is therefore **not** an
+  independent check on that confound. The arms whose control sits at the same culture age are
+  **S15, S16, S17, S18, S19** (all harvested at mid-log), together with the three 7-minute
+  GSE85475 arms S01, S03, S05 where the extra time is seven minutes. The column
+  `time_matched` in `config/stress_panel_contrasts.tsv` carries this, and it is the first thing
+  to read beside any arm that scores.
 - Two time points cannot locate a peak. We will be able to say the gap-proximal signal is
   already maximal at 7 min and the body fills in by 60 min; not whether it declines after that,
   and not transcription rate versus message stability.
@@ -170,6 +242,19 @@ Two consequences, both recorded before the arms were counted:
    PP_M9gluc_wo_TE), which is the matched one. S17 keeps M9_glucose_woTE vs M9_glucose as a
    contrast in its own right, so the size of that difference is measured rather than assumed.
 
-   This changes a number already reported: the GSE322955 NaCl arm scored tssB3 level 0.477
-   against **0.009** in M9_glucose-with-trace-elements. Against the correct control it will be a
-   different ratio, and whatever it turns out to be is what the pre-registration now means.
+   Stated precisely, because the first wording overclaimed: the **replacement** control
+   (M9_glucose_woTE, SRX32368498/99) had not been counted when the change was made and still is
+   not. The treated arm and the **discarded** control had been counted, and S11 had already been
+   scored INDUCED against it - level 0.477 against 0.009 - and committed. Rules 2 and 3 for S11
+   were computed from that discarded comparison and will both change; rule 1 will not, since it
+   reads condition samples only. Until M9_glucose_woTE is counted, **S11 carries no valid
+   verdict** and is dropped from `per_arm.tsv` rather than left showing the old one.
+
+3. **SRX2012748 is kept, and the earlier note saying otherwise was wrong.** Every GSE85475
+   contrast used to carry "its own library is not stranded (frac_s2 0.4758); it is excluded".
+   The 0.4758 was an rRNA artefact of calling strandedness on all assigned reads; on
+   protein-coding genes the same library is 0.963, i.e. reverse-stranded like the other twenty.
+   The pipeline never actually excluded it, so the note described something that was not
+   happening. It aligns at only ~48 %, which is its real defect. Measured effect of keeping it:
+   the WT_control_0min tssB3 level is 0.0375 with it and 0.0379 without, and S01/S02 clear the
+   lower-bound rule at 3.76 and 4.90 against a cut of 1.

@@ -96,5 +96,15 @@ if [[ "$s" != "0" ]]; then
     echo "[count] featureCounts -s $a -Q 10 (antisense)"
     fc "$CNT/fc_s${a}_Q10.txt" -s "$a" -Q 10
   fi
+  # ... and the strand-blind table at MAPQ >= 10. Every level in this project is divided by the
+  # -s 0 median detected gene, so without this table a Q10 level has no matching denominator and
+  # the analysis scripts had to stand s1_Q10 + s2_Q10 in for it. That substitute is biased: it
+  # double-counts reads over genes that overlap on opposite strands, which inflates the median
+  # gene by 2.3-5.3 % and so pushes Q10 levels 2.6-6.3 % LOW. Counting it properly costs one
+  # more featureCounts pass and removes the bias.
+  if ! same_run "$CNT/fc_s0_Q10.txt" -s 0 -Q 10; then
+    echo "[count] featureCounts -s 0 -Q 10"
+    fc "$CNT/fc_s0_Q10.txt" -s 0 -Q 10
+  fi
 fi
 echo "[count] done; strandedness call: -s $s"

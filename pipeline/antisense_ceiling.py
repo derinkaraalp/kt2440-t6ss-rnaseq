@@ -148,13 +148,17 @@ def main() -> None:
         if p0q.exists():
             a0q, m0q = fc(p0q)
         elif p1q.exists() and p2q.exists():
-            # A stranded study has no -s 0 Q10 table (count.sh only writes the two strands at
-            # Q10), and re-counting one needs the BAM, which is deleted for the finished
-            # studies. s1 + s2 stands in for it: at the library level it overshoots s0 by
-            # 0.2-3.9 % across the studies here, because a read over two genes on opposite
-            # strands is counted in both. The same denominator divides every set, so a few
-            # per cent of uniform inflation shifts all Q10 levels together and none of the
-            # comparisons between them.
+            # A study counted before count.sh began writing fc_s0_Q10 has no -s 0 Q10 table, and
+            # re-counting one needs the BAM, which is deleted for the finished studies. s1 + s2
+            # stands in for it, and the earlier note here had the size and the SIGN of the error
+            # wrong. Measured against true -s 0 -Q 10 tables built for the two studies whose
+            # BAMs survive: the library size is only 0.4-1.4 % high, but what actually divides
+            # every level is the median detected gene's RPKM, and that comes out 2.3-5.3 % high
+            # (a read over two genes on opposite strands is counted in both, which lifts a lot
+            # of genes a little). So the sense Q10 levels land 2.6-6.3 % LOW, not inflated.
+            # That part is uniform across sets within a study. level_all_Q10 is not: there the
+            # numerator uses the same substitute, and the per-set error ran +1.6 % to -6.2 %
+            # within GSE322955, so differences between sets can move by ~8 percentage points.
             a0q, m1q = fc(p1q)
             m0q = m1q + fc(p2q)[1]
         if m0q is not None:

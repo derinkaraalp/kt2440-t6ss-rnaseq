@@ -228,8 +228,13 @@ def main() -> None:
                        if sid in med_depth_s0 else np.nan,
                        "n_frag_gap": int(((d["all"][g] > 0).any()) and
                                          max(1, int(round(d["all"][g].sum() / max(frag, 1)))) or 0),
-                       "n_frag_window_all": nfrag["all"], "n_frag_window_plus": nfrag["plus"],
-                       "n_frag_window_minus": nfrag["minus"]}
+                       "n_frag_window_all": nfrag["all"],
+                       # NaN, not 0, when the library's own strandedness is not usable: the
+                       # depth columns are already NaN for such a sample and are skipped by the
+                       # group mean, so a hard 0 here was averaged in and pulled the group's
+                       # fragment count down while `n` still reported every sample.
+                       "n_frag_window_plus": nfrag["plus"] if usable else np.nan,
+                       "n_frag_window_minus": nfrag["minus"] if usable else np.nan}
                 for strand in ("plus", "minus", "all"):
                     for k, part in zip(("left", "mid", "right"), th):
                         sl = slice(part[0] - wlo, part[-1] - wlo + 1)

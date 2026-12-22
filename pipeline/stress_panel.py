@@ -50,6 +50,9 @@ LEVEL_NULL_TOP = 0.15         # top of the null band; "stayed down" means below 
 LFC_LOWER_BOUND = 1.0         # rule 2
 LFC_PERCENTILE = 99.0         # rule 3
 LEVEL_UNIT_A = 0.20           # "unit A moves", with its own lower-bound test
+LB_POISSON_TOP = 0.3377       # upper 95 % Poisson bound of GSE214391's LB control (163 reads)
+MIN_SENSE_READS = 16          # rule 1 may not fire below this many sense reads on PP_2624
+GENERAL_N = 4                 # GENERAL stress = this many of the 11 non_osmotic_stress arms
 
 # Gene sets. tssM3 is deliberately NOT inside unit A (T3 read-through, T7 stack).
 SETS = {
@@ -115,9 +118,25 @@ def study_levels(st: str, call: str) -> dict:
     sense = fc_read(counts_path(st, call))[1] if call in ("1", "2") else m0
     for suffix, q10 in (("", False), ("_Q10", True)):
         p0, ps = counts_path(st, "0", q10), counts_path(st, call, q10)
-        if not p0.exists() or not ps.exists():
+        if not ps.exists():
             continue
-        a0, b0 = fc_read(p0)
+        if p0.exists():
+            a0, b0 = fc_read(p0)
+        elif q10 and call in ("1", "2"):
+            # pipeline/count.sh only started writing fc_s0_Q10 for stranded studies today, so a
+            # study counted before that has none and re-counting it needs a BAM that may be
+            # deleted. s1_Q10 + s2_Q10 stands in. It double-counts reads over genes that overlap
+            # on opposite strands, which lifts the median detected gene by 2.3-5.3 % and so
+            # pushes these Q10 levels 2.6-6.3 % LOW - measured against true -s 0 -Q 10 tables.
+            # The bias is in the denominator, so it is near-uniform across sets within a study.
+            pa = counts_path(st, "2" if call == "1" else "1", True)
+            if not pa.exists():
+                continue
+            a0, b1 = fc_read(ps)
+            b0 = b1 + fc_read(pa)[1]
+            out["_Q10_scale"] = "s1_Q10 + s2_Q10 (no fc_s0_Q10 on disk; levels ~3-6 % low)"
+        else:
+            continue
         bs = fc_read(ps)[1]
         libsize, denom = ref_scale(b0, a0["Length"].astype(float))
         out[suffix] = set_levels(bs, a0["Length"].astype(float), numeric_tags(a0),
@@ -154,9 +173,22 @@ def gap_row(st: str, group: str) -> dict:
             "gap_n_frag_minus": round(float(r.get("n_frag_window_minus", np.nan)), 1)}
 
 
-def verdict_of(level: float, lower: float, pct: float) -> str:
-    """The pre-registered rule, and only it."""
+def verdict_of(level: float, lower: float, pct: float, raw_cond: float,
+               de_ok: bool = True) -> str:
+    """The pre-registered rule, and only it.
+
+    `raw_cond` is the condition group's mean raw sense count on PP_2624; the pre-registration
+    forbids rule 1 from firing below MIN_SENSE_READS summed over the group, because 0.30 is a
+    different number of reads in every library (5.5 to 115.9 across the libraries on disk).
+
+    A NaN fails its rule rather than passing it, which is the safe direction for a claim of
+    induction - but a missing DESeq2 fit is NOT the same as a DESeq2 fit that said no, so
+    `de_ok=False` returns its own verdict instead of silently downgrading to "mixed"."""
+    if not de_ok:
+        return "not scored (DESeq2 failed)"
     r1 = np.isfinite(level) and level >= LEVEL_INDUCED
+    if r1 and np.isfinite(raw_cond) and raw_cond * 1 < MIN_SENSE_READS:
+        return f"not induced (below the {MIN_SENSE_READS}-read floor)"
     r2 = np.isfinite(lower) and lower > LFC_LOWER_BOUND
     r3 = np.isfinite(pct) and pct >= LFC_PERCENTILE
     if r1 and r2 and r3:
@@ -165,6 +197,51 @@ def verdict_of(level: float, lower: float, pct: float) -> str:
         return "not induced"
     passed = [n for n, ok in (("level", r1), ("lower bound", r2), ("percentile", r3)) if ok]
     return "mixed (" + ", ".join(passed) + " only)"
+
+
+def outcome(pa: pd.DataFrame) -> tuple[str, list[str]]:
+    """The four pre-registered outcomes, decided in code from arm_class, not by a reader.
+
+    Returns (verdict sentence, the lines of reasoning behind it). Arms controlled by a group
+    that itself scored are excluded first, as docs/T13_prereg.md fixes in advance."""
+    why, met = [], pa["verdict"] == "INDUCED"
+    # S17 and S19 are both an arm and a control; score them first
+    tainted = set()
+    for pid, controlled in (("S17", ("S11", "S12", "S16")), ("S19", ("S20",))):
+        row = pa[pa["pair_id"] == pid]
+        if len(row) and bool(met[row.index[0]]):
+            tainted.update(controlled)
+            why.append(f"{pid} itself meets the rule, so {', '.join(controlled)} are measured "
+                       f"against an induced baseline and are uninterpretable.")
+    usable = pa[~pa["pair_id"].isin(tainted)]
+    um = usable["verdict"] == "INDUCED"
+    osm = usable[usable["arm_class"] == "osmotic"]
+    nos = usable[usable["arm_class"] == "non_osmotic_stress"]
+    med = usable[usable["arm_class"] == "medium"]
+    n_osm_met = int((osm["verdict"] == "INDUCED").sum())
+    nos_met = nos.loc[nos["verdict"] == "INDUCED", "pair_id"].tolist()
+    nos_quiet = nos[nos[f"{PRIMARY} cond"] < LEVEL_NULL_TOP]["pair_id"].tolist()
+    why.append(f"osmotic arms meeting the rule: {n_osm_met} of {len(osm)} scored.")
+    why.append(f"non-osmotic stress arms meeting the rule: {len(nos_met)} of {len(nos)} scored"
+               + (f" ({', '.join(nos_met)})" if nos_met else "") + ".")
+    why.append(f"non-osmotic stress arms below the {LEVEL_NULL_TOP} null top: "
+               f"{len(nos_quiet)} of {len(nos)}.")
+    if len(nos) < 11 or len(osm) < 3:
+        why.append("NOT ALL ARMS ARE SCORED YET, so this is provisional.")
+        return "provisional - not all arms scored", why
+    camhb = usable[usable["pair_id"] == "S19"]
+    camhb_met = bool(len(camhb) and (camhb["verdict"] == "INDUCED").iloc[0])
+    quiet4 = [p for p in ("S05", "S06", "S12", "S13", "S14", "S15")
+              if p in set(nos_quiet)]
+    if len(nos_met) >= GENERAL_N:
+        return "GENERAL stress response", why
+    if camhb_met and len(quiet4) >= 4 and not nos_met:
+        return "MEDIUM / OSMOLARITY, not stress", why
+    if nos_met:
+        return "FALSIFIED as osmotic-specific", why
+    if n_osm_met == len(osm) and len(nos_quiet) == len(nos):
+        return "CONFIRMED osmotic-specific", why
+    return "mixed - see the per-arm table", why
 
 
 def main() -> None:
@@ -214,6 +291,7 @@ def main() -> None:
 
         lv = cache[st]["levels"][""]
         row = {"pair_id": pid, "study": st, "contrast": x["contrast"],
+               "arm_class": x.get("arm_class", ""), "time_matched": x.get("time_matched", ""),
                "question": x.get("question", ""), "cond_group": x["cond_group"],
                "ctrl_group": x["ctrl_group"], "n_cond": len(cond), "n_ctrl": len(ctrl),
                "call": f"-s {call}"}
@@ -244,6 +322,10 @@ def main() -> None:
         row["polarity_ctrl"] = round(p / d, 2) if p and d else np.nan
 
         de = deseq_for(st, pid, call, cond, ctrl, x["cond_group"], x["ctrl_group"])
+        if de is None:
+            notes.append(f"{pid}: DESeq2 failed; the arm is reported as not scored, not as "
+                         f"failing the rule.")
+        row["deseq2_ok"] = de is not None
         if de is not None and gid is not None and gid in de.index:
             r = de.loc[gid]
             lfc, se = float(r.get("log2FoldChange", np.nan)), float(r.get("lfcSE", np.nan))
@@ -254,6 +336,11 @@ def main() -> None:
             tested = de["log2FoldChange"].dropna()
             row["tssB3 lfc_percentile"] = round(float((tested <= lfc).mean() * 100), 2) \
                 if len(tested) else np.nan
+            # a 0.1-unit pass of rule 3 and a 2-unit pass are not the same evidence
+            row["tssB3 lfc_margin_over_p99"] = round(
+                float(lfc - np.percentile(tested, LFC_PERCENTILE)), 3) if len(tested) else np.nan
+            row["n_genes_at_or_above_p99"] = int((tested >= np.percentile(
+                tested, LFC_PERCENTILE)).sum()) if len(tested) else 0
             row["genes_padj<0.05_%"] = round(float((de["padj"] < 0.05).sum()
                                                    / de["padj"].notna().sum() * 100), 1) \
                 if de["padj"].notna().any() else np.nan
@@ -268,9 +355,22 @@ def main() -> None:
                     (sub["log2FoldChange"] - 1.96 * sub["lfcSE"]).min()), 3)
         row.update(gap_row(st, x["cond_group"]))
 
+        if gid is not None and gid in cache[st]["sense"].index:
+            row["tssB3 raw_total cond"] = int(cache[st]["sense"].loc[gid, cond].sum())
+            row["tssB3 raw_total ctrl"] = int(cache[st]["sense"].loc[gid, ctrl].sum())
+        lvc = lv.loc[cond, PRIMARY] if PRIMARY in lv.columns else pd.Series(dtype=float)
+        row["tssB3 level_sd cond"] = round(float(lvc.std(ddof=1)), 4) if len(lvc) > 1 else np.nan
+        row["tssB3 level_se cond"] = round(float(lvc.std(ddof=1) / np.sqrt(len(lvc))), 4) \
+            if len(lvc) > 1 else np.nan
         row["verdict"] = verdict_of(row.get(f"{PRIMARY} cond", np.nan),
                                     row.get("tssB3 lfc_lower95", np.nan),
-                                    row.get("tssB3 lfc_percentile", np.nan))
+                                    row.get("tssB3 lfc_percentile", np.nan),
+                                    row.get("tssB3 raw_total cond", np.nan),
+                                    de_ok=de is not None)
+        # the pre-registered reporting rule: 0.30 sits inside the LB control's own 95 % interval
+        lvl = row.get(f"{PRIMARY} cond", np.nan)
+        row["separable_from_LB_control"] = bool(
+            np.isfinite(lvl) and lvl > LB_POISSON_TOP) if np.isfinite(lvl) else False
         ua_lvl = row.get("K3 unitA (PP_2625-26) cond", np.nan)
         row["unitA_moves"] = bool(np.isfinite(ua_lvl) and ua_lvl >= LEVEL_UNIT_A
                                   and row.get("unitA lfc_lower95_min", -np.inf)
@@ -309,23 +409,28 @@ def main() -> None:
     fig.savefig(OUT / "levels.png", dpi=160)
     plt.close(fig)
 
-    induced = pa[pa["verdict"] == "INDUCED"]
-    osmotic = pa["contrast"].str.contains("NaCl", case=False, na=False)
-    non_osmotic_induced = induced[~induced["contrast"].str.contains("NaCl", case=False, na=False)]
+    # The arm's class comes from config/stress_panel_contrasts.tsv, never from its name: the
+    # earlier version matched the substring "NaCl" and so counted CAMHB and mixed carbon -
+    # which the pre-registration classifies as medium changes, not stresses - into the
+    # non-osmotic stress total that decides FALSIFIED.
+    call_it, why = outcome(pa)
     md = ["# T13 - is the K3 unit B promoter osmotic-specific?", "",
           "`pipeline/stress_panel.py`, applying `docs/T13_prereg.md` with no threshold changed. "
           f"{len(pa)} of {len(con)} arms scored.", "",
+          f"## Outcome: **{call_it}**", ""] + [f"- {w}" for w in why] + ["",
           "## Verdict per arm", "",
-          pa[["pair_id", "study", "contrast", f"{PRIMARY} cond", f"{PRIMARY} ctrl",
-              "tssB3 raw cond", "tssB3 raw ctrl", "tssB3 lfc_lower95", "tssB3 lfc_percentile",
-              "verdict"]].to_markdown(index=False), "",
-          "## The pre-registered reading", "",
-          f"- Osmotic arms meeting the rule: {int((osmotic & (pa['verdict'] == 'INDUCED')).sum())}"
-          f" of {int(osmotic.sum())}.",
-          f"- Non-osmotic stress arms meeting the rule: {len(non_osmotic_induced)}."]
-    if len(non_osmotic_induced):
-        md.append("  " + "; ".join(f"{r.contrast} (level {getattr(r, '_4', float('nan')):.3f})"
-                                   for r in non_osmotic_induced.itertuples()))
+          pa[["pair_id", "arm_class", "time_matched", "contrast", f"{PRIMARY} cond",
+              f"{PRIMARY} ctrl", "tssB3 raw_total cond", "tssB3 lfc_lower95",
+              "tssB3 lfc_percentile", "tssB3 lfc_margin_over_p99",
+              "separable_from_LB_control", "verdict"]].to_markdown(index=False), "",
+          f"`separable_from_LB_control` is false for any level at or below {LB_POISSON_TOP}, the "
+          "upper 95 % Poisson bound of GSE214391's unchallenged LB control (0.2897 on 163 "
+          "reads). Such an arm may still meet the pre-registered rule; it may not be called "
+          "induced on the strength of its level. `tssB3 lfc_margin_over_p99` is how far tssB3's "
+          "log2FC sits above the arm's own 99th percentile - rule 3 admits about 1 % of genes "
+          "in every arm by construction, so a 0.1-unit pass and a 2-unit pass are not the same "
+          f"evidence. Rule 1 cannot fire below {MIN_SENSE_READS} sense reads in the condition "
+          "group.", ""]
     md += ["", "## Everything the pre-registration asks to be reported beside the verdict", "",
            pa.drop(columns=[c for c in pa.columns if c.endswith("Q10")]).to_markdown(index=False),
            "", "## The same levels at MAPQ >= 10", "",
