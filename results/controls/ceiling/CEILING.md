@@ -14,16 +14,16 @@ In a stranded library the antisense part can be measured on its own. The highest
 
 | set                                    |   n_stranded_samples |   n_in_ceiling_pool |   antisense_level_min |   antisense_level_median |   antisense_ceiling | ceiling_from          |   net_ceiling | net_ceiling_from      |   ceiling_all_stranded |   sense_level_max |   ceiling_second_highest |   ceiling_p95 |   n_within_10pct_of_ceiling |
 |:---------------------------------------|---------------------:|--------------------:|----------------------:|-------------------------:|--------------------:|:----------------------|--------------:|:----------------------|-----------------------:|------------------:|-------------------------:|--------------:|----------------------------:|
-| K1 (PP_3088-3110)                      |                   64 |                   0 |              nan      |                 nan      |            nan      | none                  |      nan      | none                  |                 0.3048 |           21.6503 |                 nan      |      nan      |                         nan |
-| K2 unit A (PP_4071-4073)               |                   64 |                  12 |                0.1597 |                   0.2747 |              0.3493 | GSE322955 SRX32368486 |        0.3447 | GSE322955 SRX32368486 |                 0.3493 |            4.3097 |                   0.328  |        0.3376 |                           3 |
-| K2 unit B (PP_4074-4085)               |                   64 |                  55 |                0.0816 |                   0.1499 |              0.2854 | GSE85475 SRX2012754   |        0.2739 | GSE85475 SRX2012754   |                 0.3017 |            1.1547 |                   0.2797 |        0.2686 |                           5 |
-| K3 unit A (PP_2625-2627)               |                   64 |                  20 |                0.1857 |                   0.4652 |              1.3485 | GSE214391 SRX17737871 |        1.3099 | GSE214391 SRX17737872 |                 1.3485 |            3.3573 |                   1.345  |        1.3452 |                           2 |
-| K3 unit A without tssM3 (PP_2625-2626) |                   64 |                   2 |                0.0297 |                   0.0607 |              0.0916 | GSE287362 SRX27388803 |        0.0841 | GSE287362 SRX27388803 |                 0.0916 |            3.4302 |                   0.0297 |        0.0885 |                           1 |
-| K3 unit B (PP_2610-2624)               |                   64 |                  55 |                0.0706 |                   0.0993 |              0.1853 | GSE322955 SRX32368487 |        0.1814 | GSE322955 SRX32368487 |                 0.1853 |            0.8347 |                   0.1845 |        0.1614 |                           2 |
-| K3 unit B body (PP_2610-2622)          |                   64 |                  59 |                0.0562 |                   0.109  |              0.1991 | GSE322955 SRX32368487 |        0.196  | GSE322955 SRX32368487 |                 0.1991 |            0.7694 |                   0.1912 |        0.1705 |                           2 |
-| tssB2 (PP_4074)                        |                   64 |                  37 |                0.0308 |                   0.1226 |              0.3357 | GSE287362 SRX27388800 |        0.314  | GSE287362 SRX27388800 |                 0.3357 |            4.7343 |                   0.2986 |        0.2578 |                           1 |
-| tssB3 (PP_2624)                        |                   64 |                  26 |                0.0182 |                   0.0432 |              0.1793 | GSE287362 SRX27388803 |        0.1669 | GSE287362 SRX27388803 |                 0.1793 |            2.6147 |                   0.0747 |        0.0743 |                           1 |
-| tssM3 (PP_2627)                        |                   64 |                  24 |                0.288  |                   0.6993 |              2.1243 | GSE214391 SRX17737871 |        2.0736 | GSE214391 SRX17737872 |                 2.1243 |            3.3147 |                   2.1235 |        2.0107 |                           2 |
+| K1 (PP_3088-3110)                      |                   77 |                   0 |              nan      |                 nan      |            nan      | none                  |      nan      | none                  |                 0.3048 |           21.6503 |                 nan      |      nan      |                         nan |
+| K2 unit A (PP_4071-4073)               |                   77 |                  17 |                0.1597 |                   0.2419 |              0.3493 | GSE322955 SRX32368486 |        0.3447 | GSE322955 SRX32368486 |                 0.3493 |            4.3097 |                   0.328  |        0.3323 |                           3 |
+| K2 unit B (PP_4074-4085)               |                   77 |                  68 |                0.0816 |                   0.1626 |              0.3252 | GSE85475 SRX2012765   |        0.3091 | GSE85475 SRX2012765   |                 0.3252 |            1.1547 |                   0.2854 |        0.2769 |                           1 |
+| K3 unit A (PP_2625-2627)               |                   77 |                  26 |                0.1857 |                   0.4231 |              1.3485 | GSE214391 SRX17737871 |        1.3099 | GSE214391 SRX17737872 |                 1.3485 |            3.3573 |                   1.345  |        1.2257 |                           2 |
+| K3 unit A without tssM3 (PP_2625-2626) |                   77 |                   2 |                0.0297 |                   0.0607 |              0.0916 | GSE287362 SRX27388803 |        0.0841 | GSE287362 SRX27388803 |                 0.0916 |            3.4302 |                   0.0297 |        0.0885 |                           1 |
+| K3 unit B (PP_2610-2624)               |                   77 |                  68 |                0.0706 |                   0.1026 |              0.1853 | GSE322955 SRX32368487 |        0.1814 | GSE322955 SRX32368487 |                 0.1853 |            0.8347 |                   0.1845 |        0.1593 |                           2 |
+| K3 unit B body (PP_2610-2622)          |                   77 |                  72 |                0.0562 |                   0.1092 |              0.1991 | GSE322955 SRX32368487 |        0.196  | GSE322955 SRX32368487 |                 0.1991 |            0.7694 |                   0.1912 |        0.1682 |                           2 |
+| tssB2 (PP_4074)                        |                   77 |                  46 |                0.0308 |                   0.1117 |              0.3357 | GSE287362 SRX27388800 |        0.314  | GSE287362 SRX27388800 |                 0.3357 |            4.7343 |                   0.2986 |        0.2423 |                           1 |
+| tssB3 (PP_2624)                        |                   77 |                  34 |                0.0122 |                   0.0448 |              0.1793 | GSE287362 SRX27388803 |        0.1669 | GSE287362 SRX27388803 |                 0.1793 |            2.6147 |                   0.0969 |        0.0825 |                           1 |
+| tssM3 (PP_2627)                        |                   77 |                  30 |                0.288  |                   0.6796 |              2.1243 | GSE214391 SRX17737871 |        2.0736 | GSE214391 SRX17737872 |                 2.1243 |            3.3147 |                   2.1235 |        1.7851 |                           2 |
 
 ## Does the rule hold where the answer is known?
 
@@ -31,37 +31,37 @@ Stranded samples, split by whether their all-reads level clears their set's ceil
 
 | clears_ceiling   |   count |   min |   median |   max |
 |:-----------------|--------:|------:|---------:|------:|
-| False            |     479 | 0     |    0.495 |     1 |
-| True             |     157 | 0.132 |    0.743 |     1 |
+| False            |     586 | 0     |    0.476 |     1 |
+| True             |     176 | 0.132 |    0.704 |     1 |
 
-Across all 636 stranded sample-set pairs, the margin above the ceiling (log2 of level_all / ceiling) and the measured sense share correlate at Spearman +0.23.
+Across all 762 stranded sample-set pairs, the margin above the ceiling (log2 of level_all / ceiling) and the measured sense share correlate at Spearman +0.19.
 
 **Where the clears come from.** A rule that only ever fires at K1, the one cluster that is constitutively on, would say nothing about the silent clusters it is being applied to. Pairs clearing their ceiling, by set:
 
 | set                                    |   clears |   pairs |
 |:---------------------------------------|---------:|--------:|
-| K1 (PP_3088-3110)                      |        0 |      64 |
-| K2 unit A (PP_4071-4073)               |       50 |      64 |
-| K2 unit B (PP_4074-4085)               |       18 |      64 |
-| K3 unit A (PP_2625-2627)               |        5 |      64 |
-| K3 unit A without tssM3 (PP_2625-2626) |       25 |      64 |
-| K3 unit B (PP_2610-2624)               |       12 |      64 |
-| K3 unit B body (PP_2610-2622)          |       11 |      64 |
-| tssB2 (PP_4074)                        |       16 |      64 |
-| tssB3 (PP_2624)                        |       15 |      64 |
-| tssM3 (PP_2627)                        |        5 |      64 |
+| K1 (PP_3088-3110)                      |        0 |      77 |
+| K2 unit A (PP_4071-4073)               |       62 |      77 |
+| K2 unit B (PP_4074-4085)               |       20 |      77 |
+| K3 unit A (PP_2625-2627)               |        5 |      77 |
+| K3 unit A without tssM3 (PP_2625-2626) |       28 |      77 |
+| K3 unit B (PP_2610-2624)               |       13 |      77 |
+| K3 unit B body (PP_2610-2622)          |       12 |      77 |
+| tssB2 (PP_4074)                        |       16 |      77 |
+| tssB3 (PP_2624)                        |       15 |      77 |
+| tssM3 (PP_2627)                        |        5 |      77 |
 
 **How it behaves against the measured sense share.** Each stranded pair binned by its own sense share, and how often it clears:
 
 | sense_band   |   clears |   pairs |   share_clearing |
 |:-------------|---------:|--------:|-----------------:|
-| < 0.5        |       44 |     290 |            0.152 |
-| 0.5 - 0.8    |       63 |     184 |            0.342 |
-| > 0.8        |       50 |     162 |            0.309 |
+| < 0.5        |       53 |     363 |            0.146 |
+| 0.5 - 0.8    |       72 |     213 |            0.338 |
+| > 0.8        |       51 |     186 |            0.274 |
 
 The bottom band is the important one. Clearing the ceiling implies only that SOME sense is present: all = sense + antisense exceeding max(antisense) never implies that the sense part dominates, and pairs below 0.5 sense do clear. So this test can say 'not antisense alone'; it cannot say 'this rise is sense'.
 
-**Not circular.** Rebuilding the ceiling from the other studies each time (leave-one-study-out) changes 0 of 568 verdicts.
+**Not circular.** Rebuilding the ceiling from the other studies each time (leave-one-study-out) changes 3 of 685 verdicts.
 
 ## The unstranded study, placed against it
 
@@ -69,7 +69,7 @@ The bottom band is the important one. Clearing the ceiling implies only that SOM
 |:------------|:---------------|:---------------------------------------|------------:|--------------------:|------------:|--------------:|----------------:|----:|
 | HNS_protein | WT_noplasmid   | K1 (PP_3088-3110)                      |       0.775 |             nan     |     nan     |       nan     |         nan     |   2 |
 | HNS_protein | WT_noplasmid   | K2 unit A (PP_4071-4073)               |       0.407 |               0.349 |       1.165 |         0.345 |           1.18  |   2 |
-| HNS_protein | WT_noplasmid   | K2 unit B (PP_4074-4085)               |       0.189 |               0.285 |       0.66  |         0.274 |           0.69  |   2 |
+| HNS_protein | WT_noplasmid   | K2 unit B (PP_4074-4085)               |       0.189 |               0.325 |       0.585 |         0.309 |           0.61  |   2 |
 | HNS_protein | WT_noplasmid   | K3 unit A (PP_2625-2627)               |       1.302 |               1.348 |       0.965 |         1.31  |           0.995 |   2 |
 | HNS_protein | WT_noplasmid   | K3 unit A without tssM3 (PP_2625-2626) |       0.111 |               0.092 |       1.215 |         0.084 |           1.325 |   2 |
 | HNS_protein | WT_noplasmid   | K3 unit B (PP_2610-2624)               |       0.125 |               0.185 |       0.675 |         0.181 |           0.685 |   2 |
@@ -79,7 +79,7 @@ The bottom band is the important one. Clearing the ceiling implies only that SOM
 | HNS_protein | WT_noplasmid   | tssM3 (PP_2627)                        |       1.998 |               2.124 |       0.94  |         2.074 |           0.96  |   2 |
 | HNS_protein | WT_pCAR1       | K1 (PP_3088-3110)                      |       0.905 |             nan     |     nan     |       nan     |         nan     |   2 |
 | HNS_protein | WT_pCAR1       | K2 unit A (PP_4071-4073)               |       0.414 |               0.349 |       1.185 |         0.345 |           1.2   |   2 |
-| HNS_protein | WT_pCAR1       | K2 unit B (PP_4074-4085)               |       0.262 |               0.285 |       0.92  |         0.274 |           0.955 |   2 |
+| HNS_protein | WT_pCAR1       | K2 unit B (PP_4074-4085)               |       0.262 |               0.325 |       0.805 |         0.309 |           0.85  |   2 |
 | HNS_protein | WT_pCAR1       | K3 unit A (PP_2625-2627)               |       1.998 |               1.348 |       1.485 |         1.31  |           1.525 |   2 |
 | HNS_protein | WT_pCAR1       | K3 unit A without tssM3 (PP_2625-2626) |       0.658 |               0.092 |       7.185 |         0.084 |           7.825 |   2 |
 | HNS_protein | WT_pCAR1       | K3 unit B (PP_2610-2624)               |       0.193 |               0.185 |       1.045 |         0.181 |           1.065 |   2 |
@@ -89,7 +89,7 @@ The bottom band is the important one. Clearing the ceiling implies only that SOM
 | HNS_protein | WT_pCAR1       | tssM3 (PP_2627)                        |       2.78  |               2.124 |       1.305 |         2.074 |           1.345 |   2 |
 | HNS_protein | turA_noplasmid | K1 (PP_3088-3110)                      |       1.308 |             nan     |     nan     |       nan     |         nan     |   2 |
 | HNS_protein | turA_noplasmid | K2 unit A (PP_4071-4073)               |       0.441 |               0.349 |       1.265 |         0.345 |           1.28  |   2 |
-| HNS_protein | turA_noplasmid | K2 unit B (PP_4074-4085)               |       0.181 |               0.285 |       0.63  |         0.274 |           0.66  |   2 |
+| HNS_protein | turA_noplasmid | K2 unit B (PP_4074-4085)               |       0.181 |               0.325 |       0.555 |         0.309 |           0.585 |   2 |
 | HNS_protein | turA_noplasmid | K3 unit A (PP_2625-2627)               |       1.394 |               1.348 |       1.035 |         1.31  |           1.065 |   2 |
 | HNS_protein | turA_noplasmid | K3 unit A without tssM3 (PP_2625-2626) |       0.23  |               0.092 |       2.51  |         0.084 |           2.735 |   2 |
 | HNS_protein | turA_noplasmid | K3 unit B (PP_2610-2624)               |       0.13  |               0.185 |       0.7   |         0.181 |           0.715 |   2 |
@@ -99,7 +99,7 @@ The bottom band is the important one. Clearing the ceiling implies only that SOM
 | HNS_protein | turA_noplasmid | tssM3 (PP_2627)                        |       2.073 |               2.124 |       0.975 |         2.074 |           1     |   2 |
 | HNS_protein | turA_pCAR1     | K1 (PP_3088-3110)                      |       1.075 |             nan     |     nan     |       nan     |         nan     |   2 |
 | HNS_protein | turA_pCAR1     | K2 unit A (PP_4071-4073)               |       0.602 |               0.349 |       1.725 |         0.345 |           1.75  |   2 |
-| HNS_protein | turA_pCAR1     | K2 unit B (PP_4074-4085)               |       0.392 |               0.285 |       1.37  |         0.274 |           1.43  |   2 |
+| HNS_protein | turA_pCAR1     | K2 unit B (PP_4074-4085)               |       0.392 |               0.325 |       1.205 |         0.309 |           1.265 |   2 |
 | HNS_protein | turA_pCAR1     | K3 unit A (PP_2625-2627)               |       2.45  |               1.348 |       1.82  |         1.31  |           1.87  |   2 |
 | HNS_protein | turA_pCAR1     | K3 unit A without tssM3 (PP_2625-2626) |       1.081 |               0.092 |      11.805 |         0.084 |          12.86  |   2 |
 | HNS_protein | turA_pCAR1     | K3 unit B (PP_2610-2624)               |       0.338 |               0.185 |       1.825 |         0.181 |           1.865 |   2 |
@@ -141,6 +141,10 @@ The same unit, sense reads only, as a multiple of that sample's median gene. Thi
 | ('GSE333645', 'Gluconate')                          |               2.82  |                      0.295 |                      0.018 |                      0.293 |                                    0.084 |                      0.008 |                           0.009 |             0.021 |             0.008 |             0.415 |
 | ('GSE333645', 'R3HB')                               |               2.991 |                      0.332 |                      0.019 |                      0.281 |                                    0.085 |                      0.005 |                           0.005 |             0.013 |             0.009 |             0.395 |
 | ('GSE333645', 'RBDO')                               |               2.44  |                      0.192 |                      0.019 |                      0.271 |                                    0.106 |                      0.01  |                           0.01  |             0.014 |             0.023 |             0.366 |
+| ('GSE85475', 'H2O2_60min')                          |               1.195 |                      0.236 |                      0.063 |                      0.408 |                                    0.049 |                      0.04  |                           0.041 |             0.002 |             0.014 |             0.619 |
+| ('GSE85475', 'H2O2_7min')                           |               2.504 |                      0.346 |                      0.16  |                      0.399 |                                    0.068 |                      0.043 |                           0.044 |             0.074 |             0.036 |             0.592 |
+| ('GSE85475', 'IP_60min')                            |               3.389 |                      0.204 |                      0.084 |                      0.261 |                                    0.069 |                      0.046 |                           0.049 |             0.02  |             0.01  |             0.374 |
+| ('GSE85475', 'IP_7min')                             |               3.388 |                      0.209 |                      0.062 |                      0.245 |                                    0.041 |                      0.037 |                           0.039 |             0.012 |             0.01  |             0.365 |
 | ('GSE85475', 'NaCl_60min')                          |              19.023 |                      0.613 |                      0.295 |                      0.517 |                                    0.318 |                      0.689 |                           0.619 |             0.373 |             1.959 |             0.634 |
 | ('GSE85475', 'NaCl_7min')                           |               2.821 |                      0.214 |                      0.102 |                      0.243 |                                    0.059 |                      0.086 |                           0.06  |             0.344 |             1.044 |             0.35  |
 | ('GSE85475', 'WT_control_0min')                     |               2.873 |                      0.173 |                      0.045 |                      0.282 |                                    0.062 |                      0.03  |                           0.031 |             0.024 |             0.038 |             0.41  |
@@ -174,6 +178,10 @@ And the measured sense share of the same sets:
 | ('GSE333645', 'Gluconate')                          |               0.966 |                      0.752 |                      0.112 |                      0.714 |                                    0.833 |                      0.097 |                           0.096 |             0.188 |             0.163 |             0.702 |
 | ('GSE333645', 'R3HB')                               |               0.968 |                      0.767 |                      0.122 |                      0.731 |                                    0.93  |                      0.06  |                           0.055 |             0.104 |             0.136 |             0.712 |
 | ('GSE333645', 'RBDO')                               |               0.957 |                      0.725 |                      0.116 |                      0.617 |                                    0.901 |                      0.089 |                           0.082 |             0.117 |             0.408 |             0.586 |
+| ('GSE85475', 'H2O2_60min')                          |               0.939 |                      0.498 |                      0.221 |                      0.724 |                                    0.718 |                      0.27  |                           0.261 |             0.016 |             0.317 |             0.725 |
+| ('GSE85475', 'H2O2_7min')                           |               0.951 |                      0.611 |                      0.353 |                      0.471 |                                    0.75  |                      0.233 |                           0.227 |             0.296 |             0.414 |             0.461 |
+| ('GSE85475', 'IP_60min')                            |               0.971 |                      0.552 |                      0.263 |                      0.597 |                                    0.833 |                      0.285 |                           0.273 |             0.25  |             1     |             0.581 |
+| ('GSE85475', 'IP_7min')                             |               0.976 |                      0.519 |                      0.251 |                      0.419 |                                    0.768 |                      0.304 |                           0.299 |             0.667 |             0.194 |             0.408 |
 | ('GSE85475', 'NaCl_60min')                          |               0.989 |                      0.792 |                      0.503 |                      0.531 |                                    0.95  |                      0.822 |                           0.792 |             0.752 |             0.963 |             0.47  |
 | ('GSE85475', 'NaCl_7min')                           |               0.967 |                      0.6   |                      0.293 |                      0.431 |                                    0.831 |                      0.467 |                           0.354 |             0.882 |             0.978 |             0.411 |
 | ('GSE85475', 'WT_control_0min')                     |               0.977 |                      0.524 |                      0.219 |                      0.368 |                                    0.793 |                      0.241 |                           0.232 |             0.56  |             0.767 |             0.35  |
@@ -186,7 +194,7 @@ And the measured sense share of the same sets:
 
 - The ceiling is set by whichever stranded sample happens to be highest, so it moves when studies are added. `per_set.tsv` names the sample it came from.
 
-- Samples whose own wrong-strand share is above 0.25 are left out of the ceiling, because their antisense level cannot be read: SRX2012748.
+- Samples whose own wrong-strand share is above 0.25 are left out of the ceiling, because their antisense level cannot be read: none.
 
 - Clearing the ceiling bounds the antisense explanation; it does not establish that the signal is mostly sense. See the band table above.
 

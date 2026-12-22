@@ -37,6 +37,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from scipy import stats as _st  # noqa: E402
+
 from remaining_patterns import (counts_path, fc_read, locus_map, qc_row,  # noqa: E402
                                 run_deseq, study_call, unit_tags)
 
@@ -358,6 +360,16 @@ def main() -> None:
         if gid is not None and gid in cache[st]["sense"].index:
             row["tssB3 raw_total cond"] = int(cache[st]["sense"].loc[gid, cond].sum())
             row["tssB3 raw_total ctrl"] = int(cache[st]["sense"].loc[gid, ctrl].sum())
+        # The honest answer to "is this arm simply too shallow to see induction?": the highest
+        # level its own read count is still consistent with. An arm whose upper bound sits under
+        # the cut is not induced however few reads it carries; one whose upper bound crosses the
+        # cut is undecided, not negative.
+        nraw = row.get("tssB3 raw_total cond", np.nan)
+        lvl0 = row.get(f"{PRIMARY} cond", np.nan)
+        if np.isfinite(nraw) and np.isfinite(lvl0) and nraw > 0:
+            row["tssB3 level_poisson_hi"] = round(
+                float(lvl0 * (_st.chi2.ppf(0.975, 2 * nraw + 2) / 2) / nraw), 4)
+            row["level_hi_below_cut"] = bool(row["tssB3 level_poisson_hi"] < LEVEL_INDUCED)
         lvc = lv.loc[cond, PRIMARY] if PRIMARY in lv.columns else pd.Series(dtype=float)
         row["tssB3 level_sd cond"] = round(float(lvc.std(ddof=1)), 4) if len(lvc) > 1 else np.nan
         row["tssB3 level_se cond"] = round(float(lvc.std(ddof=1) / np.sqrt(len(lvc))), 4) \
@@ -422,7 +434,14 @@ def main() -> None:
           pa[["pair_id", "arm_class", "time_matched", "contrast", f"{PRIMARY} cond",
               f"{PRIMARY} ctrl", "tssB3 raw_total cond", "tssB3 lfc_lower95",
               "tssB3 lfc_percentile", "tssB3 lfc_margin_over_p99",
-              "separable_from_LB_control", "verdict"]].to_markdown(index=False), "",
+              "tssB3 level_poisson_hi", "separable_from_LB_control",
+              "verdict"]].to_markdown(index=False), "",
+          "`tssB3 level_poisson_hi` is the exact Poisson 95 % upper bound on the arm's own "
+          "level, computed from its raw sense count. It separates \"not induced\" from \"too "
+          f"shallow to tell\": an arm whose upper bound is below {LEVEL_INDUCED} is negative "
+          "whatever its depth, while one whose bound crosses the cut is undecided and must be "
+          "reported as undecided.", ""]
+    md += ["",
           f"`separable_from_LB_control` is false for any level at or below {LB_POISSON_TOP}, the "
           "upper 95 % Poisson bound of GSE214391's unchallenged LB control (0.2897 on 163 "
           "reads). Such an arm may still meet the pre-registered rule; it may not be called "
