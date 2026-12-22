@@ -143,6 +143,31 @@ NaCl 60 min and 0.14–0.38 in every other group. (The one apparent exception, G
 surface at 0.84–1.15, is not unit A at all: vasI3 and tssA3 are at 0.03–0.05 and the whole
 figure is PP_2627 — the 51 nt read stack at 3,005,146 that T2 and T7 already identified.)
 
+**Three corrections to the two paragraphs above, made in T13 (2026-12-22) from
+`../stress_panel/per_arm.tsv` and a per-gene recount of `GSE85475/counts/fc_s{0,2}.txt`.**
+They do not overturn the headline; they narrow it.
+
+1. *"Unit A stays off under salt" is wrong.* With tssM3 removed — it has to be, it carries the
+   PP_2628 read-through of T3 and the T7 stack, and it is the only K3 gene that does **not**
+   move at 60 min (1.5×) — unit A is vasI3 + tssA3, and both rise at 60 min: 0.047 → 0.283
+   (6.0×) and 0.068 → 0.333 (4.9×), with the DESeq2 lower 95 % bound above 1. At 7 min they do
+   not move (1.2× and 0.9×). So unit A does fire under salt; it reaches 0.318 against A6's 3.21,
+   a tenth. "What distinguishes A6 is unit A" survives as a statement about magnitude, not about
+   whether the promoter can fire at all.
+2. *"As high as the evolved lineage" is true only in absolute units.* At 60 min the whole cell is
+   transcriptionally elevated: K1 sits at 19.0 × the median gene against 2.9 in the control, and
+   62.8 % of genes have padj < 0.05. Measured against the cell's own T6SS output, unit B / K1 is
+   **0.036 under salt against 0.153 in A6** — A6 is 4.2× higher (`ceiling/per_sample.tsv`,
+   group means). A6 turns K3 up relative to everything else; salt at 60 min turns everything up.
+3. *The 7-minute row is one gene, not the unit.* Of the fifteen unit B genes, only tssB3
+   (PP_2624, 0.038 → 1.044, 27.5×) and, much more weakly, PP_2611 (0.021 → 0.325) move at
+   7 min; the other thirteen sit between 0.0× and 2.1×. The polarity index — proximal
+   (PP_2623-24) over distal (PP_2610-22) — is **4.62 at 7 min, 1.93 at 60 min, 0.70 in the
+   control**. The promoter fires first and the body fills in later, so a unit median at 7 min
+   measures the thirteen genes that have not been transcribed yet. PP_2611 moving on its own at
+   7 min, thirteen genes away from the promoter and with everything between it flat, is not
+   explained.
+
 **What this still cannot say.** A coverage transition is not a transcription start site; it is
 equally consistent with a processing site, and these are not capped RNAs. 5′-end mapping — RACE,
 dRNA-seq or Cappable-seq — is what would settle it. Single-end libraries (GSE85475, GSE322955 is
