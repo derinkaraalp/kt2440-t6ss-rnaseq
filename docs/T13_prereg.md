@@ -122,9 +122,54 @@ A6 is 1.564; and the one group in between is a rich medium.
 - GSE85475 has **no 60-min unchallenged control**, so "60 min of salt" is confounded with
   "60 more minutes of culture". The imipenem and H2O2 60-min arms are the only available
   stand-in, and that is one more reason they matter.
-- The NaCl concentration of each medium has not been read from the papers; the osmolarity
-  reading of LB rests on general knowledge, not on this project's data. It will be looked up
-  before the verdict is written.
-- GSE322955's NaCl arm has no stated time point, so it cannot be matched to 7 or 60 min.
+- ~~The NaCl concentration of each medium has not been read from the papers.~~ **Closed
+  2026-12-22, before any new arm was counted**, from the two GEO deposits themselves
+  (`ftp.ncbi.nlm.nih.gov/geo/series/.../*_series_matrix.txt.gz`, the allowed NCBI host). The
+  numbers are in the section below. The osmolarity reading of LB still rests on general
+  knowledge rather than this project's data - but it no longer has to carry anything, because
+  S19 (CAMHB vs M9 glucose) is a designed test of exactly that question and S17 separates
+  "poorer medium" from it.
+- ~~GSE322955's NaCl arm has no stated time point.~~ **Closed: 30 minutes** after adding
+  0.35 M NaCl at OD600 ~0.5 - between GSE85475's 7 and 60 min, which is better than it sounds.
 - Nothing here is a transcription start site. Coverage transitions are not TSSs, and
   GSE85475 is single-end, so positions carry a read length (~92 bp) of slack.
+
+## What the two deposits say, read 2026-12-22 before any new arm was counted
+
+From the GEO series matrices, which are the submitters' own protocol text.
+
+**GSE85475** (Bojanovic, van Bakel, Long 2017, Appl Environ Microbiol 83:e03236-16). M9 minimal
+medium + glucose. "At mid-exponential growth phase (OD600~0.6) different compounds were added…
+the following compound concentrations were used: **3% NaCl, 0.05 mM H2O2 and 0.1 μg/mL of
+imipenem**. The cultures… were harvested 7 and 60 minutes after the addition of the stress
+compounds and **the control was a sample harvested just prior to compound addition**. All
+experiments were carried out in 3 biological replicates."
+
+3 % NaCl is about **513 mM** - a severe shock. The quoted sentence also settles, from the
+submitters rather than by inference, the limitation above: there is no 60-minute unchallenged
+arm, and there was never meant to be one.
+
+**GSE322955** (no associated paper found; deposited 2025, Element AVITI, n = 2). M9 + glucose
+2 g/L, 30 °C, inoculated at OD600 0.05, harvested at mid-log OD600 ~0.5. Stresses added at
+OD600 ~0.5 and incubated **30 min** (NaCl, H2O2) or **1 h** (Cu, Zn): **NaCl 0.35 M**,
+**H2O2 5 mM**, **CuSO4 0.2 mM**, **ZnSO4 0.7 mM**. Iron starvation is 2,2'-dipyridyl 0.2 mM with
+FeCl3 left out of the trace element solution; nitrogen starvation is M9 without NH4Cl plus 18
+amino acids at 0.05 g/L. Ceftazidime is 1 µg/mL (¼ MIC) added at OD600 ~0.2 for 1 h in CAMHB.
+
+Two consequences, both recorded before the arms were counted:
+
+1. **The oxidative arms are not comparable.** GSE322955 uses 5 mM H2O2; GSE85475 uses 0.05 mM -
+   a hundredfold difference. If H2O2 scores in one and not the other, dose is the first
+   explanation and the panel cannot separate it from a genuine difference in response.
+2. **Three GSE322955 arms had the wrong control, and it is fixed now rather than later.** GEO's
+   per-sample treatment field shows that **NaCl, H2O2 and nitrogen-free M9 were grown without
+   the trace element solution**, while PP_M9gluc - the group this project had been calling
+   `M9_glucose` - was grown with it. Scored against that control, those three arms would carry a
+   trace-element difference as well as their own treatment. Their control in
+   `config/stress_panel_contrasts.tsv` is now **`M9_glucose_woTE`** ("glucose (2 g/L)" alone,
+   PP_M9gluc_wo_TE), which is the matched one. S17 keeps M9_glucose_woTE vs M9_glucose as a
+   contrast in its own right, so the size of that difference is measured rather than assumed.
+
+   This changes a number already reported: the GSE322955 NaCl arm scored tssB3 level 0.477
+   against **0.009** in M9_glucose-with-trace-elements. Against the correct control it will be a
+   different ratio, and whatever it turns out to be is what the pre-registration now means.
