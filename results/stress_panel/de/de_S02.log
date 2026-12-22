@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.47 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+Fitting MAP dispersions...
+... done in 1.42 seconds.
+
+Fitting LFCs...
+... done in 0.92 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.34 seconds.
+
+Log2 fold change & Wald test p-value: group NaCl_60min vs WT_control_0min
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   716.784068        0.168828  ...  3.682756e-01  4.415405e-01
+PP_RS00010   717.572467        0.110268  ...  5.238650e-01  5.950692e-01
+PP_RS00015   706.735479        0.598410  ...  6.639348e-03  1.202691e-02
+PP_RS00020  1873.078488        0.825352  ...  6.773785e-06  1.870984e-05
+PP_RS00025   226.842245        0.486729  ...  1.744900e-02  2.911940e-02
+...                 ...             ...  ...           ...           ...
+PP_RS28225  4381.218205       -1.304704  ...  5.849128e-10  2.417839e-09
+PP_RS28230  5321.644976       -1.486265  ...  6.197512e-13  3.256427e-12
+PP_RS28235  1974.016693       -1.282271  ...  3.344920e-11  1.538935e-10
+PP_RS28240  2680.619682       -0.734841  ...  4.514398e-06  1.274163e-05
+PP_RS28245   963.887809       -0.472787  ...  1.921213e-02  3.179919e-02
+
+[5673 rows x 6 columns]
+[deseq2:S02] design ~group; NaCl_60min_vs_WT_control_0min; genes tested 5673 of 5719; padj<0.05: 3556; size factors {'SRX2012748': 0.4048, 'SRX2012749': 1.3454, 'SRX2012750': 2.0003, 'SRX2012752': 1.0173, 'SRX2012754': 1.0629, 'SRX2012756': 0.895}
+[deseq2:S02] wrote results/stress_panel/de/de_S02.tsv

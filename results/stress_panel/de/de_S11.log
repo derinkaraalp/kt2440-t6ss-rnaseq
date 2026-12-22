@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.30 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.57 seconds.
+
+Fitting LFCs...
+... done in 1.00 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.45 seconds.
+
+Log2 fold change & Wald test p-value: group M9_glucose_NaCl vs M9_glucose
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   385.003457       -0.028030  ...  9.258208e-01  9.601935e-01
+PP_RS00010   541.271331        0.071278  ...  8.186501e-01  8.988217e-01
+PP_RS00015   733.607134        0.650618  ...  2.534286e-02  8.355503e-02
+PP_RS00020  1514.987019        0.989499  ...  4.391298e-04  3.029701e-03
+PP_RS00025   212.420641        0.650292  ...  3.089868e-02  9.648798e-02
+...                 ...             ...  ...           ...           ...
+PP_RS28225  2207.173016       -1.359008  ...  1.849293e-05  1.904883e-04
+PP_RS28230  1923.846981       -1.411645  ...  4.591486e-06  5.634898e-05
+PP_RS28235  2225.940141       -1.538937  ...  1.844346e-07  3.019089e-06
+PP_RS28240  1040.815114       -1.626124  ...  2.937184e-09  6.812339e-08
+PP_RS28245   364.180572       -0.901170  ...  3.252802e-03  1.598307e-02
+
+[5573 rows x 6 columns]
+[deseq2:S11] design ~group; M9_glucose_NaCl_vs_M9_glucose; genes tested 5573 of 5719; padj<0.05: 1344; size factors {'SRX32368478': 1.539, 'SRX32368479': 0.8428, 'SRX32368486': 0.5536, 'SRX32368487': 1.4317}
+[deseq2:S11] wrote results/stress_panel/de/de_S11.tsv
