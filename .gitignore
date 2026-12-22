@@ -18,3 +18,4 @@ results/**/qc/*.fastp.html
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+data/cache/

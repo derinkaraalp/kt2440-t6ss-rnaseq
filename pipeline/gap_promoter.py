@@ -24,17 +24,29 @@ normalised, for comparisons inside a study, and as a multiple of the sample's ow
 depth, for comparisons across studies. Fragment counts over each gap are reported next to every
 figure, because at some of these loci they are single-digit.
 
+Coverage comes from pipeline/cache_locus.py, not from the BAM, so a study whose alignments
+have been deleted is still measured. Two guards were added after the first version printed
+turnover coordinates for profiles that carry no signal: a sample whose own library disagrees
+with its study's strandedness call has its plus/minus columns written as NaN rather than split
+into two meaningless halves, and a turnover position is reported only when the strand carries
+at least MIN_FRAG_FOR_TURN fragments in the window AND its profile rises above
+MIN_MAX_FOR_TURN x the median gene. Otherwise transitions.tsv says why it is blank.
+
 Writes results/controls/gap/{per_sample.tsv, per_group.tsv, profiles.tsv, transitions.tsv,
 gap_K3.png, gap_K2.png, GAP.md}.
 Usage: /opt/t6ss-venv/bin/python pipeline/gap_promoter.py        (from the repository root)
 """
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import matplotlib
 import numpy as np
 import pandas as pd
-import pysam
+
+import cache_locus
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -62,9 +74,29 @@ def study_call(st: str) -> str | None:
     return f.read_text().strip() if f.exists() else None
 
 
-def paired(st: str) -> bool:
-    f = Path("results") / st / "counts/layout.txt"
-    return (f.read_text().strip() or "PAIRED") == "PAIRED" if f.exists() else True
+
+
+MIN_SENSE_FRAC = 0.75     # a sample whose own library disagrees with the study call
+MIN_FRAG_FOR_TURN = 20    # fewer fragments than this and a turnover position means nothing
+MIN_MAX_FOR_TURN = 0.2    # ... and neither does a profile that never rises this far
+
+
+def sample_stranded(st: str, call: str) -> dict[str, bool]:
+    """Per sample: is this library's own strand information usable?
+
+    The call is made per study, but a study can hold a library that is not stranded, or one
+    flagged as excluded by pipeline/infer_strand.py. Splitting such a library by strand
+    produces two meaningless halves rather than an error, so it is marked here and its
+    strand columns are written as NaN."""
+    f = Path("results") / st / "strandedness.tsv"
+    if call not in ("1", "2") or not f.exists():
+        return {}
+    t = pd.read_csv(f, sep="\t", index_col=0)
+    col = f"frac_s{call}"
+    ok = t[col] >= MIN_SENSE_FRAC if col in t.columns else pd.Series(True, index=t.index)
+    if "excluded" in t.columns:
+        ok &= ~t["excluded"].astype(bool)
+    return ok.to_dict()
 
 
 def counted_samples(st: str, call: str) -> list[str]:
@@ -85,6 +117,15 @@ def fc_counts(st: str, call: str, ids: list[str]) -> tuple[pd.DataFrame, pd.Seri
     return c, fc["Length"].astype(float)
 
 
+def fc_counts_at(path: Path, ids: list[str]) -> tuple[pd.DataFrame, pd.Series]:
+    fc = pd.read_csv(path, sep="\t", comment="#", low_memory=False).set_index("Geneid")
+    cols = {Path(c).name.removesuffix(".bam"): c for c in fc.columns if c.endswith(".bam")}
+    have = [i for i in ids if i in cols]
+    c = fc[[cols[i] for i in have]].astype(float)
+    c.columns = have
+    return c, fc["Length"].astype(float)
+
+
 def size_factors(counts: pd.DataFrame) -> pd.Series:
     """Median-of-ratios, as in readthrough.py and coverage_shape.py."""
     c = counts[(counts > 0).all(axis=1)]
@@ -92,91 +133,6 @@ def size_factors(counts: pd.DataFrame) -> pd.Series:
     return np.exp(lg.sub(lg.mean(axis=1), axis=0).median(axis=0))
 
 
-def mean_fragment_span(bam: Path, is_paired: bool, n: int = 2000) -> float:
-    """Mean span of a fragment in this library, from the first n usable ones.
-
-    Needed to put a per-base depth and a per-gene count on the same scale: a gene's mean depth is
-    (count * fragment span) / gene length."""
-    spans = []
-    with pysam.AlignmentFile(str(bam)) as fh:
-        if is_paired:
-            mates: dict[str, list] = {}
-            for rd in fh.fetch(CHROM):
-                if rd.is_secondary or rd.is_supplementary or rd.is_unmapped or not rd.is_proper_pair:
-                    continue
-                p = mates.setdefault(rd.query_name, [])
-                p.append(rd)
-                if len(p) == 2 and min(r.mapping_quality for r in p) >= MIN_MAPQ:
-                    spans.append(max(r.reference_end for r in p)
-                                 - min(r.reference_start for r in p))
-                    if len(spans) >= n:
-                        break
-        else:
-            for rd in fh.fetch(CHROM):
-                if rd.is_secondary or rd.is_supplementary or rd.is_unmapped:
-                    continue
-                if rd.mapping_quality < MIN_MAPQ:
-                    continue
-                spans.append(rd.reference_end - rd.reference_start)
-                if len(spans) >= n:
-                    break
-    return float(np.mean(spans)) if spans else np.nan
-
-
-def strand_depth(bam: Path, lo: int, hi: int, is_paired: bool, call: str) -> dict:
-    """Per-base fragment depth over [lo, hi] (1-based inclusive), by genome strand.
-
-    Returns {'plus': array, 'minus': array, 'all': array, 'n_plus':, 'n_minus':, 'n_all':}, where
-    the counts are fragments overlapping the interval. For an unstranded library only 'all' is
-    filled; the strand a read maps to carries no transcript information there."""
-    n = hi - lo + 1
-    dep = {"plus": np.zeros(n), "minus": np.zeros(n), "all": np.zeros(n)}
-    cnt = {"plus": 0, "minus": 0, "all": 0}
-
-    def add(L, R, strand):
-        a, b = max(L, lo), min(R, hi)
-        if a > b:
-            return
-        dep["all"][a - lo:b - lo + 1] += 1
-        cnt["all"] += 1
-        if strand:
-            dep[strand][a - lo:b - lo + 1] += 1
-            cnt[strand] += 1
-
-    def strand_of(rd_for_strand):
-        # -s 2 (RF): read 2 lies on the transcript's own strand. -s 1 (FR): read 1 does.
-        if call not in ("1", "2") or rd_for_strand is None:
-            return None
-        return "minus" if rd_for_strand.is_reverse else "plus"
-
-    with pysam.AlignmentFile(str(bam)) as fh:
-        if is_paired:
-            mates: dict[str, list] = {}
-            for rd in fh.fetch(CHROM, max(lo - 1001, 0), hi + 1000):
-                if rd.is_secondary or rd.is_supplementary or rd.is_unmapped or not rd.is_proper_pair:
-                    continue
-                mates.setdefault(rd.query_name, []).append(rd)
-            for pair in mates.values():
-                if len(pair) != 2 or min(r.mapping_quality for r in pair) < MIN_MAPQ:
-                    continue
-                key = next((r for r in pair if (r.is_read2 if call == "2" else r.is_read1)), None)
-                add(min(r.reference_start for r in pair) + 1,
-                    max(r.reference_end for r in pair), strand_of(key))
-        else:
-            for rd in fh.fetch(CHROM, max(lo - 1001, 0), hi + 1000):
-                if rd.is_secondary or rd.is_supplementary or rd.is_unmapped:
-                    continue
-                if rd.mapping_quality < MIN_MAPQ:
-                    continue
-                # a single-end read of an RF library is read 1, so its own strand is the
-                # transcript's opposite; of an FR library it is the transcript's own
-                s = None
-                if call == "2":
-                    s = "plus" if rd.is_reverse else "minus"
-                elif call == "1":
-                    s = "minus" if rd.is_reverse else "plus"
-                add(rd.reference_start + 1, rd.reference_end, s)
-    return {**dep, **{f"n_{k}": v for k, v in cnt.items()}}
 
 
 def transition(x: np.ndarray, pos: np.ndarray, rising: bool) -> float:
@@ -203,8 +159,9 @@ def main() -> None:
             sam.update(dict(zip(t["sample"], t["group"])))
 
     prof_rows, samp_rows = [], []
-    for sd in sorted(Path("data/bam").glob("*")):
-        st = sd.name
+    studies = sorted({p.name for p in Path("data/bam").glob("*") if p.is_dir()}
+                     | {p.name for p in Path("data/cache").glob("*") if p.is_dir()})
+    for st in studies:
         call = study_call(st)
         if call is None:
             continue
@@ -213,17 +170,37 @@ def main() -> None:
             continue
         counts, length = fc_counts(st, call, ids)
         sf = size_factors(counts)
+        # pipeline/antisense_ceiling.py normalises by the median detected gene's RPKM in the
+        # -s 0 table; this script normalises by the median detected gene's DEPTH in the sense
+        # table. They are not the same quantity (the ratio runs 1.04-1.47 across studies), so
+        # the s0 denominator is carried along and GAP.md says which is which.
+        med_depth_s0 = {}
+        f0 = Path("results") / st / "counts/fc_s0.txt"
+        if f0.exists():
+            c0, l0 = fc_counts_at(f0, ids)
+            med_depth_s0 = (c0.div(l0, axis=0).where(c0 > 0).median(axis=0)).to_dict()
         # median gene depth: (count / length) * mean fragment span, over genes the sample detects
         per_bp = counts.div(length, axis=0)
         med_per_bp = per_bp.where(counts > 0).median(axis=0)
-        is_paired = paired(st)
-        print(f"[gap] {st} (-s {call}, {'paired' if is_paired else 'single'}): {len(ids)} samples")
+        ok_strand = sample_stranded(st, call)
+        print(f"[gap] {st} (-s {call}): {len(ids)} samples")
         for sid in ids:
-            bam = sd / f"{sid}.bam"
-            frag = mean_fragment_span(bam, is_paired)
+            z = cache_locus.load(st, sid)
+            frag = float(z["mean_fragment_bp"])
             med_depth = float(med_per_bp[sid] * frag)
+            usable = call in ("1", "2") and ok_strand.get(sid, True)
             for cl, (glo, ghi, wlo, whi, gleft, gright) in GAPS.items():
-                d = strand_depth(bam, wlo, whi, is_paired, call)
+                d = {k: cache_locus.depth(z, wlo, whi, k) for k in ("plus", "minus", "all")}
+                if not usable:
+                    d["plus"] = np.full_like(d["plus"], np.nan)
+                    d["minus"] = np.full_like(d["minus"], np.nan)
+                nfrag = {k: 0 for k in ("plus", "minus", "all")}
+                for strand_sym, L, R in cache_locus.fragments(z, wlo, whi):
+                    nfrag["all"] += 1
+                    if usable and strand_sym == "+":
+                        nfrag["plus"] += 1
+                    elif usable and strand_sym == "-":
+                        nfrag["minus"] += 1
                 pos = np.arange(wlo, whi + 1)
                 for strand in ("plus", "minus", "all"):
                     x = d[strand]
@@ -241,12 +218,16 @@ def main() -> None:
                 th = np.array_split(np.arange(glo, ghi + 1), 3)
                 row = {"study": st, "sample": sid, "group": sam.get(sid), "cluster": cl,
                        "call": f"-s {call}", "stranded": call in ("1", "2"),
+                       "sample_stranded": bool(usable),
                        "gap_bp": ghi - glo + 1, "mean_fragment_bp": round(frag, 1),
                        "median_gene_depth": round(med_depth, 4),
+                       "median_gene_depth_s0": round(
+                           float(med_depth_s0.get(sid, np.nan)) * frag, 4)
+                       if sid in med_depth_s0 else np.nan,
                        "n_frag_gap": int(((d["all"][g] > 0).any()) and
                                          max(1, int(round(d["all"][g].sum() / max(frag, 1)))) or 0),
-                       "n_frag_window_all": d["n_all"], "n_frag_window_plus": d["n_plus"],
-                       "n_frag_window_minus": d["n_minus"]}
+                       "n_frag_window_all": nfrag["all"], "n_frag_window_plus": nfrag["plus"],
+                       "n_frag_window_minus": nfrag["minus"]}
                 for strand in ("plus", "minus", "all"):
                     for k, part in zip(("left", "mid", "right"), th):
                         sl = slice(part[0] - wlo, part[-1] - wlo + 1)
@@ -291,14 +272,30 @@ def main() -> None:
         glo, ghi = GAPS[cl][0], GAPS[cl][1]
         row = {"study": st, "group": gr, "cluster": cl,
                "minus_is": UNIT_OF[(cl, "minus")], "plus_is": UNIT_OF[(cl, "plus")]}
+        gsub = ps[(ps["study"] == st) & (ps["group"] == gr) & (ps["cluster"] == cl)]
         for strand, rising in (("minus", False), ("plus", True)):
             t = sub[(sub["strand"] == strand) & sub["pos"].between(glo - 200, ghi + 200)
                     ].sort_values("pos")
             if not len(t):
                 continue
+            mx = float(t["depth_x_gene"].max())
+            nfr = float(gsub[f"n_frag_window_{strand}"].mean()) if len(gsub) else 0.0
+            row[f"{strand}_max"] = round(mx, 4)
+            row[f"{strand}_n_frag"] = round(nfr, 1)
+            # A half-max crossing of a profile that never rises, or that rests on a handful of
+            # fragments, is a coordinate without a meaning. Say so instead of printing one.
+            if nfr < MIN_FRAG_FOR_TURN or not np.isfinite(mx) or mx < MIN_MAX_FOR_TURN:
+                row[f"{strand}_turn"] = np.nan
+                row[f"{strand}_turn_why"] = ("too few fragments" if nfr < MIN_FRAG_FOR_TURN
+                                             else "profile never rises")
+                continue
             row[f"{strand}_turn"] = transition(t["depth_x_gene"].to_numpy(),
                                                t["pos"].to_numpy(), rising)
-            row[f"{strand}_max"] = round(float(t["depth_x_gene"].max()), 4)
+            # a promoter should leave the gene side at a plateau; an interior maximum is a hump
+            i = int(np.argmax(t["depth_x_gene"].to_numpy()))
+            row[f"{strand}_peak_is_interior"] = bool(0 < i < len(t) - 1 and
+                                                     glo - 200 < t["pos"].iloc[i] < ghi + 200
+                                                     and 2 < i < len(t) - 3)
         if "minus_turn" in row and "plus_turn" in row and \
            np.isfinite(row["minus_turn"]) and np.isfinite(row["plus_turn"]):
             row["turn_gap_bp"] = row["plus_turn"] - row["minus_turn"]
@@ -309,9 +306,13 @@ def main() -> None:
     tr.to_csv(OUT / "transitions.tsv", sep="\t", index=False)
 
     # ---- figures: the two gaps, for the groups that carry the argument
-    show = [("ALE", "galETKM_A6"), ("ALE", "galETKM_A5"), ("ALE", "galETKM_A8"),
-            ("GSE85475", "NaCl_60min"), ("GSE85475", "NaCl_0min"),
-            ("HNS_protein", "turA_pCAR1"), ("HNS_protein", "WT_noplasmid")]
+    show = [("ALE", "galETKM_A6"), ("ALE", "galETKM_A5"),
+            ("GSE85475", "WT_control_0min"), ("GSE85475", "NaCl_7min"),
+            ("GSE85475", "NaCl_60min"),
+            ("GSE85475", "IP_7min"), ("GSE85475", "IP_60min"),
+            ("GSE85475", "H2O2_7min"), ("GSE85475", "H2O2_60min"),
+            ("GSE322955", "M9_glucose"), ("GSE322955", "M9_glucose_NaCl"),
+            ("GSE214391", "LB_control")]
     for cl, (glo, ghi, wlo, whi, gleft, gright) in GAPS.items():
         have = [k for k in show if len(gp[(gp["study"] == k[0]) & (gp["group"] == k[1])
                                           & (gp["cluster"] == cl)])]
