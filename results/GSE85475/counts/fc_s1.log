@@ -162,3 +162,51 @@
 ||                                                                            ||
 || Process BAM file SRX2012763.bam...                                         ||
 ||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 10380751                                             ||
+||    Successfully assigned alignments : 223415 (2.2%)                        ||
+||    Running time : 0.05 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012765.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 7483099                                              ||
+||    Successfully assigned alignments : 123250 (1.6%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012767.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 8522133                                              ||
+||    Successfully assigned alignments : 873553 (10.3%)                       ||
+||    Running time : 0.03 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012764.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 9418111                                              ||
+||    Successfully assigned alignments : 189869 (2.0%)                        ||
+||    Running time : 0.04 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012766.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 21435700                                             ||
+||    Successfully assigned alignments : 1705365 (8.0%)                       ||
+||    Running time : 0.10 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX2012768.bam...                                         ||
+||    Strand specific : stranded                                              ||
+||    Single-end reads are included.                                          ||
+||    Total alignments : 16039491                                             ||
+||    Successfully assigned alignments : 852972 (5.3%)                        ||
+||    Running time : 0.07 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "results/GSE85475/counts  ||
+|| /fc_s1.txt.summary"                                                        ||
+||                                                                            ||
+\\============================================================================//
+
