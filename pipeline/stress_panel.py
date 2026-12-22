@@ -179,7 +179,9 @@ def verdict_of(level: float, lower: float, pct: float, raw_cond: float,
                de_ok: bool = True) -> str:
     """The pre-registered rule, and only it.
 
-    `raw_cond` is the condition group's mean raw sense count on PP_2624; the pre-registration
+    `raw_cond` is the condition group's TOTAL raw sense count on PP_2624 - summed over its
+    libraries, not averaged over them, which is what the caller passes and what the
+    pre-registration specifies; the pre-registration
     forbids rule 1 from firing below MIN_SENSE_READS summed over the group, because 0.30 is a
     different number of reads in every library (5.5 to 115.9 across the libraries on disk).
 
@@ -227,6 +229,13 @@ def outcome(pa: pd.DataFrame) -> tuple[str, list[str]]:
             or len(pa[pa["arm_class"] == "osmotic"]) < 3):
         why.append("NOT ALL ARMS ARE SCORED YET, so this is provisional.")
         return "provisional - not all arms scored", why
+    if not tainted:
+        ran = [p for p in ("S17", "S19") if len(pa[pa["pair_id"] == p])]
+        why.append("control-ordering check ran and passed: "
+                   + "; ".join(f"{p} is quiet at "
+                               f"{pa.loc[pa['pair_id'] == p, PRIMARY + ' cond'].iloc[0]:.4f}"
+                               for p in ran)
+                   + ", so the arms each of them controls are interpretable.")
     usable = pa[~pa["pair_id"].isin(tainted)]
     um = usable["verdict"] == "INDUCED"
     osm = usable[usable["arm_class"] == "osmotic"]
@@ -238,8 +247,17 @@ def outcome(pa: pd.DataFrame) -> tuple[str, list[str]]:
     why.append(f"osmotic arms meeting the rule: {n_osm_met} of {len(osm)} scored.")
     why.append(f"non-osmotic stress arms meeting the rule: {len(nos_met)} of {len(nos)} scored"
                + (f" ({', '.join(nos_met)})" if nos_met else "") + ".")
-    why.append(f"non-osmotic stress arms below the {LEVEL_NULL_TOP} null top: "
-               f"{len(nos_quiet)} of {len(nos)}.")
+    # "below the null top" is a point estimate from two libraries. Two arms' own Poisson
+    # intervals cross 0.15 (S14 to 0.1510, S16 to 0.2229), so lead with the bound that holds
+    # whatever the depth: every non-osmotic arm's upper bound is below the 0.30 induction cut.
+    nos_bounded = nos[nos["tssB3 level_poisson_hi"] < LEVEL_INDUCED]["pair_id"].tolist()
+    why.append(f"non-osmotic stress arms whose exact Poisson 95 % upper bound is below the "
+               f"{LEVEL_INDUCED} cut: {len(nos_bounded)} of {len(nos)} - these are negative "
+               f"whatever their sequencing depth.")
+    why.append(f"non-osmotic stress arms whose point estimate is below the {LEVEL_NULL_TOP} "
+               f"null top: {len(nos_quiet)} of {len(nos)} (a point estimate at n=2; "
+               f"{len(nos) - len(nos[nos['tssB3 level_poisson_hi'] < LEVEL_NULL_TOP])} of them "
+               f"have an upper bound that crosses {LEVEL_NULL_TOP}).")
     if tainted:
         why.append(f"with {len(tainted)} arm(s) set aside, the GENERAL rule is judged over the "
                    f"{len(nos)} interpretable non-osmotic arms rather than all 11; "
@@ -471,6 +489,43 @@ def main() -> None:
           "in every arm by construction, so a 0.1-unit pass and a 2-unit pass are not the same "
           f"evidence. Rule 1 cannot fire below {MIN_SENSE_READS} sense reads in the condition "
           "group.", ""]
+    # docs/T13_prereg.md names two things that would unmake a "unit B promoter" reading:
+    # the functional cluster K1 moving too, and unit A moving across the gap. Both are in the
+    # wide table, and neither was in any sentence until the verification pass asked for them.
+    k1c, k1k = "K1 (PP_3088-3110) cond", "K1 (PP_3088-3110) ctrl"
+    uac, uak = "K3 unitA (PP_2625-26) cond", "K3 unitA (PP_2625-26) ctrl"
+    ind = pa[pa["verdict"] == "INDUCED"]
+    md += ["", "## The two pre-registered ways this could fail to be a unit B promoter", "",
+           "The pre-registration says of K1: *if the functional cluster moves too, this is not "
+           "a K2/K3 story*; and of unit A: if it rises with unit B, the gap is not acting as a "
+           "one-sided promoter. Both fire in one arm, and the split between the arms is the "
+           "result, so it is stated here and not left in the wide table.", ""]
+    rows = []
+    for _, r in ind.iterrows():
+        k1f = r[k1c] / r[k1k] if r[k1k] else float("nan")
+        uaf = r[uac] / r[uak] if r[uak] else float("nan")
+        rows.append({"pair_id": r["pair_id"], "contrast": r["contrast"],
+                     "tssB3 cond/ctrl": round(r[PRIMARY + " cond"] / r[PRIMARY + " ctrl"], 1)
+                     if r[PRIMARY + " ctrl"] else float("nan"),
+                     "K1 cond": round(r[k1c], 3), "K1 ctrl": round(r[k1k], 3),
+                     "K1 fold": round(k1f, 2),
+                     "unitA cond": round(r[uac], 4), "unitA ctrl": round(r[uak], 4),
+                     "unitA fold": round(uaf, 2),
+                     "unitA_moves (pre-registered test)": bool(r.get("unitA_moves", False)),
+                     "polarity_cond": r.get("polarity_cond", float("nan"))})
+    md += [pd.DataFrame(rows).to_markdown(index=False), "",
+           "Read down the K1 and unitA columns before reading the verdict: where they move, "
+           "the arm cannot carry the promoter claim on its own, however large its tssB3 level.",
+           "",
+           "## What was already measured when the 0.30 cut was chosen", "",
+           "The cut was taken from GSE214391's unchallenged LB control, a study outside this "
+           "panel. But the libraries of the arms that score INDUCED were on disk and counted "
+           "before `docs/T13_prereg.md` was written, so their rule-1 levels were not blind - "
+           "the level is computed per library and does not change when other libraries are "
+           "added. What was blind is every arm processed afterwards, which is all eleven "
+           "non-osmotic arms, both medium arms, and the DESeq2 statistics of every arm whose "
+           "control was counted later. State it this way round rather than calling the whole "
+           "panel pre-registered.", ""]
     md += ["", "## Everything the pre-registration asks to be reported beside the verdict", "",
            pa.drop(columns=[c for c in pa.columns if c.endswith("Q10")]).to_markdown(index=False),
            "", "## The same levels at MAPQ >= 10", "",

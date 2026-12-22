@@ -3,18 +3,18 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 0.74 seconds.
+... done in 0.78 seconds.
 
 Fitting dispersion trend curve...
-... done in 0.09 seconds.
+... done in 0.08 seconds.
 
 /opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
   self.fit_dispersion_prior()
 Fitting MAP dispersions...
-... done in 0.97 seconds.
+... done in 0.93 seconds.
 
 Fitting LFCs...
-... done in 0.63 seconds.
+... done in 0.58 seconds.
 
 Calculating cook's distance...
 ... done in 0.00 seconds.
@@ -22,7 +22,7 @@ Calculating cook's distance...
 Replacing 0 outlier genes.
 
 Running Wald tests...
-... done in 0.31 seconds.
+... done in 0.33 seconds.
 
 Log2 fold change & Wald test p-value: group M9_glucose_Cu vs M9_glucose
                baseMean  log2FoldChange  ...        pvalue          padj

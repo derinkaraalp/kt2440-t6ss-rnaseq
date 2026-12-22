@@ -39,10 +39,28 @@ GSE287362	Solid_surface_M9_citrate_12h	K2	unit A	unit B	0.6296	17.0			2.9456	23.
 GSE287362	Solid_surface_M9_citrate_12h	K3	unit B	unit A	2.0365	22.5	3001064.0	True	0.5455	10.5		too few fragments				
 GSE287362	Solid_surface_M9_citrate_24h	K2	unit A	unit B	0.4906	20.5	4601944.0	True	0.195	7.0		too few fragments				
 GSE287362	Solid_surface_M9_citrate_24h	K3	unit B	unit A	0.1656	3.0			0.2662	10.5		too few fragments	too few fragments			
+GSE322955	CAMHB	K2	unit A	unit B	0.5	32.0	4601934.0	True	0.2605	19.5		too few fragments				
+GSE322955	CAMHB	K3	unit B	unit A	0.1174	8.5			0.0657	12.0		too few fragments	too few fragments			
+GSE322955	CAMHB_ceftazidime	K2	unit A	unit B	0.4095	36.0	4601944.0	True	0.2056	11.5		too few fragments				
+GSE322955	CAMHB_ceftazidime	K3	unit B	unit A	0.0396	2.5			0.1006	13.0		too few fragments	too few fragments			
 GSE322955	M9_glucose	K2	unit A	unit B	0.9642	65.5	4601934.0	True	0.271	23.0	4602064.0			True	130.0	True
 GSE322955	M9_glucose	K3	unit B	unit A	0.0272	4.5			0.0888	26.5		profile never rises	too few fragments			
+GSE322955	M9_glucose_Cu	K2	unit A	unit B	0.297	18.0			0.1275	11.5		too few fragments	too few fragments			
+GSE322955	M9_glucose_Cu	K3	unit B	unit A	0.0208	2.5			0.0633	10.5		too few fragments	too few fragments			
+GSE322955	M9_glucose_DPD	K2	unit A	unit B	0.2527	32.0	4602364.0	True	0.226	27.5	4602034.0			True	-330.0	False
+GSE322955	M9_glucose_DPD	K3	unit B	unit A	0.0622	3.5			0.1238	28.5		profile never rises	too few fragments			
+GSE322955	M9_glucose_H2O2	K2	unit A	unit B	0.9282	33.0	4601914.0	True	0.0584	11.5		too few fragments				
+GSE322955	M9_glucose_H2O2	K3	unit B	unit A	0.1382	8.0			0.2729	26.0	3001184.0		too few fragments	True		
 GSE322955	M9_glucose_NaCl	K2	unit A	unit B	1.0614	80.5	4601944.0	True	1.2896	65.0	4602084.0			True	140.0	True
 GSE322955	M9_glucose_NaCl	K3	unit B	unit A	1.0418	49.0	3001074.0	True	0.2934	30.5	3001224.0			True	150.0	True
+GSE322955	M9_glucose_Zn	K2	unit A	unit B	0.4458	31.0	4601944.0	True	0.2649	17.5		too few fragments				
+GSE322955	M9_glucose_Zn	K3	unit B	unit A	0.1863	4.5			0.0992	12.0		too few fragments	too few fragments			
+GSE322955	M9_glucose_woTE	K2	unit A	unit B	0.3875	48.5	4601934.0	True	0.2364	30.5	4602074.0			True	140.0	True
+GSE322955	M9_glucose_woTE	K3	unit B	unit A	0.0658	5.0			0.0552	34.0		profile never rises	too few fragments			
+GSE322955	M9_mixed_carbon	K2	unit A	unit B	1.0679	151.5	4601944.0	True	0.633	67.0	4602074.0			True	130.0	True
+GSE322955	M9_mixed_carbon	K3	unit B	unit A	0.2967	37.0	3001084.0	True	0.1146	36.5		profile never rises				
+GSE322955	NF_M9_glucose	K2	unit A	unit B	1.0695	60.5	4601944.0	True	0.5004	31.0	4602084.0			True	140.0	True
+GSE322955	NF_M9_glucose	K3	unit B	unit A	0.3128	14.0			0.1841	16.0		too few fragments	too few fragments			
 GSE333645	Gluconate	K2	unit A	unit B	0.7851	222.5	4601894.0	False	0.0434	13.0		too few fragments				
 GSE333645	Gluconate	K3	unit B	unit A	0.0195	8.0			0.1757	66.5		profile never rises	too few fragments			
 GSE333645	R3HB	K2	unit A	unit B	0.9964	362.5	4601864.0	False	0.0325	21.5		profile never rises				
