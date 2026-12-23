@@ -366,6 +366,10 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
 # ---------------- main
 
 
+def _ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def top_table(w: pd.DataFrame) -> str:
     return w.to_markdown(index=False)
 
@@ -715,7 +719,7 @@ def main() -> None:
           "**The reciprocal test is the strongest thing here, and it needs no null.** Turn the "
           "question round and rank the whole genome against the *operon's* median instead of "
           f"against tssB3. Of {mrp_windows.attrs['recip_n']:,} genes, tssB3 comes "
-          f"{mrp_windows.attrs['recip_rank']}th, at rho {mrp_windows.attrs['recip_rho']:+.3f} - "
+          f"{_ordinal(mrp_windows.attrs['recip_rank'])}, at rho {mrp_windows.attrs['recip_rho']:+.3f} - "
           "ahead of four of the operon's own six subunits. The best gene that is neither a "
           f"subunit nor tssB3 is {mrp_windows.attrs['recip_next']} at "
           f"{mrp_windows.attrs['recip_next_rho']:+.3f}, and the genome-wide 99th percentile of "
@@ -796,8 +800,9 @@ def main() -> None:
           "+0.24, padj 0.81. But baseMean there is 7.95 with lfcSE 0.649 and no shrinkage, so "
           "the 95 % interval is about -1.04 to +1.51: the arm cannot exclude a 2.8-fold "
           "induction of tssB3, and 'K3 flat' should read 'excludes anything above ~2.8x'. "
-          "What it does exclude is an A6-sized effect, which is +6.69 in log2 - two orders of "
-          "magnitude away. K2 is weaker still: tssB2 is +1.51 (padj 9e-4) and tssC2 +1.03 "
+          "What it does exclude is an A6-sized effect: tssB3 is +6.69 in log2 against A6's "
+          "sisters, about 100-fold, roughly 37 times the bound this arm sets. K2 is weaker "
+          "still: tssB2 is +1.51 (padj 9e-4) and tssC2 +1.03 "
           "(padj 4e-4), and tssB2 minus tssB3 is 1.28 +/- 0.77, z = 1.66, p = 0.10, so K2 and "
           "K3 are not statistically distinguishable in that contrast.", "",
           "The three states are also not matched, which the table hides by not showing A6. In "
