@@ -162,6 +162,74 @@ def tracks(wide: pd.DataFrame, gene_mean: pd.Series, target: str, reporter: list
             "above_null_p95": bool(obs > p95)}
 
 
+# A contrast each appears in several tables (sense, senseQ10, noBad, and the stress panel's own
+# copy), and correlating over the lot counts the same experiment up to five times. An earlier
+# run of this analysis did exactly that and reported rho 0.388 where the deduplicated answer is
+# 0.192, so the list below is explicit rather than globbed.
+HELD_OUT_CONTRASTS = [
+    ("stress_panel", f"S{n:02d}") for n in (1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16, 17, 18,
+                                            19, 20)
+] + [("GSE118554", "P013_s2"), ("GSE149827", "P016_s2"), ("GSE149827", "P020_s2"),
+     ("GSE214391", "P021_s2"), ("GSE281821", "s2"), ("GSE287362", "P025_s1"),
+     ("GSE287362", "P026_s1"), ("controls", "H1_allQ10"), ("controls", "H2_allQ10"),
+     ("controls", "H3_allQ10"), ("controls", "H4_allQ10")]
+
+
+def contrast_space_test() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Does the T6SS fold change track AlgU's ACROSS CONTRASTS, more than other gene sets do?
+
+    Levels across libraries are dominated by which study a library came from; fold changes
+    inside a contrast are not, so this is the better-posed version of the same question. The
+    ALE contrasts - the ones the hypothesis came from - are excluded by construction."""
+    cols, base = {}, {}
+    for st, lab in HELD_OUT_CONTRASTS:
+        f = Path("results") / st / "de" / f"de_{lab}.tsv"
+        if not f.exists():
+            continue
+        d = pd.read_csv(f, sep="\t", low_memory=False)
+        if "old_locus_tag" not in d.columns:
+            continue
+        d["old"] = d["old_locus_tag"].astype(str)
+        d = d[d["old"] != "nan"].drop_duplicates("old").set_index("old")
+        cols[f"{st}:{lab}"] = d["log2FoldChange"]
+        if "baseMean" in d:
+            base[f"{st}:{lab}"] = d["baseMean"]
+    M, B = pd.DataFrame(cols), pd.DataFrame(base)
+
+    def rho(tags, target):
+        s = M.reindex([t for t in tags if t in M.index]).median()
+        ok = s.notna() & target.notna()
+        return (float(_st.spearmanr(s[ok], target[ok]).statistic) if ok.sum() >= 5
+                else np.nan), int(ok.sum())
+
+    mb = B.mean(axis=1)
+    out = []
+    for target, rep, lab in [(K3_B, ALGU_OP, "tssB3 vs algU operon"),
+                             (K2_B, ALGU_OP, "tssB2 vs algU operon"),
+                             (K3_B, ALGINATE, "tssB3 vs alginate operon"),
+                             (K2_B, ALGINATE, "tssB2 vs alginate operon")]:
+        if target not in M.index:
+            continue
+        y = M.loc[target]
+        obs, n = rho(rep, y)
+        am = mb.reindex([g for g in rep if g in mb.index]).mean()
+        band = mb[(mb >= am / 2) & (mb <= am * 2)].drop(
+            index=[g for g in rep + [K3_B, K2_B] if g in mb.index], errors="ignore")
+        rng = np.random.default_rng(NULL_SEED)
+        null = []
+        for _ in range(NULL_N):
+            pick = rng.choice(band.index.to_numpy(), size=min(len(rep), len(band)),
+                              replace=False)
+            null.append(rho(list(pick), y)[0])
+        null = np.array([v for v in null if np.isfinite(v)])
+        p95 = float(np.percentile(null, RHO_PCT))
+        out.append({"set": lab, "n_contrasts": n, "rho": round(obs, 3),
+                    "null_p95": round(p95, 3), "band_n": len(band), "null_n": len(null),
+                    "percentile": round(float((null <= obs).mean() * 100), 1),
+                    "above_null_p95": bool(obs > p95)})
+    return pd.DataFrame(out), M
+
+
 # ---------------- main
 
 
@@ -218,6 +286,10 @@ def main() -> None:
                             (K3_B, ALGINATE, "tssB3 vs alginate operon"),
                             (K2_B, ALGINATE, "tssB2 vs alginate operon")]]
     ho = pd.DataFrame(ho)
+    ho["design"] = "levels across libraries"
+    cs, _M = contrast_space_test()
+    cs["design"] = "fold changes across contrasts"
+    ho = pd.concat([ho, cs], ignore_index=True)
     ho.to_csv(OUT / "held_out.tsv", sep="\t", index=False)
 
     # ---------- the stress panel, where the dissociation lives
@@ -319,10 +391,26 @@ def main() -> None:
           "AlgU transcribes its own operon, so algU-mucABCD reads out AlgU activity. In A6 all "
           "four genes are up and in no other lineage is any of them:", "",
           per.loc[[g for g in ALGU_OP if g in per.index]].round(3).to_markdown(), "",
-          "## Held out: the 81 stranded libraries the hypothesis did not come from", "",
-          ho.to_markdown(index=False), "",
-          "The null draws same-sized sets of level-matched genes, which is the comparison T14 "
+          "## Held out: everything the hypothesis did not come from", "",
+          "Two designs, because they fail differently. The first correlates LEVELS across the "
+          f"{held.shape[1]} stranded libraries outside the discovery study; the second "
+          "correlates FOLD CHANGES across independent contrasts, which is the better-posed "
+          "question because a level is dominated by which study it came from. Both compare "
+          "against a null of same-sized, expression-matched gene sets - the comparison T14 "
           "found the pre-registered rule C had got wrong.", "",
+          ho.to_markdown(index=False), "",
+          "**Every one of the eight tests fails.** The reporter sets do not track K2 or K3 "
+          "better than level-matched random sets of the same size. So K2/K3 are not generally "
+          "coupled to AlgU activity: what A6 and the 60-minute salt arm share is a state, not "
+          "a regulon relationship these data can demonstrate.", "",
+          "One number here is a correction rather than a result. Globbing every DESeq2 table "
+          "instead of naming one per contrast counts the same experiment up to five times "
+          "(`P011_sense`, `P011_senseQ10`, `P011_noBad_sense`, `P011_noBad_senseQ10` and the "
+          "panel's own `S02` are all the 60-minute salt arm). Done that way the contrast-space "
+          "correlation reads rho 0.388 at p 0.023, which looks like support. Deduplicated it "
+          "is 0.192, below its null. The inflated version was computed and discarded in this "
+          "session; it is recorded here because it is the kind of number that survives into a "
+          "result if nobody writes down that it was wrong.", "",
           "## The stress panel, and the dissociation that matters", "",
           sp.to_markdown(index=False), "",
           "## What this does not show", "",

@@ -89,16 +89,24 @@ AlgU transcribes its own operon, so algU-mucABCD reads out AlgU activity. In A6 
 | PP_1429         |        2.704 |        7.985 |        3.371 |     3.09  |     2.627 |     2.944 |     3.49  |
 | PP_1430         |        5.816 |       35.306 |        7.833 |     5.446 |     5.151 |     5.496 |     5.22  |
 
-## Held out: the 81 stranded libraries the hypothesis did not come from
+## Held out: everything the hypothesis did not come from
 
-| set                      | target   |   n_libraries |   reporter_n |    rho |   null_p95 |   null_n |   band_n |   percentile | above_null_p95   |
-|:-------------------------|:---------|--------------:|-------------:|-------:|-----------:|---------:|---------:|-------------:|:-----------------|
-| tssB3 vs algU operon     | PP_2624  |            81 |            4 |  0.18  |      0.328 |     2000 |      373 |         81.2 | False            |
-| tssB2 vs algU operon     | PP_4074  |            81 |            4 |  0.029 |      0.44  |     2000 |      373 |         35.5 | False            |
-| tssB3 vs alginate operon | PP_2624  |            81 |            9 |  0.095 |      0.265 |     2000 |      635 |         67.4 | False            |
-| tssB2 vs alginate operon | PP_4074  |            81 |            9 | -0.022 |      0.345 |     2000 |      635 |         38.6 | False            |
+Two designs, because they fail differently. The first correlates LEVELS across the 81 stranded libraries outside the discovery study; the second correlates FOLD CHANGES across independent contrasts, which is the better-posed question because a level is dominated by which study it came from. Both compare against a null of same-sized, expression-matched gene sets - the comparison T14 found the pre-registered rule C had got wrong.
 
-The null draws same-sized sets of level-matched genes, which is the comparison T14 found the pre-registered rule C had got wrong.
+| set                      | target   |   n_libraries |   reporter_n |    rho |   null_p95 |   null_n |   band_n |   percentile | above_null_p95   | design                        |   n_contrasts |
+|:-------------------------|:---------|--------------:|-------------:|-------:|-----------:|---------:|---------:|-------------:|:-----------------|:------------------------------|--------------:|
+| tssB3 vs algU operon     | PP_2624  |            81 |            4 |  0.18  |      0.328 |     2000 |      373 |         81.2 | False            | levels across libraries       |           nan |
+| tssB2 vs algU operon     | PP_4074  |            81 |            4 |  0.029 |      0.44  |     2000 |      373 |         35.5 | False            | levels across libraries       |           nan |
+| tssB3 vs alginate operon | PP_2624  |            81 |            9 |  0.095 |      0.265 |     2000 |      635 |         67.4 | False            | levels across libraries       |           nan |
+| tssB2 vs alginate operon | PP_4074  |            81 |            9 | -0.022 |      0.345 |     2000 |      635 |         38.6 | False            | levels across libraries       |           nan |
+| tssB3 vs algU operon     | nan      |           nan |          nan |  0.192 |      0.293 |     2000 |      574 |         85.8 | False            | fold changes across contrasts |            20 |
+| tssB2 vs algU operon     | nan      |           nan |          nan |  0.277 |      0.357 |     2000 |      574 |         90.8 | False            | fold changes across contrasts |            24 |
+| tssB3 vs alginate operon | nan      |           nan |          nan |  0.232 |      0.438 |     2000 |      932 |         68.7 | False            | fold changes across contrasts |            20 |
+| tssB2 vs alginate operon | nan      |           nan |          nan |  0.134 |      0.5   |     2000 |      932 |         29.9 | False            | fold changes across contrasts |            24 |
+
+**Every one of the eight tests fails.** The reporter sets do not track K2 or K3 better than level-matched random sets of the same size. So K2/K3 are not generally coupled to AlgU activity: what A6 and the 60-minute salt arm share is a state, not a regulon relationship these data can demonstrate.
+
+One number here is a correction rather than a result. Globbing every DESeq2 table instead of naming one per contrast counts the same experiment up to five times (`P011_sense`, `P011_senseQ10`, `P011_noBad_sense`, `P011_noBad_senseQ10` and the panel's own `S02` are all the 60-minute salt arm). Done that way the contrast-space correlation reads rho 0.388 at p 0.023, which looks like support. Deduplicated it is 0.192, below its null. The inflated version was computed and discarded in this session; it is recorded here because it is the kind of number that survives into a result if nobody writes down that it was wrong.
 
 ## The stress panel, and the dissociation that matters
 
