@@ -108,7 +108,21 @@ Two designs, because they fail differently. The first correlates LEVELS across t
 
 One number here is a correction rather than a result. Globbing every DESeq2 table instead of naming one per contrast counts the same experiment up to five times (`P011_sense`, `P011_senseQ10`, `P011_noBad_sense`, `P011_noBad_senseQ10` and the panel's own `S02` are all the 60-minute salt arm). Done that way the contrast-space correlation reads rho 0.388 at p 0.023, which looks like support. Deduplicated it is 0.192, below its null. The inflated version was computed and discarded in this session; it is recorded here because it is the kind of number that survives into a result if nobody writes down that it was wrong.
 
-## The stress panel, and the dissociation that matters
+## The double dissociation
+
+This is what settles it, and neither half comes from the discovery data.
+
+| experiment                                |   rpoE log2FC |   rpoE padj |   algD log2FC |   algD padj |   tssB3 log2FC |   tssB3 padj |   tssB2 log2FC | reading                                                 |
+|:------------------------------------------|--------------:|------------:|--------------:|------------:|---------------:|-------------:|---------------:|:--------------------------------------------------------|
+| 7 min salt (GSE85475)                     |         -0.27 |      0.2    |          0.11 |       0.9   |           4.86 |        6e-16 |           4.1  | T6SS on, AlgU flat -> AlgU is NOT NECESSARY             |
+| 60 min salt (GSE85475)                    |          3.95 |      1e-124 |          5.91 |       3e-80 |           5.99 |        7e-26 |           4.45 | both on - the state A6 is in                            |
+| independently evolved lineage (GSE149827) |          2.96 |      8e-63  |          6.29 |       5e-77 |           0.24 |        0.8   |           1.51 | AlgU and alginate on, K3 flat -> AlgU is NOT SUFFICIENT |
+
+A 7-minute salt shock drives tssB3 +4.86 (padj 6e-16) with the algU operon at -0.06 and algD at +0.11: **AlgU is not necessary.** An independently evolved KT2440 lineage from another laboratory reaches the same mucoid-like state - rpoE +2.96 (padj 8e-63), algD +6.29 (padj 5e-77) - with tssB3 at +0.24 and padj 0.81: **AlgU is not sufficient.** (tssB2 does rise there, +1.51 at padj 9e-4, so K2 is not quite as clean a negative as K3.)
+
+So the AlgU finding describes the state A6 is in. It does not explain the switch.
+
+## The stress panel
 
 | arm   | condition              |   algU operon |   rpoE PP_1427 |   mucD PP_1430 |   alginate |   tssB3 |   tssB2 |   K1 median |
 |:------|:-----------------------|--------------:|---------------:|---------------:|-----------:|--------:|--------:|------------:|

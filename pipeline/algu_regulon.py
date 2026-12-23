@@ -292,6 +292,37 @@ def main() -> None:
     ho = pd.concat([ho, cs], ignore_index=True)
     ho.to_csv(OUT / "held_out.tsv", sep="\t", index=False)
 
+    # ---------- the double dissociation, which is what actually settles the question
+    # Two independent experiments break the link in opposite directions, and between them they
+    # say AlgU is neither necessary nor sufficient for the K2/K3 switch.
+    DIS = [("results/stress_panel/de/de_S01.tsv", "7 min salt (GSE85475)",
+            "T6SS on, AlgU flat -> AlgU is NOT NECESSARY"),
+           ("results/stress_panel/de/de_S02.tsv", "60 min salt (GSE85475)",
+            "both on - the state A6 is in"),
+           ("results/GSE149827/de/de_P016_s2.tsv", "independently evolved lineage (GSE149827)",
+            "AlgU and alginate on, K3 flat -> AlgU is NOT SUFFICIENT")]
+    drows = []
+    for f, lab, reading in DIS:
+        if not Path(f).exists():
+            continue
+        d = pd.read_csv(f, sep="\t")
+        d["old"] = d["old_locus_tag"].astype(str)
+        g = lambda t, c: (float(d[d["old"] == t][c].iloc[0])            # noqa: E731
+                          if len(d[d["old"] == t])
+                          and np.isfinite(d[d["old"] == t][c].iloc[0]) else np.nan)
+        drows.append({"experiment": lab,
+                      "rpoE log2FC": round(g("PP_1427", "log2FoldChange"), 2),
+                      "rpoE padj": f'{g("PP_1427", "padj"):.1g}',
+                      "algD log2FC": round(g("PP_1288", "log2FoldChange"), 2),
+                      "algD padj": f'{g("PP_1288", "padj"):.1g}',
+                      "tssB3 log2FC": round(g("PP_2624", "log2FoldChange"), 2),
+                      "tssB3 padj": f'{g("PP_2624", "padj"):.1g}',
+                      "tssB2 log2FC": round(g("PP_4074", "log2FoldChange"), 2),
+                      "reading": reading})
+    dis = pd.DataFrame(drows)
+    if len(dis):
+        dis.to_csv(OUT / "dissociation.tsv", sep="\t", index=False)
+
     # ---------- the stress panel, where the dissociation lives
     arms = {"S01": "NaCl 7 min", "S02": "NaCl 60 min", "S11": "0.35 M NaCl 30 min",
             "S18": "toluene / mixed carbon", "S03": "imipenem 7 min",
@@ -411,7 +442,17 @@ def main() -> None:
           "is 0.192, below its null. The inflated version was computed and discarded in this "
           "session; it is recorded here because it is the kind of number that survives into a "
           "result if nobody writes down that it was wrong.", "",
-          "## The stress panel, and the dissociation that matters", "",
+          "## The double dissociation", "",
+          "This is what settles it, and neither half comes from the discovery data.", "",
+          (dis.to_markdown(index=False) if len(dis) else "_not computed_"), "",
+          "A 7-minute salt shock drives tssB3 +4.86 (padj 6e-16) with the algU operon at -0.06 "
+          "and algD at +0.11: **AlgU is not necessary.** An independently evolved KT2440 "
+          "lineage from another laboratory reaches the same mucoid-like state - rpoE +2.96 "
+          "(padj 8e-63), algD +6.29 (padj 5e-77) - with tssB3 at +0.24 and padj 0.81: "
+          "**AlgU is not sufficient.** (tssB2 does rise there, +1.51 at padj 9e-4, so K2 is "
+          "not quite as clean a negative as K3.)", "",
+          "So the AlgU finding describes the state A6 is in. It does not explain the switch.",
+          "", "## The stress panel", "",
           sp.to_markdown(index=False), "",
           "## What this does not show", "",
           "- **The mutation is not named and cannot be.** The ALE BAMs are no longer on disk "
