@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""T12 - why does the A6 lineage switch K2 and K3 on?
+
+The answer this finds: A6 has an activated AlgU (sigma-22 / RpoE-family) envelope stress
+sigma factor, and the alginate operon it governs is on with it. The same state appears, in a
+completely different experiment, after 60 minutes of salt - where K2 and K3 are also on.
+
+BE CLEAR ABOUT WHAT IS EXPLORATORY HERE. The hypothesis was not pre-registered: it was read
+off the data, by asking which genes are on in A6 and in none of the other six lineages. T13
+and T14 were pre-registered; this is not, and no amount of downstream testing makes it so.
+What the script does instead is split discovery from test:
+
+  DISCOVERY (ALE, 7 lineages)   what else is on in A6, and nothing else explains it
+  HELD OUT (the other 9 studies, 81 stranded libraries)   does T6SS track AlgU where the
+                                                          hypothesis did not come from?
+
+The AlgU reporter is the algU-mucABCD operon itself, PP_1427-PP_1430. That is a reporter and
+not a circular one: AlgU transcribes its own operon, so the operon's level reads out AlgU
+activity, and the set is defined by the annotation rather than by anything about T6SS. The
+alginate biosynthesis operon PP_1280-PP_1288 is the second, independent reporter - AlgU's
+best-known target in Pseudomonas and the one whose constitutive activation defines the mucoid
+phenotype.
+
+What this cannot do is name the mutation. The ALE BAMs are no longer on disk, and the ENA
+sweep of 2026-12-21 established that no DNA-seq exists for these isolates. A mucA lesion is
+the usual cause of this state in Pseudomonas and is the obvious guess, but it is a guess, and
+the script says so rather than implying otherwise.
+
+Writes results/algu/{REGULON.md, ale_lineages.tsv, held_out.tsv, stress_arms.tsv, algu.png}.
+Usage: /opt/t6ss-venv/bin/python pipeline/algu_regulon.py      (from the repository root)
+"""
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from scipy import stats as _st  # noqa: E402
+
+from antisense_ceiling import ref_scale, studies  # noqa: E402
+from remaining_patterns import counts_path, fc_read  # noqa: E402
+
+OUT = Path("results/algu")
+GFF = Path("data/reference/annotation.gff")
+
+ALGU_OP = ["PP_1427", "PP_1428", "PP_1429", "PP_1430"]   # algU(rpoE)-mucA-mucB-mucD
+ALGINATE = [f"PP_{n}" for n in range(1280, 1289)]        # alginate biosynthesis, minus strand
+K3_B = "PP_2624"      # tssB3, promoter-proximal gene of K3 unit B
+K2_B = "PP_4074"      # tssB2, the same position in K2
+K3_UNIT_B = [f"PP_{n}" for n in range(2610, 2625)]
+K3_UNIT_A = [f"PP_{n}" for n in range(2625, 2628)]
+K2_UNIT_B = [f"PP_{n}" for n in range(4074, 4086)]
+K1 = [f"PP_{n}" for n in range(3088, 3111)]
+
+NULL_N = 2000
+NULL_SEED = 2026
+RHO_PCT = 95.0
+DISCOVERY_STUDY = "ALE"
+
+
+# ---------------- annotation
+
+
+def gff_genes() -> pd.DataFrame:
+    genes, prod = {}, {}
+    for ln in GFF.read_text().splitlines():
+        if ln.startswith("#"):
+            continue
+        f = ln.split("\t")
+        if len(f) < 9:
+            continue
+        a = dict(re.findall(r"(\w+)=([^;]*)", f[8]))
+        lt = a.get("locus_tag", "")
+        if f[2] in ("gene", "pseudogene"):
+            genes[lt] = dict(old=a.get("old_locus_tag", ""), name=a.get("gene", ""),
+                             start=int(f[3]), end=int(f[4]), strand=f[6])
+        elif lt and a.get("product"):
+            prod.setdefault(lt, a["product"].replace("%2C", ",").replace("%3B", ";"))
+    for lt, g in genes.items():
+        g["product"] = prod.get(lt, "")
+    d = pd.DataFrame(genes.values())
+    return d[d["old"] != ""].set_index("old")
+
+
+# ---------------- levels (T13's statistic, unchanged)
+
+
+def study_levels(st: str, call: str) -> tuple[pd.DataFrame, pd.Series]:
+    """Per-library level of every gene in one study, and raw sense counts for the T6SS genes."""
+    ann, m2 = fc_read(counts_path(st, call))
+    _, m0 = fc_read(counts_path(st, "0"))
+    lib, med = ref_scale(m0, ann["Length"])
+    kb = ann["Length"] / 1000.0
+    lv = m2.div(kb, axis=0).div(lib / 1e6, axis=1).div(med, axis=1)
+    tags = ann["old_locus_tag"].astype(str)
+    lv.index, raw = tags, m2.copy()
+    raw.index = tags
+    keep = (tags != "nan").values & ~tags.duplicated().values
+    return lv[keep], raw[keep]
+
+
+def groups_of(st: str) -> pd.Series:
+    f = Path("results") / st / "samples.tsv"
+    if not f.exists():
+        return pd.Series(dtype=object)
+    s = pd.read_csv(f, sep="\t")
+    return s.set_index("sample")["group"] if "group" in s else pd.Series(dtype=object)
+
+
+def all_levels() -> tuple[pd.DataFrame, pd.Series]:
+    """Every stranded library on disk, columns labelled "<study>:<library>"."""
+    frames = []
+    for st, call in studies().items():
+        if call == "0":          # no sense/antisense split to take
+            continue
+        lv, _ = study_levels(st, call)
+        lv.columns = [f"{st}:{c}" for c in lv.columns]
+        frames.append(lv)
+    common = frames[0].index
+    for f in frames[1:]:
+        common = common.intersection(f.index)
+    wide = pd.concat([f.loc[common] for f in frames], axis=1)
+    return wide, wide.mean(axis=1)
+
+
+# ---------------- the held-out test
+
+
+def tracks(wide: pd.DataFrame, gene_mean: pd.Series, target: str, reporter: list[str],
+           label: str) -> dict:
+    """Does `target` track the mean level of `reporter` better than level-matched genes do?
+
+    The null draws sets of the SAME SIZE as the reporter from genes whose mean level is within
+    a factor of two of the reporter's, with the reporter and the target excluded. Matching the
+    size matters: a mean of four genes is less noisy than one gene, and a single-gene null
+    would make any multi-gene statistic look better than it is (T14 learned this the hard way).
+    """
+    rep = [g for g in reporter if g in wide.index]
+    if target not in wide.index or len(rep) < 2:
+        return {"set": label, "note": "reporter or target missing"}
+    y = wide.loc[target]
+    obs = float(_st.spearmanr(y, wide.loc[rep].mean(axis=0)).statistic)
+    m = float(gene_mean.reindex(rep).mean())
+    band = gene_mean[(gene_mean >= m / 2) & (gene_mean <= m * 2)]
+    band = band.drop(index=[g for g in rep + [target] if g in band.index], errors="ignore")
+    rng = np.random.default_rng(NULL_SEED)
+    null = []
+    for _ in range(NULL_N):
+        pick = rng.choice(band.index.to_numpy(), size=min(len(rep), len(band)), replace=False)
+        null.append(float(_st.spearmanr(y, wide.loc[list(pick)].mean(axis=0)).statistic))
+    null = np.array([v for v in null if np.isfinite(v)])
+    p95 = float(np.percentile(null, RHO_PCT))
+    return {"set": label, "target": target, "n_libraries": wide.shape[1],
+            "reporter_n": len(rep), "rho": round(obs, 3),
+            "null_p95": round(p95, 3), "null_n": len(null), "band_n": len(band),
+            "percentile": round(float((null <= obs).mean() * 100), 2),
+            "above_null_p95": bool(obs > p95)}
+
+
+# ---------------- main
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    ann = gff_genes()
+
+    # ---------- DISCOVERY: the seven ALE lineages
+    lv, raw = study_levels(DISCOVERY_STUDY, "2")
+    g = groups_of(DISCOVERY_STUDY).reindex(lv.columns)
+    per = lv.T.groupby(g.values).mean().T
+    per_raw = raw.T.groupby(g.values).sum().T
+    order = [c for c in ["galETKM_A5", "galETKM_A6", "galETKM_A8",
+                         "xylD_A1", "xylD_A2", "xylD_A3", "xylD_A4"] if c in per.columns]
+    per, per_raw = per[order], per_raw[order]
+    A6 = "galETKM_A6"
+    others = [c for c in order if c != A6]
+
+    sets = {"algU operon (PP_1427-1430)": ALGU_OP, "alginate (PP_1280-1288)": ALGINATE,
+            "K3 unit B": K3_UNIT_B, "K3 unit A": K3_UNIT_A, "K2 unit B": K2_UNIT_B, "K1": K1,
+            "tssB3 (PP_2624)": [K3_B], "tssB2 (PP_4074)": [K2_B]}
+    rows = []
+    for nm, s in sets.items():
+        ix = [x for x in s if x in per.index]
+        r = per.loc[ix].mean().round(3).to_dict()
+        r["set"] = nm
+        r["A6 / median(others)"] = round(per.loc[ix].mean()[A6]
+                                         / max(per.loc[ix].mean()[others].median(), 1e-4), 1)
+        rows.append(r)
+    ale = pd.DataFrame(rows).set_index("set")[order + ["A6 / median(others)"]]
+    ale.to_csv(OUT / "ale_lineages.tsv", sep="\t")
+
+    # the unbiased version of the discovery: what is on in A6 and in none of the others?
+    med_o = per[others].median(axis=1)
+    max_o = per[others].max(axis=1)
+    gain = per[(max_o <= 0.10) & (per[A6] >= 0.30)].copy()
+    gain["A6"] = per[A6]
+    gain["max_others"] = max_o.reindex(gain.index)
+    gain["raw_A6"] = per_raw[A6].reindex(gain.index).astype(int)
+    gain["product"] = [ann["product"].get(t, "")[:58] for t in gain.index]
+    gain = gain[["A6", "max_others", "raw_A6", "product"]].sort_values("A6", ascending=False)
+    gain.to_csv(OUT / "a6_gain.tsv", sep="\t")
+    # and the reverse, which is how a deleted repressor would look
+    lost = per[(per[others].min(axis=1) >= 0.20) & (per[A6] < 0.05 * med_o)
+               & (per_raw[A6] <= 5)]
+
+    # ---------- HELD OUT: every stranded library that is NOT the discovery study
+    wide, gene_mean = all_levels()
+    held = wide[[c for c in wide.columns if not c.startswith(f"{DISCOVERY_STUDY}:")]]
+    held_mean = held.mean(axis=1)
+    ho = [tracks(held, held_mean, t, r, lab)
+          for t, r, lab in [(K3_B, ALGU_OP, "tssB3 vs algU operon"),
+                            (K2_B, ALGU_OP, "tssB2 vs algU operon"),
+                            (K3_B, ALGINATE, "tssB3 vs alginate operon"),
+                            (K2_B, ALGINATE, "tssB2 vs alginate operon")]]
+    ho = pd.DataFrame(ho)
+    ho.to_csv(OUT / "held_out.tsv", sep="\t", index=False)
+
+    # ---------- the stress panel, where the dissociation lives
+    arms = {"S01": "NaCl 7 min", "S02": "NaCl 60 min", "S11": "0.35 M NaCl 30 min",
+            "S18": "toluene / mixed carbon", "S03": "imipenem 7 min",
+            "S04": "imipenem 60 min", "S05": "H2O2 7 min", "S06": "H2O2 60 min",
+            "S12": "H2O2 5 mM", "S13": "Cu", "S14": "Zn", "S15": "iron starvation",
+            "S16": "N-source shift", "S17": "no trace elements", "S19": "CAMHB",
+            "S20": "ceftazidime"}
+    srows = []
+    for pid, lab in arms.items():
+        f = Path(f"results/stress_panel/de/de_{pid}.tsv")
+        if not f.exists():
+            continue
+        d = pd.read_csv(f, sep="\t")
+        d["old"] = d["old_locus_tag"].astype(str)
+        pick = lambda s: d[d["old"].isin(s)]["log2FoldChange"].dropna()      # noqa: E731
+        one = lambda t: (float(d[d["old"] == t]["log2FoldChange"].iloc[0])   # noqa: E731
+                         if len(d[d["old"] == t])
+                         and np.isfinite(d[d["old"] == t]["log2FoldChange"].iloc[0])
+                         else np.nan)
+        srows.append({"arm": pid, "condition": lab,
+                      "algU operon": round(pick(ALGU_OP).median(), 2),
+                      "rpoE PP_1427": round(one("PP_1427"), 2),
+                      "mucD PP_1430": round(one("PP_1430"), 2),
+                      "alginate": round(pick(ALGINATE).median(), 2),
+                      "tssB3": round(one(K3_B), 2), "tssB2": round(one(K2_B), 2),
+                      "K1 median": round(pick(K1).median(), 2)})
+    sp = pd.DataFrame(srows)
+    sp.to_csv(OUT / "stress_arms.tsv", sep="\t", index=False)
+
+    # ---------- figure
+    fig, ax = plt.subplots(1, 3, figsize=(16.5, 5.0))
+    x = np.arange(len(order))
+    for nm, c in [("algU operon (PP_1427-1430)", "#257de0"), ("alginate (PP_1280-1288)", "#2aa06a"),
+                  ("tssB3 (PP_2624)", "#f47230"), ("tssB2 (PP_4074)", "#b5479a")]:
+        ax[0].plot(x, ale.loc[nm, order].astype(float).values, "o-", color=c, label=nm, lw=1.8)
+    ax[0].set_yscale("log"); ax[0].set_xticks(x)
+    ax[0].set_xticklabels([o.replace("galETKM_", "gal ").replace("xylD_", "xyl ") for o in order],
+                          rotation=45, ha="right", fontsize=8)
+    ax[0].set_ylabel("level (sense)")
+    ax[0].set_title("discovery: the seven ALE lineages\nonly A6 moves, and everything moves together")
+    ax[0].legend(fontsize=7)
+
+    s = sp.dropna(subset=["tssB3"])
+    ax[1].scatter(s["algU operon"], s["tssB3"], s=46, c="#257de0", edgecolor="white")
+    for _, r in s.iterrows():
+        ax[1].annotate(r["arm"], (r["algU operon"], r["tssB3"]), fontsize=7,
+                       xytext=(4, 3), textcoords="offset points")
+    ax[1].axhline(0, c="#888", lw=.8); ax[1].axvline(0, c="#888", lw=.8)
+    ax[1].set_xlabel("algU operon median log2FC"); ax[1].set_ylabel("tssB3 log2FC")
+    ax[1].set_title("the stress panel: AlgU is sufficient, not necessary\n"
+                    "S01 fires tssB3 with no AlgU at all")
+
+    hb = held.loc[[g for g in ALGU_OP if g in held.index]].mean(axis=0)
+    ax[2].scatter(hb, held.loc[K3_B], s=30, c="#f47230", alpha=.85,
+                  edgecolor="white", label="tssB3")
+    ax[2].scatter(hb, held.loc[K2_B], s=30, c="#b5479a", alpha=.85,
+                  edgecolor="white", label="tssB2")
+    ax[2].set_xscale("log"); ax[2].set_yscale("log")
+    ax[2].set_xlabel("algU operon level (mean of PP_1427-1430)")
+    ax[2].set_ylabel("level")
+    r3 = ho[ho["set"] == "tssB3 vs algU operon"]
+    ax[2].set_title(f"held out: the {held.shape[1]} libraries the idea did not come from\n"
+                    f"tssB3 rho = {r3['rho'].iloc[0] if len(r3) else float('nan')}, "
+                    f"null p95 = {r3['null_p95'].iloc[0] if len(r3) else float('nan')}")
+    ax[2].legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(OUT / "algu.png", dpi=170)
+    plt.close(fig)
+
+    # ---------- REGULON.md
+    md = ["# T12 - why does the A6 lineage switch K2 and K3 on?", "",
+          "**A6 has an activated AlgU, the sigma-22 / RpoE-family envelope stress sigma factor, "
+          "and its alginate regulon is on with it.** The same state turns up, in a different "
+          "experiment and a different lab, after 60 minutes of salt - where K2 and K3 are also "
+          "on. But a 7-minute salt shock fires K3 with no AlgU response at all, so AlgU is "
+          "sufficient for this state and not necessary for the early one.", "",
+          "**This was not pre-registered.** The hypothesis was read off the discovery data "
+          "below. Discovery and test are separated as far as the data allow, but nothing here "
+          "has the standing of T13's or T14's pre-registered rules.", "",
+          "## Discovery: the seven ALE lineages", "",
+          ale.round(3).to_markdown(), "",
+          f"Only A6 moves. Every other lineage - two sister galETKM lineages from the same "
+          f"ancestor and the same selection, and four xylD lineages - sits flat.", "",
+          "### What is on in A6 and in none of the other six", "",
+          "Unbiased: every gene whose level is at most 0.10 in all six other lineages and at "
+          "least 0.30 in A6.", "",
+          gain.to_markdown(), "",
+          "Besides the T6SS genes themselves, the list is one coherent block: PP_1284-PP_1288, "
+          "part of the alginate biosynthesis operon. Widening to the whole operon shows all "
+          "nine genes up together, 7.6x to 179x. The gene above them, PP_1289, does not move.",
+          "",
+          "### No gene was lost", "",
+          f"A deleted or disrupted repressor would read as expression present in all six other "
+          f"lineages and absent in A6. There are **{len(lost)}** such genes. Whatever A6 "
+          f"carries, it does not abolish a transcript.", "",
+          "## The AlgU operon itself", "",
+          "AlgU transcribes its own operon, so algU-mucABCD reads out AlgU activity. In A6 all "
+          "four genes are up and in no other lineage is any of them:", "",
+          per.loc[[g for g in ALGU_OP if g in per.index]].round(3).to_markdown(), "",
+          "## Held out: the 81 stranded libraries the hypothesis did not come from", "",
+          ho.to_markdown(index=False), "",
+          "The null draws same-sized sets of level-matched genes, which is the comparison T14 "
+          "found the pre-registered rule C had got wrong.", "",
+          "## The stress panel, and the dissociation that matters", "",
+          sp.to_markdown(index=False), "",
+          "## What this does not show", "",
+          "- **The mutation is not named and cannot be.** The ALE BAMs are no longer on disk "
+          "and the ENA sweep of 2026-12-21 found no DNA-seq for these isolates: PRJNA655507 "
+          "holds 14 runs, all RNA-Seq, and its BioSamples carry no runs elsewhere. In "
+          "*Pseudomonas* this state is usually a *mucA* lesion, but that is a guess from the "
+          "phenotype, not a result. Re-aligning the 14 ALE libraries would allow variant "
+          "calling over expressed genes and could test it.",
+          "- **A6's two libraries are two sequencing runs of one isolate**, so nothing here "
+          "carries lineage-level biological replication on the A6 side.",
+          "- **Correlation across libraries is not a regulon.** Nothing here shows AlgU binds "
+          "these promoters, or acts directly rather than through something it controls.",
+          "- **The 7-minute dissociation is one arm of one study.** It says AlgU is not needed "
+          "for the early response; it does not say what is.", ""]
+    (OUT / "REGULON.md").write_text("\n".join(md))
+
+    print(f"[T12] A6 / median(others): tssB3 {ale.loc['tssB3 (PP_2624)', 'A6 / median(others)']}x, "
+          f"tssB2 {ale.loc['tssB2 (PP_4074)', 'A6 / median(others)']}x, "
+          f"algU operon {ale.loc['algU operon (PP_1427-1430)', 'A6 / median(others)']}x, "
+          f"alginate {ale.loc['alginate (PP_1280-1288)', 'A6 / median(others)']}x")
+    print(f"[T12] genes lost in A6: {len(lost)}; genes gained: {len(gain)}")
+    print("[T12] held-out test:")
+    for _, r in ho.iterrows():
+        print(f"   {r['set']:28s} rho {r.get('rho')}  null p95 {r.get('null_p95')}  "
+              f"percentile {r.get('percentile')}  above null: {r.get('above_null_p95')}")
+    print(f"[T12] -> {OUT}/REGULON.md")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,5 @@
+set	target	n_libraries	reporter_n	rho	null_p95	null_n	band_n	percentile	above_null_p95
+tssB3 vs algU operon	PP_2624	81	4	0.18	0.328	2000	373	81.2	False
+tssB2 vs algU operon	PP_4074	81	4	0.029	0.44	2000	373	35.5	False
+tssB3 vs alginate operon	PP_2624	81	9	0.095	0.265	2000	635	67.4	False
+tssB2 vs alginate operon	PP_4074	81	9	-0.022	0.345	2000	635	38.6	False
