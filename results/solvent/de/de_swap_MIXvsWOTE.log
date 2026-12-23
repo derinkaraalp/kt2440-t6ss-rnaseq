@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.01 seconds.
+
+Fitting dispersions...
+... done in 2.57 seconds.
+
+Fitting dispersion trend curve...
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:807: UserWarning: The dispersion trend curve fitting did not converge. Switching to a mean-based dispersion trend.
+  self._fit_parametric_dispersion_trend(vst)
+... done in 0.09 seconds.
+
+Fitting MAP dispersions...
+... done in 3.32 seconds.
+
+Fitting LFCs...
+... done in 1.93 seconds.
+
+Calculating cook's distance...
+... done in 0.02 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.63 seconds.
+
+Log2 fold change & Wald test p-value: group M9_mixed_carbon vs M9_glucose_woTE
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   464.454174        0.580850  ...  2.406991e-03  6.531952e-03
+PP_RS00010   580.135519        0.384483  ...  7.416036e-02  1.315153e-01
+PP_RS00015   691.746726        0.271017  ...  1.534436e-01  2.402477e-01
+PP_RS00020  1261.915320        0.415496  ...  2.873655e-02  5.778700e-02
+PP_RS00025   201.640966       -0.455008  ...  2.874291e-03  7.679579e-03
+...                 ...             ...  ...           ...           ...
+PP_RS28225  2937.371900        1.798490  ...  3.349729e-13  4.325091e-12
+PP_RS28230  2558.904298        1.666287  ...  2.100845e-13  2.768943e-12
+PP_RS28235  3160.398234        1.382187  ...  5.109237e-10  4.563133e-09
+PP_RS28240  1483.913387        0.692058  ...  1.042445e-04  3.736957e-04
+PP_RS28245   462.214257        0.310056  ...  1.259297e-01  2.049243e-01
+
+[5707 rows x 6 columns]
+[deseq2:swap_MIXvsWOTE] design ~group; M9_mixed_carbon_vs_M9_glucose_woTE; genes tested 5707 of 5719; padj<0.05: 2774; size factors {'SRX32368478': 1.4089, 'SRX32368479': 0.771, 'SRX32368486': 0.5104, 'SRX32368487': 1.2918, 'SRX32368480': 1.8373, 'SRX32368481': 2.2296, 'SRX32368482': 1.035, 'SRX32368483': 0.994, 'SRX32368484': 0.8673, 'SRX32368485': 1.6367, 'SRX32368488': 0.6095, 'SRX32368489': 0.7286, 'SRX32368490': 0.967, 'SRX32368491': 1.0183, 'SRX32368492': 0.4795, 'SRX32368493': 0.8857, 'SRX32368494': 0.748, 'SRX32368495': 1.5974, 'SRX32368496': 0.4094, 'SRX32368497': 1.2747, 'SRX32368498': 1.1249, 'SRX32368499': 1.8773}
+[deseq2:swap_MIXvsWOTE] wrote results/solvent/de/de_swap_MIXvsWOTE.tsv

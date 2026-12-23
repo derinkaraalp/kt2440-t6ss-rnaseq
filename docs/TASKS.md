@@ -1,7 +1,7 @@
 # Tasks
 
 Active: **none**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13,
-T8 and T9 on 2026-12-17, T10 on 2026-12-21, T13 on 2026-12-22 (see Done); the task
+T8 and T9 on 2026-12-17, T10 on 2026-12-21, T13 on 2026-12-22, T14 on 2026-12-23 (see Done); the task
 descriptions are kept below for reference.
 Commit and push after each task, so finished work is saved even if the session stops. If one
 dataset or step cannot be done (download blocked, data not on ENA, unexpected format), write
@@ -270,6 +270,53 @@ changed in substance:
   RNA at ~2 % of the HNS window, 33 % of ALE's and 68 % of GSE333645's.
 
 ## Done
+
+### T14 — is the toluene response of unit B a solvent response? (2026-12-23)
+
+**No.** The arm mounted no solvent response at all, and neither did the salt arms, so unit B
+is not downstream of a membrane-stress signal shared between them: T13's osmotic-specific
+verdict is not threatened by this arm. Rules fixed in `docs/T14_prereg.md` before any efflux,
+solvent or membrane number was read; scored by `pipeline/solvent_panel.py`; written up in
+`results/solvent/NOTES.md`.
+
+- Rule A does not fire: ttgABC is +0.183 in the toluene arm, padj 0.998 for all three
+  subunits. Not a detection failure - every subunit is detected in all 95 stranded libraries,
+  minimum 21 reads, no zeros.
+- Rule B fires in no salt arm. GSE85475's pump goes significantly DOWN (-0.680, -0.870);
+  GSE322955's rises 1.74x, significant in all three subunits but short of the 2x cut. So the
+  rule turns on sign disagreement between labs plus insufficient magnitude, not on flatness.
+- Rule C is borderline and unstable: rho 0.384, a leave-one-study-out range of 0.322-0.508,
+  0.41 at MAPQ>=10 (would fire), 0.038 under Pearson. Its pre-registered null was also the
+  wrong size, so the percentile fell from 99.25 to 98.65-98.79 when matched.
+- Rule D does not fire: citrate level 0.076 against the 0.30 cut, on exactly the 16-read
+  floor; its +2.552 log2FC is not significant (CI [-0.54, +5.65]) and was not blind.
+- The arm itself is a nutrient shift: the quietest contrast of the four (3.2 % of genes),
+  ribosomal proteins flat, largest movers the fructose PTS operon PP_0793-0795. The succinate
+  leg did not survive verification. KT2440 carries no toluene catabolic route at all.
+- Two independent arguments against a membrane reading: the panel already contains an arm the
+  submitters themselves call "membrane (IP-imipenem) stress", and unit B is flat in it; and
+  the salt arms' own membrane response is a different one (clsB +7.155).
+- A four-lens adversarial pass (8 agents) found 16 surviving issues, including two false
+  statements of mine - that GSE85475 records no salt dose (it records 3 %, ~513 mM) and a
+  wrong ttgABC level range - plus corrections reaching back into T13's notes. All folded in.
+
+**Open afterwards:** the exposure geometries are not matched (the toluene arm is a grow-through
+harvested at mid-log, the salt arm a 30-minute shock), so rule A tested the steady state only;
+and the evolved ALE GalactoseA6 lineage sits at level 1.5641 with no challenge at all, which
+no rule here can address.
+
+Original task description:
+
+- **T14 — is the toluene response of unit B a solvent response?** T13 found the mixed-carbon
+  arm (succinate + fructose + toluene, 2 g/L each) firing the same unit B promoter at the same
+  base, 3,001,084, at about half the level salt reaches - rank 2 of 5605 on log2FC, the largest
+  rule-3 margin in the panel, but level 0.1522 against a 0.30 cut. P. putida's solvent response
+  is well characterised (ttgABC and the other RND efflux pumps), so the cheap test is whether
+  that arm's transcriptome looks like a solvent response and whether unit B tracks the efflux
+  regulon across the studies already on disk. If it does, "osmotic-specific" becomes
+  "membrane-stress-specific", which is a different and more interesting claim. Nothing new to
+  download. `results/stress_panel/NOTES.md`.
+
 - T13 — is the K3 unit B promoter osmotic-specific? (2026-12-22). **CONFIRMED.** 16 arms from
   two independent studies, pre-registered in `docs/T13_prereg.md` before the data landed and
   scored in code by `pipeline/stress_panel.py`. 3 of 3 osmotic arms meet the rule; 0 of 11
@@ -336,21 +383,18 @@ changed in substance:
 
 ## Backlog (not started)
 
-- **T14 — is the toluene response of unit B a solvent response?** T13 found the mixed-carbon
-  arm (succinate + fructose + toluene, 2 g/L each) firing the same unit B promoter at the same
-  base, 3,001,084, at about half the level salt reaches - rank 2 of 5605 on log2FC, the largest
-  rule-3 margin in the panel, but level 0.1522 against a 0.30 cut. P. putida's solvent response
-  is well characterised (ttgABC and the other RND efflux pumps), so the cheap test is whether
-  that arm's transcriptome looks like a solvent response and whether unit B tracks the efflux
-  regulon across the studies already on disk. If it does, "osmotic-specific" becomes
-  "membrane-stress-specific", which is a different and more interesting claim. Nothing new to
-  download. `results/stress_panel/NOTES.md`.
 - **T15 — the induction curve T13 could not build.** GSE85475 holds only 7 and 60 minutes, and
   the two differ qualitatively: at 7 minutes unit B moves alone, at 60 the whole T6SS locus is
   up. Everything between is unmeasured, and the ENA sweep of 2026-12-22 found no third
   independent osmotic study of KT2440. So this is a wet-lab request rather than a reanalysis:
   a time course at 0, 5, 10, 20, 40, 60 min under 3 % NaCl, stranded, would say whether unit B
   leads K1 or merely precedes it. The same experiment could carry the 5' mapping T13 needs.
+  T14 adds a second arm worth running alongside it, for the same reason: the only toluene data
+  on disk is a grow-through culture harvested at mid-log, so an acute response that had
+  resolved by harvest would be invisible. A 30-minute toluene shock at the same time points,
+  matched to the salt arm's geometry, would test whether unit B answers toluene on contact -
+  the one reading T14's rules could not reach. Dose it below 0.5 g/L, toluene's aqueous
+  solubility, so the exposure is defined; the published 2 g/L is about four times that.
 - **T11 — the arms of PRJNA602340 that T10 did not use.** 20 of 28 runs are untouched. The 4
   log-phase `pmr` runs (SRX7584781, 7584783, ~2.0 GB) matter most: pmr is pCAR1's own
   H-NS-family protein, so they separate "the plasmid's regulator" from "carrying a 199 kb
@@ -358,7 +402,11 @@ changed in substance:
   (SRX7584767, 7584769, 7584778, 7584780, ~3.6 GB) make a second, independent 2x2. The 14
   stationary-phase runs replicate the whole design. Still unstranded, so strand stays out of
   reach whatever is added.
-- **T12 — why does the A6 lineage switch K2 and K3 on?** The RNA-seq says it happened and
+- **T12 — why does the A6 lineage switch K2 and K3 on?** (T14 raised its priority: on T13's
+  level scale GalactoseA6 sits at 1.5641, 5.2x the induction cut and second only to the
+  60-minute salt arm, with no osmotic or solvent challenge at all. A mutation reaches a level
+  that no challenge but salt reaches, which makes this the largest unexplained effect in the
+  project.) The RNA-seq says it happened and
   (since 2026-12-21) says where: two divergent promoters inside the 326 bp gap, measured by
   strand, with the same architecture at K2's 274 bp gap. It cannot say why, and no structural
   evidence is reachable from these BAMs (bowtie2 ran end-to-end, so there are no soft clips).

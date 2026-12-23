@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.01 seconds.
+
+Fitting dispersions...
+... done in 2.31 seconds.
+
+Fitting dispersion trend curve...
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:807: UserWarning: The dispersion trend curve fitting did not converge. Switching to a mean-based dispersion trend.
+  self._fit_parametric_dispersion_trend(vst)
+... done in 0.08 seconds.
+
+Fitting MAP dispersions...
+... done in 3.29 seconds.
+
+Fitting LFCs...
+... done in 1.83 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.65 seconds.
+
+Log2 fold change & Wald test p-value: group NF_M9_glucose vs M9_glucose
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   464.454174        0.195298  0.197292  0.989890  0.322228  0.534265
+PP_RS00010   580.135519        0.298511  0.218879  1.363818  0.172625  0.355814
+PP_RS00015   691.746726        0.065881  0.194877  0.338065  0.735314  0.851860
+PP_RS00020  1261.915320        0.239804  0.192185  1.247777  0.212113  0.409714
+PP_RS00025   201.640966       -0.422368  0.182174 -2.318489  0.020423  0.072880
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  2937.371900        0.301981  0.246776  1.223705  0.221064  0.419882
+PP_RS28230  2558.904298        0.285241  0.226861  1.257336  0.208632  0.404774
+PP_RS28235  3160.398234        0.229205  0.222522  1.030029  0.302996  0.511915
+PP_RS28240  1483.913387        0.379874  0.179252  2.119214  0.034072  0.107847
+PP_RS28245   462.214257        0.496753  0.206290  2.408037  0.016039  0.060282
+
+[5707 rows x 6 columns]
+[deseq2:swap_NFvsGLC] design ~group; NF_M9_glucose_vs_M9_glucose; genes tested 5707 of 5719; padj<0.05: 1293; size factors {'SRX32368478': 1.4089, 'SRX32368479': 0.771, 'SRX32368486': 0.5104, 'SRX32368487': 1.2918, 'SRX32368480': 1.8373, 'SRX32368481': 2.2296, 'SRX32368482': 1.035, 'SRX32368483': 0.994, 'SRX32368484': 0.8673, 'SRX32368485': 1.6367, 'SRX32368488': 0.6095, 'SRX32368489': 0.7286, 'SRX32368490': 0.967, 'SRX32368491': 1.0183, 'SRX32368492': 0.4795, 'SRX32368493': 0.8857, 'SRX32368494': 0.748, 'SRX32368495': 1.5974, 'SRX32368496': 0.4094, 'SRX32368497': 1.2747, 'SRX32368498': 1.1249, 'SRX32368499': 1.8773}
+[deseq2:swap_NFvsGLC] wrote results/solvent/de/de_swap_NFvsGLC.tsv
