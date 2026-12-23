@@ -179,6 +179,20 @@ Every subunit correlates on its own (rho 0.52 to 0.79) and the operon median is 
 
 A caution on that ranking: about 5,480 genes were scored, so roughly 55 sit above any 99th percentile by chance. A single high gene means nothing. This one is worth reporting because its six members agree and because they form one annotated operon, not because it cleared a null.
 
+**It reaches K3 unit B and nothing else.** The same ranking applied to every T6SS cluster separates them cleanly, and K1 is the internal negative control - if this were just 'T6SS genes drift together under stress', the functional system would show it too:
+
+| cluster   |   n_genes |   median_rho |   max_rho |
+|:----------|----------:|-------------:|----------:|
+| K3 unit B |        13 |        0.406 |     0.807 |
+| K3 unit A |         3 |        0.292 |     0.346 |
+| K2 unit B |         9 |        0.241 |     0.429 |
+| K2 unit A |         3 |        0.218 |     0.301 |
+| K1        |        22 |        0.07  |     0.309 |
+
+Against a genome-wide |rho| 99th percentile of 0.495, five of K3 unit B's thirteen genes clear it and no gene of K3 unit A, K2 or K1 does. K1 sits at a median of about 0.07, which is nothing.
+
+Inside unit B there is also a gradient. The unit is transcribed from the gap, so PP_2624 is promoter-proximal and PP_2610 distal, and the correlation falls away with distance: Spearman -0.615, p = 0.025 over 13 genes, from +0.81 at tssB3 to about +0.21 at the far end. That is the shape expected if the signal enters at that promoter, and it is not the shape of a genome-wide artefact.
+
 **And the amplitude is small.** The earlier wording here, that the promoter 'rises and falls with' cation/proton homeostasis, overstated what is in the data. Across these contrasts the antiporter's median log2FC runs only -0.87 to +0.81 and stays within +/-0.5 in 16 of 19, while tssB3 swings -1.83 to +5.99. Even in the 60-minute salt arm it moves +0.339 log2 (1.26x), with two of six subunits significant and PP_2225 going the other way. The operon is one of the *stabler* gene sets in the genome. So the honest statement is about rank, not amplitude: among all genes, the small movements of this operon follow the large movements of tssB3 more closely than any other operon's do. That is a lead worth testing, not a measured response.
 
 ### Does A6 use that route? The data cannot say

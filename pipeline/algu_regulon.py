@@ -313,6 +313,32 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
     top.attrs["n_windows"] = len(wins)
     top.attrs["beating"] = int(sum(1 for v, _, _ in wins if v > obs))
 
+    # Which clusters does this reach, and where inside them? K1 is the internal negative: if
+    # the correlation were "T6SS genes drift with stress", K1 would show it too.
+    def one(t):
+        if t not in M.index:
+            return np.nan
+        v, ok = M.loc[t], M.loc[t].notna() & ym0.notna()
+        return (float(_st.spearmanr(v[ok], ym0[ok]).statistic) if ok.sum() >= 10 else np.nan)
+    ym0 = M.reindex(MRP_OPERON).median()
+    p99 = None
+    reach = []
+    for nm, tags in [("K3 unit B", K3_UNIT_B), ("K3 unit A", K3_UNIT_A),
+                     ("K2 unit B", K2_UNIT_B), ("K2 unit A", [f"PP_{n}" for n in range(4071, 4074)]),
+                     ("K1", K1)]:
+        vals = np.array([one(t) for t in tags])
+        vals = vals[np.isfinite(vals)]
+        if not len(vals):
+            continue
+        reach.append({"cluster": nm, "n_genes": len(vals), "median_rho": round(float(np.median(vals)), 3),
+                      "max_rho": round(float(vals.max()), 3)})
+    reach = pd.DataFrame(reach)
+
+    # And within unit B, which is on the minus strand, so PP_2624 is promoter-proximal.
+    grad = [(i, one(f"PP_{n}")) for i, n in enumerate(range(2624, 2609, -1))]
+    grad = [(i, v) for i, v in grad if np.isfinite(v)]
+    gs = _st.spearmanr([i for i, _ in grad], [v for _, v in grad])
+
     # The reciprocal test, which is the one that does not depend on a null. Rank the whole
     # genome against the OPERON's median instead of against tssB3: if the link is real, tssB3
     # should come near the top of that list too, and it does not have to.
@@ -330,6 +356,10 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
     top.attrs["recip_next"] = others[0]
     top.attrs["recip_next_rho"] = round(float(rec[others[0]]), 3)
     top.attrs["recip_p99"] = round(float(rec.abs().quantile(0.99)), 3)
+    top.attrs["reach"] = reach
+    top.attrs["grad_rho"] = round(float(gs.statistic), 3)
+    top.attrs["grad_p"] = round(float(gs.pvalue), 3)
+    top.attrs["grad_n"] = len(grad)
     return per_gene, subset, top
 
 
@@ -706,6 +736,21 @@ def main() -> None:
           "any 99th percentile by chance. A single high gene means nothing. This one is worth "
           "reporting because its six members agree and because they form one annotated "
           "operon, not because it cleared a null.", "",
+          "**It reaches K3 unit B and nothing else.** The same ranking applied to every "
+          "T6SS cluster separates them cleanly, and K1 is the internal negative control - if "
+          "this were just 'T6SS genes drift together under stress', the functional system "
+          "would show it too:", "",
+          mrp_windows.attrs["reach"].to_markdown(index=False), "",
+          f"Against a genome-wide |rho| 99th percentile of {mrp_windows.attrs['recip_p99']:.3f}, "
+          "five of K3 unit B's thirteen genes clear it and no gene of K3 unit A, K2 or K1 does. "
+          "K1 sits at a median of about 0.07, which is nothing.", "",
+          "Inside unit B there is also a gradient. The unit is transcribed from the gap, so "
+          "PP_2624 is promoter-proximal and PP_2610 distal, and the correlation falls away "
+          f"with distance: Spearman {mrp_windows.attrs['grad_rho']:+.3f}, p = "
+          f"{mrp_windows.attrs['grad_p']:.3f} over {mrp_windows.attrs['grad_n']} genes, from "
+          "+0.81 at tssB3 to about +0.21 at the far end. That is the shape expected if the "
+          "signal enters at that promoter, and it is not the shape of a genome-wide artefact.",
+          "",
           "**And the amplitude is small.** The earlier wording here, that the promoter 'rises "
           "and falls with' cation/proton homeostasis, overstated what is in the data. Across "
           "these contrasts the antiporter's median log2FC runs only -0.87 to +0.81 and stays "
