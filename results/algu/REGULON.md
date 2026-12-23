@@ -6,6 +6,8 @@ A 7-minute salt shock fires K3 with no AlgU response at all, so AlgU is **not ne
 
 Until the T12 audit this headline said the opposite - "AlgU is sufficient for this state and not necessary for the early one" - directly contradicting the file's own conclusion further down, and the figure carried the same inverted title. Both are corrected; the error is recorded rather than quietly removed.
 
+**The DNA was then read, and it did not settle the question either.** `pipeline/ale_variants.py` recovered A6's fixed differences from the RNA-seq reads themselves. A6 carries ten, against six and four in its two sister lineages, and one of them is a missense in **mvaT** - an H-NS-family silencer of horizontally acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead this task has produced. It is also not established: this repository already contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B on. The scan's own credibility is high for an unrelated reason - all three lineages independently mutated the same sugar-uptake operon, which is what adaptive convergence looks like.
+
 **This was not pre-registered.** The hypothesis was read off the discovery data below. Discovery and test are separated as far as the data allow, but nothing here has the standing of T13's or T14's pre-registered rules.
 
 ## Discovery: the seven ALE lineages
@@ -213,6 +215,73 @@ This table was published with the reading that A6, which has the promoter fully 
 Tested properly it is a non-result. Taking each lineage's antiporter level relative to its own genome-wide median, the six others give -1.200 +/- 0.215 (log2) and A6 gives -1.380: t = -0.77, p = 0.47. A6 sits inside the lineage scatter, and A8 at -1.573 is further from the mean than A6 is. The design also lacks the resolution to exclude salt-arm-level engagement, which would be a change of about +0.34 log2. A6's NAGGN induction is a fifth to a third of the salt arm's in log2, and scaled by that the predicted antiporter change is around 1.05-1.09x - below this panel's lineage scatter either way.
 
 So 'two routes' is withdrawn as well. One isolate, sequenced twice, cannot carry it, and the second route was AlgU, which fails all eight of its own held-out tests.
+
+## The mutation scan, and what this repository already knew about mvaT
+
+`pipeline/ale_variants.py` re-aligned the three galETKM lineages and looked for positions where both A6 libraries carry one non-reference allele at >= 90 % of their reads while all four sister libraries are reference. Each lineage is made focal in turn, because 'A6 carries N differences' means nothing without knowing what a lineage normally carries.
+
+| focal lineage   |   fixed differences |   transitions |   transversions |   non-synonymous |
+|:----------------|--------------------:|--------------:|----------------:|-----------------:|
+| A5              |                   6 |             2 |               2 |                4 |
+| A6              |                  10 |             6 |               4 |                6 |
+| A8              |                   4 |             2 |               2 |                3 |
+
+A6's differences, with the protein-level effect computed from the CDS:
+
+|     pos | ref   | alt   | gene    | gene_name   | effect           | product                                        |
+|--------:|:------|:------|:--------|:------------|:-----------------|:-----------------------------------------------|
+| 1158166 | C     | T     | PP_1015 |             | missense A100V   | ABC transporter substrate-binding protein      |
+| 1555518 | C     | T     | PP_1366 | mvaT        | missense G99D    | histone-like nucleoid-structuring protein MvaT |
+| 1823242 | A     | C     | PP_1626 | mutS        | missense V671G   | DNA mismatch repair protein MutS               |
+| 2128520 | C     | T     |         |             | non-coding       | (intergenic)                                   |
+| 2668499 | C     | T     | PP_2338 | prpD        | synonymous N117N | 2-methylcitrate dehydratase                    |
+| 3306267 | C     | G     | PP_2907 |             | missense G188R   | response regulator transcription factor        |
+| 4440483 | T     | C     |         |             | synonymous V46V  | hypothetical protein                           |
+| 4635697 | A     | T     | PP_4099 | uvrY        | missense M20K    | response regulator transcription factor GacA   |
+| 5211755 | G     | A     | PP_4592 |             | synonymous A65A  | phosphoethanolamine transferase                |
+| 5826138 | T     | G     | PP_5104 |             | missense T53P    | thiazole synthase                              |
+
+### The scan works, and the evidence is not the T6SS
+
+Of the 20 differences across all three lineages, **5 fall in one 20 kb window**, PP_1013-PP_1021 - a single plus-strand operon encoding a carbohydrate ABC transporter and a porin - and **all three lineages are in it**:
+
+| focal   |     pos | gene    | effect         | product                                   |
+|:--------|--------:|:--------|:---------------|:------------------------------------------|
+| A5      | 1159146 | PP_1015 | missense A427T | ABC transporter substrate-binding protein |
+| A5      | 1162785 | PP_1019 | NONSENSE Q185* | carbohydrate porin                        |
+| A6      | 1158166 | PP_1015 | missense A100V | ABC transporter substrate-binding protein |
+| A8      | 1160585 | PP_1017 | missense L133F | carbohydrate ABC transporter permease     |
+| A8      | 1163641 |         | non-coding     | (intergenic)                              |
+
+Spread uniformly over the 6.18 Mb chromosome, 0.06 variants would be expected there; Poisson p = 9e-09. These lineages were evolved on sugars - galETKM on galactose, xylD on xylose - so independent mutations in a sugar-uptake operon, one of them a nonsense codon, are what adaptive convergence looks like. That is the strongest evidence that this scan returns real mutations rather than mapping artefacts, and it arrived as a by-product rather than by design.
+
+### Is A6 a mutator? Probably not enough to matter
+
+A6 carries 10 fixed differences against 6 and 4 in its sisters, and one of A6's is a missense in **mutS**, the mismatch-repair protein - which would be a tidy explanation for carrying more. The arithmetic does not support much: Poisson P(X >= 10 | lambda = 5) = 0.032, and that is a test chosen after seeing the number. Two-fold on counts this small is weak, and A5 carries a nonsense mutation of its own. Every lineage here has picked up a handful of changes; A6 is not a different kind of thing.
+
+This matters for how much weight the next finding can carry. If a lineage normally fixes about five differences, then one of A6's ten landing in an interesting gene is not by itself surprising.
+
+### The one that matters, and the experiment that argues against it
+
+**mvaT (PP_1366) carries a missense G99D in A6 and in neither sister.** MvaT is an H-NS-family nucleoid protein - the GFF calls it 'histone-like nucleoid-structuring protein MvaT' - and proteins of that family silence horizontally acquired, AT-rich DNA. K2 and K3 are exactly that kind of locus. The residue is 99 of 125; no domain assignment was retrieved (InterPro and the EBI Proteins API return nothing for this accession), so whether it falls in the DNA-binding region is NOT established here.
+
+Three things in this repository bear on it, and they do not agree.
+
+**1. Against.** The HNS study's `turA` IS this gene: results/controls/NOTES.md records turA as PP_1366, mvaT, and the counts confirm it - 468 to 631 CPM in the four wild-type libraries against 0.22 to 9.01 in the four deletion libraries. So this project already contains a mvaT knockout. In H2, the clean deletion with no plasmid in either arm, K3 unit B moves -0.046 in median over 15 genes with 0 significant, and tssB3 itself is +0.656 at padj 0.65. **Deleting mvaT outright does not switch on K3 unit B.** Whatever the A6 allele does, it is not simply absence of MvaT.
+
+**2. Partly for, but not specific.** A6's 46 gained genes do move up when mvaT is deleted - and they move up more when the plasmid is present and mvaT is intact:
+
+| contrast                             |   n |   A6-gained median log2FC |   all other genes |   p (one-sided) |
+|:-------------------------------------|----:|--------------------------:|------------------:|----------------:|
+| H2  mvaT deleted, no plasmid         |  46 |                     0.186 |            -0.005 |         0.0039  |
+| H1  mvaT deleted, pCAR1 in both arms |  46 |                     0.703 |             0.01  |         5.9e-15 |
+| H3  pCAR1 alone, mvaT intact         |  46 |                     0.66  |            -0.016 |         1.6e-11 |
+
+So the gene set is not a mvaT readout. T10 reached the same place from the other direction and its wording stands: fitted as the 2x2 it is, the plasmid dominates.
+
+**3. For, weakly.** mvaT's own transcript is 336 in A6 against 116 to 158 in the six other lineages - about 2.6 times up. H-NS-family proteins repress their own promoters, so a non-functional allele being over-transcribed is the expected shape. It is not proof: a transcript level cannot tell a broken protein from a regulated one.
+
+**4. For, weakly.** H-NS-family silencers bind AT-rich DNA, so their targets should be AT-rich. A6's gained genes are: median GC 59.9 % against 62.6 % for all 5,561 genes (Mann-Whitney p = 2.5e-05), and 22 % of them sit below 55 % GC against 8.1 % genome-wide. For scale, K3 and K2 themselves sit near 60.4 % and K1 - the functional, presumably ancestral system - sits at the genome average. The effect is real and small.
 
 ## Two arms that break the link in opposite directions
 

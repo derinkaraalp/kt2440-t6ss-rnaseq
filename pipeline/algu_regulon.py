@@ -366,6 +366,162 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
 # ---------------- main
 
 
+MVAT = "PP_1366"          # = turA in the HNS study; the GFF calls it mvaT
+A6_NAME = "galETKM_A6"
+
+
+def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.DataFrame) -> list:
+    """Read pipeline/ale_variants.py's output and test the obvious story against this repo.
+
+    The scan found a missense in mvaT. This repository already contains a mvaT KNOCKOUT -
+    results/controls/NOTES.md records that the HNS study's turA is PP_1366, mvaT - so the
+    hypothesis can be checked rather than told. Everything here is computed, because a
+    coincidence this convenient is exactly the kind a write-up smooths over."""
+    f = OUT / "ale_variants.tsv"
+    if not f.exists() or f.stat().st_size < 100:
+        return []
+    v = pd.read_csv(f, sep="\t")
+    for c in ("gene", "gene_name", "product", "effect"):
+        if c in v.columns:
+            v[c] = v[c].fillna("").replace("nan", "")
+    md = ["## The mutation scan, and what this repository already knew about mvaT", "",
+          "`pipeline/ale_variants.py` re-aligned the three galETKM lineages and looked for "
+          "positions where both A6 libraries carry one non-reference allele at >= 90 % of "
+          "their reads while all four sister libraries are reference. Each lineage is made "
+          "focal in turn, because 'A6 carries N differences' means nothing without knowing "
+          "what a lineage normally carries.", ""]
+    cnt = v.groupby("focal").size().to_dict()
+    ti = {"AG", "GA", "CT", "TC"}
+    rows = []
+    for fo in sorted(cnt):
+        sub = v[v["focal"] == fo]
+        sm = sub[sub["ref"].isin(list("ACGT")) & sub["alt"].isin(list("ACGT"))]
+        t = int(sm.apply(lambda r: (r["ref"] + r["alt"]) in ti, axis=1).sum())
+        rows.append({"focal lineage": fo, "fixed differences": len(sub),
+                     "transitions": t, "transversions": len(sm) - t,
+                     "non-synonymous": int(sub["effect"].astype(str).str.startswith(
+                         ("missense", "NONSENSE")).sum())})
+    md += [pd.DataFrame(rows).to_markdown(index=False), ""]
+    md += ["A6's differences, with the protein-level effect computed from the CDS:", "",
+           v[v["focal"] == "A6"][["pos", "ref", "alt", "gene", "gene_name", "effect",
+                                  "product"]].to_markdown(index=False), ""]
+
+    # The control nobody designed: do the lineages converge on the same locus? If the scan
+    # were returning noise it would be scattered, and it is not.
+    w = v[(v["pos"] > 1_150_000) & (v["pos"] < 1_170_000)]
+    exp = len(v) * 20_000 / 6_181_873
+    md += ["### The scan works, and the evidence is not the T6SS", "",
+           f"Of the {len(v)} differences across all three lineages, **{len(w)} fall in one "
+           "20 kb window**, PP_1013-PP_1021 - a single plus-strand operon encoding a "
+           "carbohydrate ABC transporter and a porin - and **all three lineages are in it**:",
+           "", w[["focal", "pos", "gene", "effect", "product"]].to_markdown(index=False), "",
+           f"Spread uniformly over the 6.18 Mb chromosome, {exp:.2f} variants would be "
+           f"expected there; Poisson p = {_st.poisson.sf(len(w) - 1, exp):.0e}. These lineages "
+           "were evolved on sugars - galETKM on galactose, xylD on xylose - so independent "
+           "mutations in a sugar-uptake operon, one of them a nonsense codon, are what "
+           "adaptive convergence looks like. That is the strongest evidence that this scan "
+           "returns real mutations rather than mapping artefacts, and it arrived as a "
+           "by-product rather than by design.", ""]
+    n6 = int((v["focal"] == "A6").sum())
+    sis = [int((v["focal"] == x).sum()) for x in ("A5", "A8")]
+    lam = float(np.mean(sis))
+    md += ["### Is A6 a mutator? Probably not enough to matter", "",
+           f"A6 carries {n6} fixed differences against {sis[0]} and {sis[1]} in its sisters, "
+           "and one of A6's is a missense in **mutS**, the mismatch-repair protein - which "
+           "would be a tidy explanation for carrying more. The arithmetic does not support "
+           f"much: Poisson P(X >= {n6} | lambda = {lam:.0f}) = "
+           f"{_st.poisson.sf(n6 - 1, lam):.3f}, and that is a test chosen after seeing the "
+           "number. Two-fold on counts this small is weak, and A5 carries a nonsense mutation "
+           "of its own. Every lineage here has picked up a handful of changes; A6 is not a "
+           "different kind of thing.", "",
+           "This matters for how much weight the next finding can carry. If a lineage "
+           "normally fixes about five differences, then one of A6's ten landing in an "
+           "interesting gene is not by itself surprising.", ""]
+
+    mv = v[(v["focal"] == "A6") & (v["gene"] == MVAT)]
+    if len(mv):
+        eff = str(mv["effect"].iloc[0])
+        md += [f"### The one that matters, and the experiment that argues against it", "",
+               f"**mvaT (PP_1366) carries a {eff} in A6 and in neither sister.** MvaT is an "
+               "H-NS-family nucleoid protein - the GFF calls it "
+               "'histone-like nucleoid-structuring protein MvaT' - and proteins of that family "
+               "silence horizontally acquired, AT-rich DNA. K2 and K3 are exactly that kind of "
+               "locus. The residue is 99 of 125; no domain assignment was retrieved (InterPro "
+               "and the EBI Proteins API return nothing for this accession), so whether it "
+               "falls in the DNA-binding region is NOT established here.", "",
+               "Three things in this repository bear on it, and they do not agree.", ""]
+        # 1. the knockout
+        h2 = pd.read_csv("results/controls/de/de_H2_s0.tsv", sep="\t")
+        h2["old"] = h2["old_locus_tag"].astype(str)
+        ub = h2[h2["old"].isin(K3_UNIT_B)].dropna(subset=["log2FoldChange"])
+        t3 = h2[h2["old"] == K3_B]
+        md += ["**1. Against.** The HNS study's `turA` IS this gene: "
+               "results/controls/NOTES.md records turA as PP_1366, mvaT, and the counts "
+               "confirm it - 468 to 631 CPM in the four wild-type libraries against 0.22 to "
+               "9.01 in the four deletion libraries. So this project already contains a mvaT "
+               "knockout. In H2, the clean deletion with no plasmid in either arm, K3 unit B "
+               f"moves {ub['log2FoldChange'].median():+.3f} in median over "
+               f"{len(ub)} genes with {int((ub['padj'] < 0.05).sum())} significant, and tssB3 "
+               f"itself is {float(t3['log2FoldChange'].iloc[0]):+.3f} at padj "
+               f"{float(t3['padj'].iloc[0]):.2f}. **Deleting mvaT outright does not switch on "
+               "K3 unit B.** Whatever the A6 allele does, it is not simply absence of MvaT.",
+               ""]
+        # 2. the gene set, in all three HNS contrasts
+        rows = []
+        for lab, fh in [("H2  mvaT deleted, no plasmid", "H2"),
+                        ("H1  mvaT deleted, pCAR1 in both arms", "H1"),
+                        ("H3  pCAR1 alone, mvaT intact", "H3")]:
+            d2 = pd.read_csv(f"results/controls/de/de_{fh}_s0.tsv", sep="\t")
+            d2["old"] = d2["old_locus_tag"].astype(str)
+            d2 = d2.dropna(subset=["log2FoldChange"])
+            g_ = d2[d2["old"].isin(gain_tags)]["log2FoldChange"]
+            o_ = d2[~d2["old"].isin(gain_tags)]["log2FoldChange"]
+            u = _st.mannwhitneyu(g_, o_, alternative="greater")
+            rows.append({"contrast": lab, "n": len(g_),
+                         "A6-gained median log2FC": round(float(g_.median()), 3),
+                         "all other genes": round(float(o_.median()), 3),
+                         "p (one-sided)": f"{u.pvalue:.2g}"})
+        md += ["**2. Partly for, but not specific.** A6's 46 gained genes do move up when "
+               "mvaT is deleted - and they move up more when the plasmid is present and mvaT "
+               "is intact:", "", pd.DataFrame(rows).to_markdown(index=False), "",
+               "So the gene set is not a mvaT readout. T10 reached the same place from the "
+               "other direction and its wording stands: fitted as the 2x2 it is, the plasmid "
+               "dominates.", ""]
+        # 3. mvaT's own level, and the AT-richness of the gained set
+        lv = per.loc[MVAT]
+        md += ["**3. For, weakly.** mvaT's own transcript is "
+               f"{lv[A6_NAME]:.0f} in A6 against {lv[others].min():.0f} to "
+               f"{lv[others].max():.0f} in the six other lineages - about "
+               f"{lv[A6_NAME] / lv[others].median():.1f} times up. H-NS-family proteins "
+               "repress their own promoters, so a non-functional allele being over-"
+               "transcribed is the expected shape. It is not proof: a transcript level cannot "
+               "tell a broken protein from a regulated one.", ""]
+    # the AT-richness test, which is what an H-NS-family target set should look like
+    try:
+        import pysam as _ps
+        fa = _ps.FastaFile("data/reference/genome.fna")
+        def _gc(t):
+            if t not in ann.index:
+                return np.nan
+            r = ann.loc[t]
+            x = fa.fetch("NC_002947.4", int(r["start"]) - 1, int(r["end"])).upper()
+            return (x.count("G") + x.count("C")) / max(len(x), 1)
+        allgc = pd.Series({t: _gc(t) for t in ann.index}).dropna()
+        gg = allgc.reindex([t for t in gain_tags if t in allgc.index]).dropna()
+        u = _st.mannwhitneyu(gg, allgc, alternative="less")
+        md += ["**4. For, weakly.** H-NS-family silencers bind AT-rich DNA, so their targets "
+               "should be AT-rich. A6's gained genes are: median GC "
+               f"{100 * gg.median():.1f} % against {100 * allgc.median():.1f} % for all "
+               f"{len(allgc):,} genes (Mann-Whitney p = {u.pvalue:.1e}), and "
+               f"{100 * (gg < 0.55).mean():.0f} % of them sit below 55 % GC against "
+               f"{100 * (allgc < 0.55).mean():.1f} % genome-wide. For scale, K3 and K2 "
+               "themselves sit near 60.4 % and K1 - the functional, presumably ancestral "
+               "system - sits at the genome average. The effect is real and small.", ""]
+    except Exception as exc:                                   # pragma: no cover
+        md += [f"_(AT-richness test not run: {exc})_", ""]
+    return md, v
+
+
 def _ordinal(n: int) -> str:
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
@@ -500,6 +656,13 @@ def main() -> None:
     a6_mrp.index.name = "old_locus_tag"
     a6_mrp.to_csv(OUT / "a6_antiporter.tsv", sep="\t")
 
+    # ---------- the mutation scan, if pipeline/ale_variants.py has been run
+    try:
+        var_md, _vt = variant_section(per, others, list(gain.index), ann)
+    except Exception as exc:                                   # pragma: no cover
+        print(f"[T12] variant section skipped: {exc}")
+        var_md = []
+
     # ---------- the double dissociation, which is what actually settles the question
     # Two independent experiments break the link in opposite directions, and between them they
     # say AlgU is neither necessary nor sufficient for the K2/K3 switch.
@@ -619,6 +782,16 @@ def main() -> None:
           "state and not necessary for the early one\" - directly contradicting the file's own "
           "conclusion further down, and the figure carried the same inverted title. Both are "
           "corrected; the error is recorded rather than quietly removed.", "",
+          "**The DNA was then read, and it did not settle the question either.** "
+          "`pipeline/ale_variants.py` recovered A6's fixed differences from the RNA-seq reads "
+          "themselves. A6 carries ten, against six and four in its two sister lineages, and "
+          "one of them is a missense in **mvaT** - an H-NS-family silencer of horizontally "
+          "acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead "
+          "this task has produced. It is also not established: this repository already "
+          "contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B "
+          "on. The scan's own credibility is high for an unrelated reason - all three "
+          "lineages independently mutated the same sugar-uptake operon, which is what "
+          "adaptive convergence looks like.", "",
           "**This was not pre-registered.** The hypothesis was read off the discovery data "
           "below. Discovery and test are separated as far as the data allow, but nothing here "
           "has the standing of T13's or T14's pre-registered rules.", "",
@@ -793,6 +966,7 @@ def main() -> None:
           "So 'two routes' is withdrawn as well. One isolate, sequenced twice, cannot carry "
           "it, and the second route was AlgU, which fails all eight of its own held-out "
           "tests.", "",
+          *var_md,
           "## Two arms that break the link in opposite directions", "",
           "The first version of this section called these a *double dissociation*. That label "
           "is withdrawn: a dissociation is a manipulation, and AlgU is never manipulated here. "

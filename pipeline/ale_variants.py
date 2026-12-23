@@ -47,19 +47,26 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pandas as pd  # noqa: E402
+import pysam  # noqa: E402
 
 OUT = Path("results/algu")
 REF = Path("data/reference/genome.fna")
 GFF = Path("data/reference/annotation.gff")
 BAM = Path("data/bam/ALE")
 
-CASE = {"SRX8894565": "A6_rep1", "SRX8894566": "A6_rep2"}
-CTRL = {"SRX8894563": "A5_rep1", "SRX8894564": "A5_rep2",
-        "SRX8894567": "A8_rep1", "SRX8894568": "A8_rep2"}
+LINEAGE = {"A5": ["SRX8894563", "SRX8894564"],
+           "A6": ["SRX8894565", "SRX8894566"],
+           "A8": ["SRX8894567", "SRX8894568"]}
+# Every lineage is made focal in turn, in ONE pileup pass. Without that control, "A6 carries
+# 10 fixed differences" means nothing: it could be what any lineage carries after the same
+# number of generations. It is also the test of the mutS hit - a mismatch-repair lesion should
+# show as A6 carrying conspicuously more than its sisters.
+FOCAL = ["A6", "A5", "A8"]
 
 MIN_DEPTH = 10          # per library, on both sides
 MIN_ALT_FRAC = 0.90     # clonal: a fixed mutation is ~all the reads
 MIN_REF_FRAC = 0.95     # and the controls should be ~all reference
+CHROM = "NC_002947.4"
 MAX_CTRL_ALT = 0.05     # ...AND must not themselves carry the allele; see below
 MAPQ = 10               # drops the hcp2/hcp3-style multi-mappers CLAUDE.md warns about
 BASEQ = 20
@@ -120,17 +127,70 @@ def parse_bases(col: str, ref: str) -> Counter:
     return out
 
 
+_B = "TCAG"
+_AA = ("FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG")
+CODON = {a + b + c: _AA[i] for i, (a, b, c) in enumerate(
+    (a, b, c) for a in _B for b in _B for c in _B)}
+
+
+def _rc(x: str) -> str:
+    return x.translate(str.maketrans("ACGT", "TGCA"))[::-1]
+
+
+def cds_features() -> list:
+    out = []
+    for ln in GFF.read_text().splitlines():
+        if ln.startswith("#"):
+            continue
+        f = ln.split("\t")
+        if len(f) < 9 or f[2] != "CDS":
+            continue
+        a = dict(re.findall(r"(\w+)=([^;]*)", f[8]))
+        out.append((int(f[3]), int(f[4]), f[6], a.get("old_locus_tag", "") or
+                    a.get("locus_tag", "")))
+    return out
+
+
+def consequence(pos: int, ref: str, alt: str, cds: list, fa) -> tuple:
+    """Protein-level effect of a substitution. Returns (effect, codon_change, aa_position).
+
+    A silencer that keeps its sequence and a silencer with a charge change in its DNA-binding
+    region are different findings, so the codon is computed rather than left to the reader."""
+    if len(alt) != 1 or alt not in "ACGT":
+        return ("indel or complex - not translated", "", 0)
+    hit = [c for c in cds if c[0] <= pos <= c[1]]
+    if not hit:
+        return ("non-coding", "", 0)
+    s_, e_, st_, _ = hit[0]
+    seq = fa.fetch(CHROM, s_ - 1, e_).upper()
+    if st_ == "+":
+        off, nt = pos - s_, alt
+    else:
+        off, nt, seq = e_ - pos, _rc(alt), _rc(seq)
+    ci, cp = divmod(off, 3)
+    codon = seq[ci * 3:ci * 3 + 3]
+    if len(codon) < 3:
+        return ("past the end of the CDS", "", 0)
+    mut = codon[:cp] + nt + codon[cp + 1:]
+    a_r, a_a = CODON.get(codon, "?"), CODON.get(mut, "?")
+    kind = ("synonymous" if a_r == a_a else
+            "NONSENSE" if a_a == "*" else
+            "start/stop lost" if a_r == "*" else "missense")
+    return (f"{kind} {a_r}{ci + 1}{a_a}", f"{codon}>{mut}", ci + 1)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    have = {s: BAM / f"{s}.bam" for s in list(CASE) + list(CTRL)}
+    have = {s: BAM / f"{s}.bam" for xs in LINEAGE.values() for s in xs}
     missing = [s for s, p in have.items() if not p.exists()]
     if missing:
         print(f"[T12] missing BAMs, cannot scan: {missing}")
         print("      run: bash pipeline/run_sample.sh <SRX> results/ALE")
         return
-    order = list(CASE) + list(CTRL)
-    labels = [CASE.get(s) or CTRL[s] for s in order]
-    n_case = len(CASE)
+    order = [x for ln in ("A6", "A5", "A8") for x in LINEAGE[ln]]
+    labels = [f"{ln}_rep{i + 1}" for ln in ("A6", "A5", "A8")
+              for i in range(len(LINEAGE[ln]))]
+    idx = {ln: [order.index(x) for x in xs] for ln, xs in LINEAGE.items()}
 
     cmd = ["samtools", "mpileup", "-f", str(REF), "-q", str(MAPQ), "-Q", str(BASEQ),
            "-d", "2000", "--no-output-ends", *[str(have[s]) for s in order]]
@@ -148,39 +208,34 @@ def main() -> None:
                 continue
             scanned += 1          # positions USABLE in every library, not lines read
             cols = [parse_bases(f[4 + 3 * i], ref) for i in range(len(order))]
-            # the case libraries must agree on one non-reference allele, near-fixed
-            alts = []
-            for c, d in zip(cols[:n_case], depths[:n_case]):
-                non = [(k, v) for k, v in c.items() if k != ref]
-                if not non:
-                    break
-                k, v = max(non, key=lambda kv: kv[1])
-                if v / d < MIN_ALT_FRAC:
-                    break
-                alts.append(k)
-            if len(alts) < n_case or len(set(alts)) != 1:
-                continue
-            alt = alts[0]
-            # Two control conditions, not one. Requiring only a high reference fraction is
-            # wrong for insertions: mpileup writes an inserted base as ".+1C", so the read is
-            # counted as reference AND as carrying the insertion, and a +1C present in every
-            # library keeps ref_frac at ~1.0 while passing the case test as well. Verified on
-            # this pipeline's own BAMs: at NC_002947.4:307,865 six wild-type GSE322955
-            # libraries all show ref_frac 1.000 with "indel+C" at 0.92-0.96, which the
-            # reference-fraction test alone reports as a fixed case-specific difference.
-            if any(c.get(ref, 0) / d < MIN_REF_FRAC for c, d in
-                   zip(cols[n_case:], depths[n_case:])):
-                continue
-            if any(c.get(alt, 0) / d > MAX_CTRL_ALT for c, d in
-                   zip(cols[n_case:], depths[n_case:])):
-                continue
-            hits.append(dict(chrom=chrom, pos=pos, ref=ref, alt=alt,
-                             **{f"{lab}_depth": d for lab, d in zip(labels, depths)},
-                             **{f"{lab}_alt": c.get(alt, 0) for lab, c in zip(labels, cols)}))
+            for focal in FOCAL:
+                ci, oi = idx[focal], [j for ln2, xs in idx.items() if ln2 != focal for j in xs]
+                # the focal libraries must agree on one non-reference allele, near-fixed
+                alts = []
+                for j in ci:
+                    c, d = cols[j], depths[j]
+                    non = [(k, v) for k, v in c.items() if k != ref]
+                    if not non:
+                        break
+                    k, v = max(non, key=lambda kv: kv[1])
+                    if v / d < MIN_ALT_FRAC:
+                        break
+                    alts.append(k)
+                if len(alts) < len(ci) or len(set(alts)) != 1:
+                    continue
+                alt = alts[0]
+                if any(cols[j].get(ref, 0) / depths[j] < MIN_REF_FRAC for j in oi):
+                    continue
+                if any(cols[j].get(alt, 0) / depths[j] > MAX_CTRL_ALT for j in oi):
+                    continue
+                hits.append(dict(focal=focal, chrom=chrom, pos=pos, ref=ref, alt=alt,
+                                 **{f"{lab}_depth": d for lab, d in zip(labels, depths)},
+                                 **{f"{lab}_alt": c.get(alt, 0)
+                                    for lab, c in zip(labels, cols)}))
     print(f"[T12] positions with usable depth in all {len(order)} libraries: scanned {scanned:,}")
     print(f"[T12] fixed differences, A6 against A5+A8: {len(hits)}")
 
-    g = genes()
+    g, cds, fa = genes(), cds_features(), pysam.FastaFile(str(REF))
     rows = []
     for h in hits:
         m = g[(g["start"] <= h["pos"]) & (g["end"] >= h["pos"])]
@@ -189,17 +244,22 @@ def main() -> None:
         h["gene_name"] = m["name"].iloc[0] if len(m) else ""
         h["product"] = m["product"].iloc[0][:60] if len(m) else "(intergenic)"
         h["strand"] = m["strand"].iloc[0] if len(m) else ""
+        h["effect"], h["codon"], h["aa_pos"] = consequence(
+            h["pos"], h["ref"], h["alt"], cds, fa)
         rows.append(h)
     d = pd.DataFrame(rows)
     if len(d):
-        d = d.sort_values("pos")
-        d.to_csv(OUT / "a6_variants.tsv", sep="\t", index=False)
-        cols = ["pos", "ref", "alt", "gene", "gene_name", "product"]
-        print(d[cols].to_string(index=False))
+        d = d.sort_values(["focal", "pos"])
+        d.to_csv(OUT / "ale_variants.tsv", sep="\t", index=False)
+        for f_ in FOCAL:
+            sub = d[d["focal"] == f_]
+            print(f"\n[T12] {f_} against the other two lineages: {len(sub)} fixed differences")
+            if len(sub):
+                print(sub[["pos", "ref", "alt", "gene", "gene_name", "effect",
+                           "product"]].to_string(index=False))
     else:
-        (OUT / "a6_variants.tsv").write_text(
-            "no position met the thresholds\n")
-    print(f"[T12] -> {OUT}/a6_variants.tsv")
+        (OUT / "ale_variants.tsv").write_text("no position met the thresholds\n")
+    print(f"\n[T12] -> {OUT}/ale_variants.tsv")
 
 
 if __name__ == "__main__":

@@ -271,6 +271,43 @@ changed in substance:
 
 ## Done
 
+### T12 — why does the A6 lineage switch K2 and K3 on? (2026-12-23)
+
+**Not answered, but narrowed, and one earlier claim in this file was wrong.** This entry said
+"no structural evidence is reachable from these BAMs" and "a variant is therefore a wet-lab
+question (or a request to the authors)". That was my own conclusion and it was mistaken: the
+RNA-seq reads cover the mutations themselves. `pipeline/ale_variants.py` pileups the six
+galETKM libraries and calls positions where one lineage is near-fixed for a non-reference
+allele and both others are reference. 4,014,392 positions had usable depth in all six.
+
+**The scan is credible, for a reason nobody designed.** 5 of the 20 differences across the
+three lineages fall in one 20 kb window — PP_1013-PP_1021, a carbohydrate ABC transporter and
+porin operon — and all three lineages are in it, A5 with a nonsense codon. Expected under a
+uniform spread: 0.06; Poisson p = 9e-09. Lineages evolved on sugars converging on a sugar
+uptake operon is adaptive evolution, not a mapping artefact.
+
+**The lead: mvaT (PP_1366) missense G99D in A6, in neither sister.** MvaT is an H-NS-family
+silencer of horizontally acquired AT-rich DNA; K2 and K3 are that kind of locus. Supporting it:
+A6's 46 gained genes are AT-rich (median GC 59.9 % vs 62.6 % genome-wide, p = 2.5e-05) and
+mvaT's own transcript is ~2.6x up in A6, the shape expected when autorepression is lost.
+
+**Against it, decisively enough to stop: this repository already holds a mvaT knockout.** The
+HNS study's `turA` IS PP_1366 — `results/controls/NOTES.md` says so and the counts confirm it
+(468-631 CPM in WT, 0.22-9.01 in the deletion). In H2, the clean deletion, K3 unit B moves
+-0.046 with 0 of 15 genes significant. Deleting mvaT does not switch K3 unit B on. A6's gained
+set does rise in the deletion (+0.186, p = 0.0039) but rises more with the plasmid alone and
+mvaT intact (+0.660, p = 1.6e-11), so it is not a mvaT readout.
+
+**mutS V671G is a second lead and weak.** A6 carries 10 differences against 6 and 4; Poisson
+P(X>=10 | 5) = 0.032, a test chosen after seeing the number. Every lineage fixes a handful, so
+one of A6's ten landing in an interesting gene is not by itself surprising.
+
+Also in A6: gacA/uvrY M20K and PP_2907 G188R (the response regulator that is 8.9x up in A6
+with its kinase PP_2906 10.7x up). Neither was pursued.
+
+What would settle it is a clean experiment, not more of this data: the A6 mvaT allele moved
+into a wild-type background, or vice versa. `results/algu/REGULON.md`, `ale_variants.tsv`.
+
 ### T14 — is the toluene response of unit B a solvent response? (2026-12-23)
 
 **No.** The arm mounted no solvent response at all, and neither did the salt arms, so unit B
@@ -402,20 +439,6 @@ Original task description:
   (SRX7584767, 7584769, 7584778, 7584780, ~3.6 GB) make a second, independent 2x2. The 14
   stationary-phase runs replicate the whole design. Still unstranded, so strand stays out of
   reach whatever is added.
-- **T12 — why does the A6 lineage switch K2 and K3 on?** (T14 raised its priority: on T13's
-  level scale GalactoseA6 sits at 1.5641, 5.2x the induction cut and second only to the
-  60-minute salt arm, with no osmotic or solvent challenge at all. A mutation reaches a level
-  that no challenge but salt reaches, which makes this the largest unexplained effect in the
-  project.) The RNA-seq says it happened and
-  (since 2026-12-21) says where: two divergent promoters inside the 326 bp gap, measured by
-  strand, with the same architecture at K2's 274 bp gap. It cannot say why, and no structural
-  evidence is reachable from these BAMs (bowtie2 ran end-to-end, so there are no soft clips).
-  A6 also lifts K1 and several unrelated loci, so a trans-acting regulatory change is the
-  hypothesis. The ENA query was run on 2026-12-21 and closes the cheap route: PRJNA655507 holds
-  14 runs, all RNA-Seq, and its 14 BioSamples carry no runs in any other study, so no public DNA
-  exists for these isolates. A variant is therefore a wet-lab question (or a request to the
-  authors). What is still free: search the seven lineages for operons whose expression tracks
-  K2/K3 across them, which would name candidate regulators without any new data.
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
   the suggested SeqHub regions. The sense-only unit ratio he raised is now done (see Done).
