@@ -1,0 +1,5 @@
+n_in_set	n_estimated	PP_1386 lfc	PP_1386 lower95	PP_1385 lfc	PP_1385 lower95	PP_1384 lfc	PP_1384 lower95	mean_lfc	n_members_over_cut	members_over_cut	fires	why	pair_id	arm	contrast	RND set mean_lfc	RND genes over cut	cti lfc	cfaB lfc	cls lfc	clsB lfc	ttgR lfc	tssB3 lfc
+3	3	0.1	-0.389	0.17	-0.3	0.28	-0.202	0.183	0		False	mean 0.183, 0 member(s) clear the cut	S18	mixed carbon = succinate + fructose + toluene	M9_mixed_carbon_vs_M9_glucose	-0.11	0	-0.35	-0.357	0.35	-0.076	0.051	4.438
+3	3	-0.791	-1.165	-0.701	-1.034	-0.548	-0.921	-0.68	0		False	mean -0.680, 0 member(s) clear the cut	S01	NaCl 7 min (GSE85475)	NaCl_7min_vs_WT_control_0min	-0.15	0	0.044	0.3	0.417	0.813	0.6	4.865
+3	3	-0.974	-1.352	-0.704	-1.059	-0.932	-1.332	-0.87	0		False	mean -0.870, 0 member(s) clear the cut	S02	NaCl 60 min (GSE85475)	NaCl_60min_vs_WT_control_0min	0.539	10	0.653	1.785	-0.528	7.155	1.445	5.992
+3	3	0.711	0.195	0.994	0.492	0.694	0.148	0.8	0		False	mean 0.800, 0 member(s) clear the cut	S11	0.35 M NaCl (GSE322955)	M9_glucose_NaCl_vs_M9_glucose_woTE	-0.607	4	0.794	-1.928	0.004	2.714	1.903	4.492
