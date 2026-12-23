@@ -375,6 +375,21 @@ def main() -> None:
         lo["product"] = [ann["product"].get(t, "")[:58] for t in lo.index]
         lo.round(3).to_csv(OUT / "a6_lost.tsv", sep="\t")
 
+    # Is the gain rule actually specific to A6? Run it with each lineage focal in turn. The
+    # first version of this file said "only A6 moves" without checking, and that is not quite
+    # right: xylD_A4 has a lineage-specific set too.
+    focal = []
+    for f in order:
+        oo = [c for c in order if c != f]
+        focal.append({"lineage": f,
+                      "gained": int(((per[oo].max(axis=1) <= 0.10) & (per[f] >= 0.30)).sum()),
+                      "lost": int(((per[oo].min(axis=1) >= 0.30) & (per[f] <= 0.10)).sum()),
+                      "highest gained level": round(float(
+                          per[(per[oo].max(axis=1) <= 0.10) & (per[f] >= 0.30)][f].max()), 2)
+                      if ((per[oo].max(axis=1) <= 0.10) & (per[f] >= 0.30)).any() else 0.0})
+    focal = pd.DataFrame(focal)
+    focal.to_csv(OUT / "lineage_specificity.tsv", sep="\t", index=False)
+
     # ---------- hcp2/hcp3, which CLAUDE.md requires to be reported with a MAPQ >= 10 count
     # They are 99.4 % identical over 516 bp, so reads multi-map between them; the all-reads
     # number alone is not interpretable for either gene. This block was missing until the
@@ -580,6 +595,17 @@ def main() -> None:
           (lost[[A6] + others].round(3).to_markdown() if len(lost) else "_none_"), "",
           "results/controls/NOTES.md already recorded genes 40-50x down in A6 against both "
           "sisters, so the '0' contradicted the repository's own earlier finding.", "",
+          "### Is the rule specific to A6?", "",
+          "It was asserted that only A6 moves, without running the rule the other way round. "
+          "Doing that is less tidy and more informative:", "",
+          focal.to_markdown(index=False), "",
+          "A6 is not unique in having a lineage-specific set, only in its size and content. "
+          "xylD_A4 returns 12 genes, but all of them sit between 0.30 and 0.62 - just over the "
+          "threshold - and they are mostly hypothetical proteins plus a run through a prophage "
+          "region (PP_3871-PP_3916). A6's 46 reach "
+          f"{focal.set_index('lineage').loc[A6, 'highest gained level']} and include complete annotated "
+          "operons. So '46 against 0' is really '46 against 12 marginal ones and five zeros', "
+          "which is still a clear difference but a calibrated one.", "",
           "### hcp2 and hcp3 at MAPQ >= 10", "",
           "CLAUDE.md requires these two to be reported with a MAPQ >= 10 count beside the "
           "all-reads count, because they are 99.4 % identical over 516 bp and reads multi-map "

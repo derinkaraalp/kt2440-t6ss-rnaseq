@@ -90,6 +90,22 @@ The strict rule used then - a 20-fold drop *and* at most 5 raw reads - returns 0
 
 results/controls/NOTES.md already recorded genes 40-50x down in A6 against both sisters, so the '0' contradicted the repository's own earlier finding.
 
+### Is the rule specific to A6?
+
+It was asserted that only A6 moves, without running the rule the other way round. Doing that is less tidy and more informative:
+
+| lineage    |   gained |   lost |   highest gained level |
+|:-----------|---------:|-------:|-----------------------:|
+| galETKM_A5 |        0 |      0 |                   0    |
+| galETKM_A6 |       46 |      1 |                   4.9  |
+| galETKM_A8 |        0 |      0 |                   0    |
+| xylD_A1    |        0 |      0 |                   0    |
+| xylD_A2    |        0 |      0 |                   0    |
+| xylD_A3    |        0 |      0 |                   0    |
+| xylD_A4    |       12 |      0 |                   0.62 |
+
+A6 is not unique in having a lineage-specific set, only in its size and content. xylD_A4 returns 12 genes, but all of them sit between 0.30 and 0.62 - just over the threshold - and they are mostly hypothetical proteins plus a run through a prophage region (PP_3871-PP_3916). A6's 46 reach 4.9 and include complete annotated operons. So '46 against 0' is really '46 against 12 marginal ones and five zeros', which is still a clear difference but a calibrated one.
+
 ### hcp2 and hcp3 at MAPQ >= 10
 
 CLAUDE.md requires these two to be reported with a MAPQ >= 10 count beside the all-reads count, because they are 99.4 % identical over 516 bp and reads multi-map between them. That was missing from the first version of this file, and it is not a formality: the gain rule returns 46 genes on all reads and 45 at MAPQ >= 10, with hcp2 and hcp3 entering the list once the multi-mappers are dropped.
