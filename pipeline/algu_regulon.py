@@ -312,6 +312,24 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
     obs = rho(MRP_OPERON)
     top.attrs["n_windows"] = len(wins)
     top.attrs["beating"] = int(sum(1 for v, _, _ in wins if v > obs))
+
+    # The reciprocal test, which is the one that does not depend on a null. Rank the whole
+    # genome against the OPERON's median instead of against tssB3: if the link is real, tssB3
+    # should come near the top of that list too, and it does not have to.
+    ym = M.reindex(MRP_OPERON).median()
+    rec = {}
+    for t in M.index:
+        v, ok = M.loc[t], M.loc[t].notna() & ym.notna()
+        if ok.sum() >= 12:
+            rec[t] = _st.spearmanr(v[ok], ym[ok]).statistic
+    rec = pd.Series(rec).dropna().sort_values(ascending=False)
+    others = [t for t in rec.index if t not in MRP_OPERON and t != K3_B]
+    top.attrs["recip_rank"] = int(list(rec.index).index(K3_B) + 1)
+    top.attrs["recip_n"] = len(rec)
+    top.attrs["recip_rho"] = round(float(rec[K3_B]), 3)
+    top.attrs["recip_next"] = others[0]
+    top.attrs["recip_next_rho"] = round(float(rec[others[0]]), 3)
+    top.attrs["recip_p99"] = round(float(rec.abs().quantile(0.99)), 3)
     return per_gene, subset, top
 
 
@@ -663,8 +681,17 @@ def main() -> None:
           "Every subunit correlates on its own (rho 0.52 to 0.79) and the operon median is "
           f"{mrp_subset.loc[0, 'rho']:+.3f}. It is robust to how the contrasts are chosen: "
           "leave-one-contrast-out and leave-one-study-out both stay in the high 0.7s to low "
-          "0.8s, and it is not a promiscuous correlator - ranking every gene against the "
-          "operon median puts tssB3 behind only the subunits themselves.", "",
+          "0.8s.", "",
+          "**The reciprocal test is the strongest thing here, and it needs no null.** Turn the "
+          "question round and rank the whole genome against the *operon's* median instead of "
+          f"against tssB3. Of {mrp_windows.attrs['recip_n']:,} genes, tssB3 comes "
+          f"{mrp_windows.attrs['recip_rank']}th, at rho {mrp_windows.attrs['recip_rho']:+.3f} - "
+          "ahead of four of the operon's own six subunits. The best gene that is neither a "
+          f"subunit nor tssB3 is {mrp_windows.attrs['recip_next']} at "
+          f"{mrp_windows.attrs['recip_next_rho']:+.3f}, and the genome-wide 99th percentile of "
+          f"|rho| against the operon is {mrp_windows.attrs['recip_p99']:.3f}. The operon is "
+          "not a promiscuous correlator: apart from its own subunits, the gene in this genome "
+          "whose fold changes best follow it is tssB3.", "",
           mrp_subset.to_markdown(index=False), "", top_table(mrp_windows), "",
           "**What the two nulls are worth, which is less than the first version of this file "
           "claimed.** The expression-matched null is size- and expression-matched but not "

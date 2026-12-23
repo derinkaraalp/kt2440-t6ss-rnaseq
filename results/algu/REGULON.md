@@ -153,7 +153,9 @@ One number here is a correction rather than a result. Globbing every DESeq2 tabl
 
 docs/TASKS.md asked for operons whose expression tracks K2/K3, as the route to a candidate regulator that needs no new data. Ranking all 5,477 genes by how their fold change follows tssB3 across the 19 held-out contrasts gives an answer, though not the kind the task expected. After the K3 cluster itself, the best-correlated neighbourhood in the genome is **PP_2225-PP_2230, a complete Mrp-type monovalent cation/H+ antiporter** (subunits G, F, E, D, C, A). It is one operon: six genes on the minus strand, with stop and start codons overlapping by 4 bp at four junctions and 1 bp at the fifth.
 
-Every subunit correlates on its own (rho 0.52 to 0.79) and the operon median is +0.807. It is robust to how the contrasts are chosen: leave-one-contrast-out and leave-one-study-out both stay in the high 0.7s to low 0.8s, and it is not a promiscuous correlator - ranking every gene against the operon median puts tssB3 behind only the subunits themselves.
+Every subunit correlates on its own (rho 0.52 to 0.79) and the operon median is +0.807. It is robust to how the contrasts are chosen: leave-one-contrast-out and leave-one-study-out both stay in the high 0.7s to low 0.8s.
+
+**The reciprocal test is the strongest thing here, and it needs no null.** Turn the question round and rank the whole genome against the *operon's* median instead of against tssB3. Of 5,486 genes, tssB3 comes 3th, at rho +0.807 - ahead of four of the operon's own six subunits. The best gene that is neither a subunit nor tssB3 is PP_2592 at +0.692, and the genome-wide 99th percentile of |rho| against the operon is 0.495. The operon is not a promiscuous correlator: apart from its own subunits, the gene in this genome whose fold changes best follow it is tssB3.
 
 | contrasts                  |   n |   rho |   null_p95 |   null_p99 |   percentile | above_null_p99   |
 |:---------------------------|----:|------:|-----------:|-----------:|-------------:|:-----------------|
