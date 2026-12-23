@@ -33,9 +33,13 @@ Signal 1: plus-strand (tssM3-sense) read stack starting at 3,005,146 (GSE287362,
 | ALE       | paired-end, -s 2 | xylD_A4                            |         32.71 |      31.77 |          1.03 |        0.5 |     24.75 |       1.59 |   17    |    3.5  |    943.23 |
 | GSE322955 | paired-end, -s 2 | M9_glucose                         |          7.76 |       5.96 |          1.28 |        0   |      3    |       1.18 |    3    |    2    |    164.08 |
 | GSE322955 | paired-end, -s 2 | M9_glucose_NaCl                    |         17.06 |      13.27 |          1.28 |        0   |     10.4  |       1.87 |    7    |    4.5  |    205.2  |
-| GSE85475  | single-end, -s 2 | NaCl_60min                         |         12.09 |       9.79 |          1.2  |      nan   |     11.95 |       1.98 |  nan    |    7.33 |   1057.72 |
-| GSE85475  | single-end, -s 2 | NaCl_7min                          |          5.25 |       2.22 |          2.67 |      nan   |     11.5  |       5.73 |  nan    |    6    |    828.42 |
-| GSE85475  | single-end, -s 2 | WT_control_0min                    |          4.3  |       4.9  |          0.94 |      nan   |      4.44 |       2.99 |  nan    |    1.67 |   1667.67 |
+| GSE85475  | single-end, -s 2 | WT_control_0min                    |          3.54 |       4.02 |          0.95 |      nan   |      3.65 |       2.76 |  nan    |    1.67 |   1375.26 |
+| GSE85475  | single-end, -s 2 | NaCl_7min                          |          4.41 |       1.86 |          2.5  |      nan   |      9.63 |       5.25 |  nan    |    6    |    693.04 |
+| GSE85475  | single-end, -s 2 | NaCl_60min                         |         10.69 |       8.65 |          1.2  |      nan   |     10.55 |       1.96 |  nan    |    7.33 |    934.08 |
+| GSE85475  | single-end, -s 2 | IP_7min                            |          4.65 |       3.35 |          1.54 |      nan   |      4.42 |       3.1  |  nan    |    3.33 |    766.5  |
+| GSE85475  | single-end, -s 2 | IP_60min                           |          4.22 |       2.59 |          1.62 |      nan   |      2.6  |       1.65 |  nan    |    0.33 |    424.22 |
+| GSE85475  | single-end, -s 2 | H2O2_7min                          |          5.28 |       6.01 |          0.95 |      nan   |      3.86 |       1.73 |  nan    |    2    |    781.72 |
+| GSE85475  | single-end, -s 2 | H2O2_60min                         |          6.37 |       4.18 |          1.44 |      nan   |      3.54 |       2.53 |  nan    |    3.67 |    289.95 |
 
 ## Most common RNA ends (fragments, summed per group)
 
@@ -116,15 +120,27 @@ Signal 1: plus-strand (tssM3-sense) read stack starting at 3,005,146 (GSE287362,
 | GSE322955 | M9_glucose_NaCl                    | +5'   | 3,005,100-3,005,250 |                                27 | 3,005,233 (3), 3,005,102 (3), 3,005,237 (2)      |
 | GSE322955 | M9_glucose_NaCl                    | -5'   | 3,005,400-3,005,500 |                                15 | 3,005,437 (4), 3,005,438 (3), 3,005,454 (2)      |
 | GSE322955 | M9_glucose_NaCl                    | -3'   | 3,005,200-3,005,300 |                                10 | 3,005,271 (3), 3,005,270 (2), 3,005,222 (1)      |
-| GSE85475  | NaCl_60min                         | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
-| GSE85475  | NaCl_60min                         | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
-| GSE85475  | NaCl_60min                         | -3'   | 3,005,200-3,005,300 |                                44 | 3,005,233 (6), 3,005,271 (6), 3,005,273 (5)      |
-| GSE85475  | NaCl_7min                          | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
-| GSE85475  | NaCl_7min                          | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
-| GSE85475  | NaCl_7min                          | -3'   | 3,005,200-3,005,300 |                                32 | 3,005,271 (10), 3,005,233 (5), 3,005,240 (2)     |
 | GSE85475  | WT_control_0min                    | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
 | GSE85475  | WT_control_0min                    | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
 | GSE85475  | WT_control_0min                    | -3'   | 3,005,200-3,005,300 |                                13 | 3,005,265 (2), 3,005,214 (2), 3,005,233 (2)      |
+| GSE85475  | NaCl_7min                          | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
+| GSE85475  | NaCl_7min                          | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
+| GSE85475  | NaCl_7min                          | -3'   | 3,005,200-3,005,300 |                                32 | 3,005,271 (10), 3,005,233 (5), 3,005,240 (2)     |
+| GSE85475  | NaCl_60min                         | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
+| GSE85475  | NaCl_60min                         | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
+| GSE85475  | NaCl_60min                         | -3'   | 3,005,200-3,005,300 |                                44 | 3,005,233 (6), 3,005,271 (6), 3,005,273 (5)      |
+| GSE85475  | IP_7min                            | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
+| GSE85475  | IP_7min                            | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
+| GSE85475  | IP_7min                            | -3'   | 3,005,200-3,005,300 |                                13 | 3,005,271 (4), 3,005,273 (4), 3,005,274 (2)      |
+| GSE85475  | IP_60min                           | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
+| GSE85475  | IP_60min                           | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
+| GSE85475  | IP_60min                           | -3'   | 3,005,200-3,005,300 |                                 3 | 3,005,271 (1), 3,005,277 (1), 3,005,281 (1)      |
+| GSE85475  | H2O2_7min                          | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
+| GSE85475  | H2O2_7min                          | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
+| GSE85475  | H2O2_7min                          | -3'   | 3,005,200-3,005,300 |                                10 | 3,005,271 (3), 3,005,278 (2), 3,005,233 (1)      |
+| GSE85475  | H2O2_60min                         | +5'   | 3,005,100-3,005,250 |                               nan | not observable                                   |
+| GSE85475  | H2O2_60min                         | -5'   | 3,005,400-3,005,500 |                               nan | not observable                                   |
+| GSE85475  | H2O2_60min                         | -3'   | 3,005,200-3,005,300 |                                19 | 3,005,233 (5), 3,005,271 (3), 3,005,279 (3)      |
 
 ## Does the antisense RNA follow PP_2628 or the read-through level?
 
@@ -140,7 +156,7 @@ Spearman correlation across the samples of each study (descriptive; n is small).
 | GSE287362 |           8 |                         -0.14 |                                                0.06 |
 | ALE       |          14 |                          0.23 |                                                0.28 |
 | GSE322955 |           4 |                          0.8  |                                               -0.2  |
-| GSE85475  |           9 |                         -0.67 |                                                0.59 |
+| GSE85475  |          21 |                          0.14 |                                                0.56 |
 
 ## Sequences
 

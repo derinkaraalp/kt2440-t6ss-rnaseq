@@ -6,7 +6,7 @@
   2. a minus-strand (tssM3-antisense) peak at ~3,005.2-3,005.5 kb that did not follow PP_2628
      (found in GSE333645).
 
-For each study in STUDIES (pipeline output in results/<GSE>/, BAMs in data/bam/<GSE>/):
+For each study in STUDIES (pipeline output in results/<GSE>/, coverage from data/cache/<GSE>/ via cache_locus):
   * fragments: paired-end = proper pairs, both mates MAPQ >= 10; single-end = reads, MAPQ >= 10;
     primary only. RNA strand from the library type (strandedness_call.txt).
   * which RNA ends are observable depends on the protocol (dUTP RF reads come from the fragment's
@@ -34,13 +34,18 @@ Writes results/t7_signals/{per_sample.tsv, ends.tsv, SUMMARY.md, profiles.png}.
 Usage: t7_signals.py        (run from the repository root)
 """
 import collections
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+
+import cache_locus  # noqa: E402
 import pysam  # noqa: E402
 
 CHROM = "NC_002947.4"
@@ -89,33 +94,23 @@ def size_factors(counts: pd.DataFrame) -> pd.Series:
     return np.exp(lg.sub(lg.mean(axis=1), axis=0).median(axis=0))
 
 
-def fragments(bam: Path, call: str, paired: bool):
-    """Yield (rna_strand, left, right, five_prime, three_prime); unobservable ends are None."""
-    with pysam.AlignmentFile(str(bam)) as fh:
+def fragments(z, call: str, paired: bool):
+    """Yield (rna_strand, left, right, five_prime, three_prime); unobservable ends are None.
+
+    Fragments come from pipeline/cache_locus.py, which has already applied the MAPQ >= 10 and
+    proper-pair filters and resolved each fragment's transcript strand from the library's
+    layout and called strandedness. What is left here is which END the protocol can see: a
+    paired fragment shows both, a single-end FR read shows only the fragment's 5' end and a
+    single-end RF read only its 3' end."""
+    for s, L, R in cache_locus.fragments(z, LO - 1000, HI + 1000):
+        if s not in ("+", "-"):
+            continue
         if paired:
-            mates: dict[str, list] = {}
-            for r in fh.fetch(CHROM, LO - 1001, HI + 1000):
-                if r.is_secondary or r.is_supplementary or not r.is_proper_pair:
-                    continue
-                mates.setdefault(r.query_name, []).append(r)
-            for p in mates.values():
-                if len(p) != 2 or min(x.mapping_quality for x in p) < 10:
-                    continue
-                key = next(x for x in p if (x.is_read2 if call == "2" else x.is_read1))
-                s = "-" if key.is_reverse else "+"
-                L, R = min(x.reference_start for x in p) + 1, max(x.reference_end for x in p)
-                yield s, L, R, (L if s == "+" else R), (R if s == "+" else L)
-        else:
-            for r in fh.fetch(CHROM, LO - 501, HI + 500):
-                if r.is_secondary or r.is_supplementary or r.is_unmapped or r.mapping_quality < 10:
-                    continue
-                plus = not r.is_reverse
-                s = "+" if (plus if call == "1" else not plus) else "-"
-                L, R = r.reference_start + 1, r.reference_end
-                if call == "1":     # FR: read = fragment 5' part -> 5' end observable
-                    yield s, L, R, (L if s == "+" else R), None
-                else:               # RF: read = fragment 3' part -> 3' end observable
-                    yield s, L, R, None, (R if s == "+" else L)
+            yield s, L, R, (L if s == "+" else R), (R if s == "+" else L)
+        elif call == "1":           # FR: read = fragment 5' part -> 5' end observable
+            yield s, L, R, (L if s == "+" else R), None
+        else:                       # RF: read = fragment 3' part -> 3' end observable
+            yield s, L, R, None, (R if s == "+" else L)
 
 
 def in_win(v, w) -> bool:
@@ -136,8 +131,19 @@ def main() -> None:
             print(f"[t7] {st}: library unstranded (-s {call}); skipped, strand is required.")
             continue
         meta = pd.read_csv(sheet, sep="\t", dtype=str).set_index("sample")
-        ids = list(meta.index)
         annot, sense = fc_table(Path("results") / st / f"counts/fc_s{call}.txt")
+        # A sample sheet can list samples whose BAM exists but that the committed count table
+        # predates (the table is only rebuilt when a study is recounted). Use the samples the
+        # table actually holds, and say which were left out rather than dropping them quietly.
+        ids = [i for i in meta.index if i in sense.columns]
+        missing = [i for i in meta.index if i not in sense.columns]
+        if missing:
+            print(f"[t7] {st}: {len(missing)} sample(s) not in counts/fc_s{call}.txt, left out: "
+                  f"{', '.join(missing)}")
+        if not ids:
+            print(f"[t7] {st}: no counted samples; skipped.")
+            continue
+        meta = meta.loc[ids]
         sf = size_factors(sense[ids])
         pp28 = annot.index[annot["old_locus_tag"].astype(str) == "PP_2628"][0]
         proto = ("paired-end" if paired else "single-end") + f", -s {call}"
@@ -146,7 +152,7 @@ def main() -> None:
             n = HI - LO + 1
             depth = {s: np.zeros(n + 1) for s in "+-"}
             c = collections.Counter()
-            for s, L, R, f5, f3 in fragments(Path("data/bam") / st / f"{i}.bam", call, paired):
+            for s, L, R, f5, f3 in fragments(cache_locus.load(st, i), call, paired):
                 if R < LO or L > HI:
                     continue
                 a, b = max(L, LO) - LO, min(R, HI) - LO + 1

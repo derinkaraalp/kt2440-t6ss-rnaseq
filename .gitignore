@@ -18,3 +18,9 @@ results/**/qc/*.fastp.html
 __pycache__/
 .ipynb_checkpoints/
 .venv/
+data/cache/
+
+# featureCounts writes these scratch files beside its output while it runs; a `git add -A`
+# during a count sweeps them in. They are hundreds of MB and are deleted when it finishes.
+results/*/counts/temp-core-*.tmp
+results/*/counts/*.sam

@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.73 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.06 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 0.98 seconds.
+
+Fitting LFCs...
+... done in 0.55 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.32 seconds.
+
+Log2 fold change & Wald test p-value: group M9_glucose_NaCl vs M9_glucose_woTE
+               baseMean  log2FoldChange  ...        pvalue      padj
+Geneid                                   ...                        
+PP_RS00005   398.002761        0.410630  ...  1.626558e-01  0.284265
+PP_RS00010   571.765105        0.455011  ...  1.381584e-01  0.251741
+PP_RS00015   822.053013        0.891739  ...  1.736106e-03  0.006672
+PP_RS00020  1658.176498        1.393258  ...  4.712857e-07  0.000004
+PP_RS00025   282.608889        0.277957  ...  3.219613e-01  0.471313
+...                 ...             ...  ...           ...       ...
+PP_RS28225  1316.297837        0.349905  ...  2.619405e-01  0.405207
+PP_RS28230  1223.324031        0.068772  ...  8.216153e-01  0.889464
+PP_RS28235  1524.488471       -0.315719  ...  2.936559e-01  0.440192
+PP_RS28240   877.046740       -0.918721  ...  7.168581e-04  0.003080
+PP_RS28245   383.331724       -0.612921  ...  3.748942e-02  0.089377
+
+[5606 rows x 6 columns]
+[deseq2:S11] design ~group; M9_glucose_NaCl_vs_M9_glucose_woTE; genes tested 5606 of 5719; padj<0.05: 1989; size factors {'SRX32368498': 1.0416, 'SRX32368499': 1.7444, 'SRX32368486': 0.4638, 'SRX32368487': 1.202}
+[deseq2:S11] wrote results/stress_panel/de/de_S11.tsv

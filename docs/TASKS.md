@@ -1,7 +1,8 @@
 # Tasks
 
-Active: **T10**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13,
-T8 and T9 on 2026-12-17 (see Done); the task descriptions are kept below for reference.
+Active: **none**. T2, T3 and T4 were done on 2026-12-02, T7 and T6 (heatmap) on 2026-12-13,
+T8 and T9 on 2026-12-17, T10 on 2026-12-21, T13 on 2026-12-22 (see Done); the task
+descriptions are kept below for reference.
 Commit and push after each task, so finished work is saved even if the session stops. If one
 dataset or step cannot be done (download blocked, data not on ENA, unexpected format), write
 down why, skip it, and continue with the rest. One short Turkish report per task to the owner.
@@ -269,6 +270,21 @@ changed in substance:
   RNA at ~2 % of the HNS window, 33 % of ALE's and 68 % of GSE333645's.
 
 ## Done
+- T13 — is the K3 unit B promoter osmotic-specific? (2026-12-22). **CONFIRMED.** 16 arms from
+  two independent studies, pre-registered in `docs/T13_prereg.md` before the data landed and
+  scored in code by `pipeline/stress_panel.py`. 3 of 3 osmotic arms meet the rule; 0 of 11
+  non-osmotic stress arms do, and all eleven have an exact Poisson 95 % upper bound below the
+  0.30 cut, so they are negative whatever their depth. Both arms that double as a control
+  (trace-element-free M9 0.0210, CAMHB 0.0499) stayed quiet, so nothing is uninterpretable and
+  the MEDIUM alternative is out. The claim rests on the 7-minute arm and the independent-lab
+  arm: there unit B rises 28x and 23x while K1 (0.98x, 0.90x) and unit A do not move. At 60
+  minutes the whole T6SS locus is up (K1 6.62x, unit A 5.15x), so that arm cannot carry the
+  promoter claim alone. The gap transition sits at 3,001,044-3,001,084 in all four arms that
+  show one, across two labs and two methods, and is blank in every quiet condition. At 7
+  minutes tssB3 is the 2nd most up-regulated gene of 5615, while the whole compatible-solute
+  regulon is flat and rpoS is down - not a general osmotic or RpoS response. "Mixed carbon"
+  turned out to be succinate + fructose + **toluene**: a solvent exposure, a real weaker input
+  to the same promoter, not a richer medium. `results/stress_panel/{PANEL.md,NOTES.md}`.
 - T1 — GSE281821 recount with strandedness check (2026-12-02). Reverse stranded (-s 2); the
   earlier -s 0 run reproduced exactly at `-t gene`; tssM3 'up' was antisense; hcp2, hcp3, Tke4
   down more strongly at -s 2. `results/GSE281821/SUMMARY.md`, `NOTES.md`.
@@ -320,6 +336,21 @@ changed in substance:
 
 ## Backlog (not started)
 
+- **T14 — is the toluene response of unit B a solvent response?** T13 found the mixed-carbon
+  arm (succinate + fructose + toluene, 2 g/L each) firing the same unit B promoter at the same
+  base, 3,001,084, at about half the level salt reaches - rank 2 of 5605 on log2FC, the largest
+  rule-3 margin in the panel, but level 0.1522 against a 0.30 cut. P. putida's solvent response
+  is well characterised (ttgABC and the other RND efflux pumps), so the cheap test is whether
+  that arm's transcriptome looks like a solvent response and whether unit B tracks the efflux
+  regulon across the studies already on disk. If it does, "osmotic-specific" becomes
+  "membrane-stress-specific", which is a different and more interesting claim. Nothing new to
+  download. `results/stress_panel/NOTES.md`.
+- **T15 — the induction curve T13 could not build.** GSE85475 holds only 7 and 60 minutes, and
+  the two differ qualitatively: at 7 minutes unit B moves alone, at 60 the whole T6SS locus is
+  up. Everything between is unmeasured, and the ENA sweep of 2026-12-22 found no third
+  independent osmotic study of KT2440. So this is a wet-lab request rather than a reanalysis:
+  a time course at 0, 5, 10, 20, 40, 60 min under 3 % NaCl, stranded, would say whether unit B
+  leads K1 or merely precedes it. The same experiment could carry the 5' mapping T13 needs.
 - **T11 — the arms of PRJNA602340 that T10 did not use.** 20 of 28 runs are untouched. The 4
   log-phase `pmr` runs (SRX7584781, 7584783, ~2.0 GB) matter most: pmr is pCAR1's own
   H-NS-family protein, so they separate "the plasmid's regulator" from "carrying a 199 kb
@@ -337,15 +368,6 @@ changed in substance:
   exists for these isolates. A variant is therefore a wet-lab question (or a request to the
   authors). What is still free: search the seven lineages for operons whose expression tracks
   K2/K3 across them, which would name candidate regulators without any new data.
-- **T13 — the salt induction of K3 unit B.** New, and the most promising lead in the project:
-  unit B fires from its own promoter in WILD-TYPE KT2440 under NaCl, in two independent studies
-  (GSE85475 7 and 60 min, GSE322955 glucose +/- NaCl), reaching the level the evolved A6 lineage
-  reaches. K3 is therefore not silent, only uninduced under the conditions everyone has looked
-  at. Worth doing: (a) ask ENA whether GSE85475's BioProject holds further time points or
-  stresses beyond the nine runs processed (single-end, ~0.3-0.5 GB per run) and build an
-  induction curve; (b) check whether unit A moves at any of them; (c) the same osmotic
-  comparison in the other stranded studies already on disk. `results/controls/gap/`.
-
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
   the suggested SeqHub regions. The sense-only unit ratio he raised is now done (see Done).

@@ -59,6 +59,14 @@ SETS = {                       # name -> (first PP_ number, last PP_ number, str
     "K2 unit A (PP_4071-4073)": (4071, 4073, "-"),
     "K2 unit B (PP_4074-4085)": (4074, 4085, "+"),
     "K1 (PP_3088-3110)": (3088, 3110, "both"),
+    # Sub-units, added in T13. The induction at the K3 gap is promoter-proximal (polarity
+    # 4.6 at 7 min), so a ceiling over the whole 15-gene unit cannot bound the one gene the
+    # pre-registration tests. tssM3 is kept out of unit A for the reasons in T3 and T7.
+    "tssB3 (PP_2624)": (2624, 2624, "-"),
+    "K3 unit B body (PP_2610-2622)": (2610, 2622, "-"),
+    "K3 unit A without tssM3 (PP_2625-2626)": (2625, 2626, "+"),
+    "tssM3 (PP_2627)": (2627, 2627, "+"),
+    "tssB2 (PP_4074)": (4074, 4074, "+"),
 }
 
 
@@ -129,6 +137,43 @@ def main() -> None:
         length = annot["Length"].astype(float)
         libsize, denom = ref_scale(m0, length)
         lev = {"all": rel_levels(m0, length, tags, libsize, denom)}
+        # CLAUDE.md requires a MAPQ >= 10 count beside the all-reads one, and pipeline/
+        # gap_promoter.py measures coverage at Q10 while this script did not, so the two were
+        # not on the same footing. The Q10 levels are built on the Q10 matrices' OWN scale
+        # (their -s 0 library size and median detected gene), because the filter removes reads
+        # from numerator and denominator alike.
+        q10, qdir = {}, Path("results") / st / "counts"
+        p0q, p1q, p2q = (qdir / "fc_s0_Q10.txt", qdir / "fc_s1_Q10.txt", qdir / "fc_s2_Q10.txt")
+        m0q = a0q = None
+        if p0q.exists():
+            a0q, m0q = fc(p0q)
+        elif p1q.exists() and p2q.exists():
+            # A study counted before count.sh began writing fc_s0_Q10 has no -s 0 Q10 table, and
+            # re-counting one needs the BAM, which is deleted for the finished studies. s1 + s2
+            # stands in for it, and the earlier note here had the size and the SIGN of the error
+            # wrong. Measured against true -s 0 -Q 10 tables built for the two studies whose
+            # BAMs survive: the library size is only 0.4-1.4 % high, but what actually divides
+            # every level is the median detected gene's RPKM, and that comes out 2.3-5.3 % high
+            # (a read over two genes on opposite strands is counted in both, which lifts a lot
+            # of genes a little). So the sense Q10 levels land 2.6-6.3 % LOW, not inflated.
+            # That part is uniform across sets within a study. level_all_Q10 is not: there the
+            # numerator uses the same substitute, and the per-set error ran +1.6 % to -6.2 %
+            # within GSE322955, so differences between sets can move by ~8 percentage points.
+            a0q, m1q = fc(p1q)
+            m0q = m1q + fc(p2q)[1]
+        if m0q is not None:
+            tq = pd.to_numeric(a0q["old_locus_tag"].astype(str).str.extract(r"PP_(\d{4})")[0],
+                               errors="coerce")
+            lq = a0q["Length"].astype(float)
+            libq, denq = ref_scale(m0q, lq)
+            q10["all"] = rel_levels(m0q, lq, tq, libq, denq)
+            if call in ("1", "2"):
+                psq, paq = qdir / f"fc_s{call}_Q10.txt", \
+                    qdir / f"fc_s{'2' if call == '1' else '1'}_Q10.txt"
+                if psq.exists():
+                    q10["sense"] = rel_levels(fc(psq)[1], lq, tq, libq, denq)
+                if paq.exists():
+                    q10["antisense"] = rel_levels(fc(paq)[1], lq, tq, libq, denq)
         if call in ("1", "2"):
             anti = "2" if call == "1" else "1"
             _, ms = fc(Path("results") / st / f"counts/fc_s{call}.txt")
@@ -163,7 +208,10 @@ def main() -> None:
                     if "antisense_net" in lev else np.nan,
                     "strand_leak": round(float(lev["leak"][s]), 4) if "leak" in lev else np.nan,
                     "sense_share": round(float(share.loc[s, name]), 4)
-                    if share is not None and pd.notna(share.loc[s, name]) else np.nan})
+                    if share is not None and pd.notna(share.loc[s, name]) else np.nan,
+                    **{f"level_{k}_Q10": round(float(q10[k].loc[s, name]), 4)
+                       for k in ("all", "sense", "antisense")
+                       if k in q10 and name in q10[k].columns and s in q10[k].index}})
     ps = pd.DataFrame(rows)
     sam = {}
     for f in list(Path("config").glob("*_samples.tsv")) + list(Path("results").glob("*/samples.tsv")):
@@ -194,10 +242,20 @@ def main() -> None:
                           "sense_level_max": round(float(sub["level_sense"].max()), 4)})
             continue
         who = pool.loc[pool["level_antisense"].idxmax()]
+        lv = pool["level_antisense"].sort_values(ascending=False)
+        # How much of this ceiling is one library? second_highest is what the ceiling would
+        # become if the top sample were dropped; n_within_10pct says whether anything is near
+        # it. A ceiling with n_within_10pct == 1 rests on a single library and the next sample
+        # added to the pool can move it, so every verdict that leans on it is provisional.
         srows.append({"set": name, "n_stranded_samples": len(sub), "n_in_ceiling_pool": len(pool),
                       "antisense_level_min": round(float(pool["level_antisense"].min()), 4),
                       "antisense_level_median": round(float(pool["level_antisense"].median()), 4),
                       "antisense_ceiling": round(float(pool["level_antisense"].max()), 4),
+                      "ceiling_second_highest": round(float(lv.iloc[1]), 4) if len(lv) > 1
+                      else np.nan,
+                      "ceiling_p95": round(float(pool["level_antisense"].quantile(0.95)), 4),
+                      "n_within_10pct_of_ceiling": int(
+                          (pool["level_antisense"] >= 0.9 * pool["level_antisense"].max()).sum()),
                       "ceiling_from": f"{who['study']} {who['sample']}",
                       "net_ceiling": round(float(pool["level_antisense_net"].max()), 4),
                       "net_ceiling_from": "{} {}".format(
@@ -206,6 +264,11 @@ def main() -> None:
                       "sense_level_max": round(float(sub["level_sense"].max()), 4)})
     pset = pd.DataFrame(srows)
     pset.to_csv(OUT / "per_set.tsv", sep="\t", index=False)
+    fragile = pset[(pset["n_within_10pct_of_ceiling"] == 1) & pset["antisense_ceiling"].notna()]
+    for _, r in fragile.iterrows():
+        print(f"  note: the ceiling for {r['set']} rests on {r['ceiling_from']} alone "
+              f"({r['antisense_ceiling']}); without it the ceiling is "
+              f"{r['ceiling_second_highest']}. Any verdict within that gap is provisional.")
 
     # does the rule hold where the answer is known?
     chk = strand.merge(pset[["set", "antisense_ceiling"]], on="set")

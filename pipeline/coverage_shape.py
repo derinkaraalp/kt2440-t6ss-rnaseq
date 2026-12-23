@@ -34,14 +34,18 @@ calibration.png, SHAPE.md
 Usage:  /opt/t6ss-venv/bin/python pipeline/coverage_shape.py
 """
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+
+import cache_locus  # noqa: E402
 import pandas as pd  # noqa: E402
-import pysam  # noqa: E402
 
 CHROM = "NC_002947.4"
 TSSM3 = (3_003_420, 3_007_040)
@@ -139,39 +143,14 @@ def k3_genes() -> dict:
     return out
 
 
-def depth_profile(bam: Path, paired: bool) -> np.ndarray:
-    """Strand-blind per-base fragment depth over REGION, 1-based inclusive.
+def depth_profile(z, paired: bool) -> np.ndarray:
+    """Strand-blind per-base fragment depth over REGION, 1-based inclusive, from the cache.
     Paired: span of a proper pair (both mates MAPQ >= 10). Single: the read's own span."""
     lo, hi = REGION
-    dep = np.zeros(hi - lo + 1, dtype=np.int64)
-
-    def add(L, R):
-        a, b = max(L, lo), min(R, hi)
-        if a <= b:
-            dep[a - lo:b - lo + 1] += 1
-
-    with pysam.AlignmentFile(str(bam)) as fh:
-        if paired:
-            mates: dict[str, list] = {}
-            for rd in fh.fetch(CHROM, lo - 1001, hi + 1000):
-                if rd.is_secondary or rd.is_supplementary or rd.is_unmapped or not rd.is_proper_pair:
-                    continue
-                mates.setdefault(rd.query_name, []).append(rd)
-            for pair in mates.values():
-                if len(pair) != 2 or min(r.mapping_quality for r in pair) < MIN_MAPQ:
-                    continue
-                add(min(r.reference_start for r in pair) + 1, max(r.reference_end for r in pair))
-        else:
-            for rd in fh.fetch(CHROM, lo - 1001, hi + 1000):
-                if rd.is_secondary or rd.is_supplementary or rd.is_unmapped:
-                    continue
-                if rd.mapping_quality < MIN_MAPQ:
-                    continue
-                add(rd.reference_start + 1, rd.reference_end)
-    return dep
+    return cache_locus.depth(z, lo, hi, "all").astype(np.int64)
 
 
-def asrna_ends(bam: Path, strand_of=None) -> dict:
+def asrna_ends(z, strand_of=None) -> dict:
     """How often fragment ends in the antisense-RNA window fall on the T7 ends.
 
     Paired-end only: in a single-end library a read end is where the read stops, not where the
@@ -181,16 +160,8 @@ def asrna_ends(bam: Path, strand_of=None) -> dict:
     n = m_hi = m_lo = m_both = 0
     lens: list[int] = []
     split = {k: [0, 0, 0, 0] for k in ("plus", "minus")}   # n, hi, lo, both
-    with pysam.AlignmentFile(str(bam)) as fh:
-        mates: dict[str, list] = {}
-        for rd in fh.fetch(CHROM, lo - 801, hi + 800):
-            if rd.is_secondary or rd.is_supplementary or rd.is_unmapped or not rd.is_proper_pair:
-                continue
-            mates.setdefault(rd.query_name, []).append(rd)
-        for pair in mates.values():
-            if len(pair) != 2 or min(r.mapping_quality for r in pair) < MIN_MAPQ:
-                continue
-            a_, b_ = min(r.reference_start for r in pair) + 1, max(r.reference_end for r in pair)
+    if True:
+        for sym, a_, b_ in cache_locus.fragments(z, lo - 800, hi + 800):
             if a_ < lo or b_ > hi or not (ASRNA_LEN[0] <= b_ - a_ <= ASRNA_LEN[1]):
                 continue
             n += 1
@@ -200,7 +171,7 @@ def asrna_ends(bam: Path, strand_of=None) -> dict:
             m_lo += l
             m_both += h and l
             if strand_of is not None:
-                k = strand_of(pair)
+                k = {"+": "plus", "-": "minus"}.get(sym)
                 if k is not None:
                     c = split[k]
                     c[0] += 1
@@ -220,18 +191,13 @@ def asrna_ends(bam: Path, strand_of=None) -> dict:
 
 
 def fragment_strand(call: str):
-    """A function that says which genome strand a proper pair came from, or None if the library
-    does not know. For -s 2 (RF) read 2 is on the transcript's own strand; for -s 1 (FR) read 1
-    is. 'plus'/'minus' are genome strands, so for tssM3 (+) 'minus' means antisense."""
-    if call not in ("1", "2"):
-        return None
+    """Whether this library knows which genome strand a fragment came from.
 
-    def of(pair):
-        rd = next((r for r in pair if (r.is_read2 if call == "2" else r.is_read1)), None)
-        if rd is None:
-            return None
-        return "minus" if rd.is_reverse else "plus"
-    return of
+    pipeline/cache_locus.py already resolves the transcript strand per fragment from the
+    library's layout and called strandedness, so nothing is left to do here but say whether
+    the answer is meaningful. 'plus'/'minus' are genome strands, so for tssM3 (+) 'minus'
+    means antisense."""
+    return True if call in ("1", "2") else None
 
 
 def sense_share(st: str, call: str, ids: list[str]) -> dict:
@@ -297,13 +263,15 @@ def main() -> None:
             print(f"  skip {st}: not counted yet")
             continue
         sam = pd.read_csv(sheet, sep="\t", dtype=str).set_index("sample")
-        # a sample needs both a BAM and a column in the study's count table: while a study is
-        # being extended its sheet already lists samples the counts do not have yet
+        # a sample needs cached coverage (pipeline/cache_locus.py, which falls back to the BAM)
+        # and a column in the study's count table: while a study is being extended its sheet
+        # already lists samples the counts do not have yet
         counted = set(counted_samples(st, call))
         ids = [s for s in sam.index
-               if (Path("data/bam") / st / f"{s}.bam").exists() and s in counted]
+               if s in counted and ((Path("data/cache") / st / f"{s}.npz").exists()
+                                    or (Path("data/bam") / st / f"{s}.bam").exists())]
         if not ids:
-            print(f"  skip {st}: no BAMs counted yet")
+            print(f"  skip {st}: no counted samples with coverage")
             continue
         late = [s for s in sam.index if s not in ids]
         if late:
@@ -313,7 +281,8 @@ def main() -> None:
         gshare = gene_sense_shares(st, call, ids, GENES)
         paired = layout(st) == "PAIRED"
         for s in ids:
-            dep = depth_profile(Path("data/bam") / st / f"{s}.bam", paired)
+            z = cache_locus.load(st, s)
+            dep = depth_profile(z, paired)
             r = {"study": st, "sample": s, "group": sam.loc[s, "group"],
                  "call": f"-s {call}", "layout": "PAIRED" if paired else "SINGLE",
                  "size_factor": round(float(sf[s]), 4),
@@ -346,8 +315,7 @@ def main() -> None:
             if paired:
                 erows.append({"study": st, "sample": s, "group": sam.loc[s, "group"],
                               "call": f"-s {call}",
-                              **asrna_ends(Path("data/bam") / st / f"{s}.bam",
-                                           strand_of=fragment_strand(call))})
+                              **asrna_ends(z, strand_of=fragment_strand(call))})
             # same statistic for every K3 gene, on thirds of the gene, to show how far it carries
             for g, (ga, gb, gstrand) in GENES.items():
                 if gb - ga + 1 < 300:

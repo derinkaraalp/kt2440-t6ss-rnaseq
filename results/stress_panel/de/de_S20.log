@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.80 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 0.94 seconds.
+
+Fitting LFCs...
+... done in 0.57 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.29 seconds.
+
+Log2 fold change & Wald test p-value: group CAMHB_ceftazidime vs CAMHB
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   608.249949        0.028773  ...  9.113325e-01  9.560051e-01
+PP_RS00010   606.275934        0.224649  ...  4.063798e-01  5.741129e-01
+PP_RS00015   801.670534       -0.879781  ...  6.064556e-04  3.100452e-03
+PP_RS00020  1557.008521       -0.649886  ...  7.578035e-03  2.661728e-02
+PP_RS00025   198.017203        0.322182  ...  2.837629e-01  4.480917e-01
+...                 ...             ...  ...           ...           ...
+PP_RS28225  3963.662656       -0.708101  ...  2.561406e-03  1.075133e-02
+PP_RS28230  3677.258106       -0.733011  ...  1.851260e-03  8.206538e-03
+PP_RS28235  4749.673285       -0.702462  ...  3.395000e-03  1.363736e-02
+PP_RS28240  1731.989495        0.196705  ...  4.096452e-01  5.771671e-01
+PP_RS28245   473.221183        1.890346  ...  6.069689e-12  1.436402e-10
+
+[5553 rows x 6 columns]
+[deseq2:S20] design ~group; CAMHB_ceftazidime_vs_CAMHB; genes tested 5553 of 5719; padj<0.05: 1709; size factors {'SRX32368482': 0.9474, 'SRX32368483': 0.9192, 'SRX32368484': 0.788, 'SRX32368485': 1.4831}
+[deseq2:S20] wrote results/stress_panel/de/de_S20.tsv
