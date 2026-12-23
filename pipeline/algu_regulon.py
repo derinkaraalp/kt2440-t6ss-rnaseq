@@ -755,6 +755,16 @@ def main() -> None:
           "+0.81 at tssB3 to about +0.21 at the far end. That is the shape expected if the "
           "signal enters at that promoter, and it is not the shape of a genome-wide artefact.",
           "",
+          "**No regulator falls out of it.** The obvious local candidate is PP_2232, a "
+          "helix-turn-helix protein transcribed divergently from the operon's distal end, "
+          "which is where a dedicated regulator usually sits. It does not track tssB3: rho "
+          "-0.219, the 17th percentile of the genome-wide ranking. Nor does PP_2234, the "
+          "GlxA-family regulator beyond it, at -0.114. The A6 regulator candidates were "
+          "tested the same way and also fail - PP_4464, a LysR regulator that goes from 0.11 "
+          "to 15.97 in A6 alone, reaches only the 75th percentile, PP_4424 the 91st, and the "
+          "PP_2906/PP_2907 two-component pair the 37th and 5th. So this task's hoped-for "
+          "output, a named candidate regulator, is not delivered by any route tried here.",
+          "",
           "**And the amplitude is small.** The earlier wording here, that the promoter 'rises "
           "and falls with' cation/proton homeostasis, overstated what is in the data. Across "
           "these contrasts the antiporter's median log2FC runs only -0.87 to +0.81 and stays "
