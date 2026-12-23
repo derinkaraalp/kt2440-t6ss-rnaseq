@@ -108,6 +108,38 @@ Two designs, because they fail differently. The first correlates LEVELS across t
 
 One number here is a correction rather than a result. Globbing every DESeq2 table instead of naming one per contrast counts the same experiment up to five times (`P011_sense`, `P011_senseQ10`, `P011_noBad_sense`, `P011_noBad_senseQ10` and the panel's own `S02` are all the 60-minute salt arm). Done that way the contrast-space correlation reads rho 0.388 at p 0.023, which looks like support. Deduplicated it is 0.192, below its null. The inflated version was computed and discarded in this session; it is recorded here because it is the kind of number that survives into a result if nobody writes down that it was wrong.
 
+## What actually tracks K3 unit B, genome-wide
+
+docs/TASKS.md asked for operons whose expression tracks K2/K3, as the route to a candidate regulator that needs no new data. Ranking all 5,483 genes by how their fold change follows tssB3 across the 20 held-out contrasts gives an answer, though not the kind the task expected. After the K3 cluster itself, the best-correlated neighbourhood in the genome is **PP_2225-PP_2230, a complete Mrp-type monovalent cation/H+ antiporter** (subunits G, F, E, D, C, A). It is one operon: six genes on the minus strand, consecutive stop/start codons overlapping by 3 bp.
+
+Every subunit correlates on its own (rho 0.52 to 0.79) and the operon median is +0.789. Two nulls, and it clears both: no draw of 1,500 expression-matched 6-gene sets reaches it, and of 5,555 six-gene windows of genomic neighbours only 1 beats it - the window containing tssB3 itself.
+
+|   rho | from    | to      | from_product                                   | to_product                                     |
+|------:|:--------|:--------|:-----------------------------------------------|:-----------------------------------------------|
+| 0.809 | PP_2624 | PP_2629 | type VI secretion system contractile sheath sm | BcsE family c-di-GMP-binding protein           |
+| 0.789 | PP_2225 | PP_2230 | Na+/H+ antiporter subunit G                    | monovalent cation/H+ antiporter subunit A      |
+| 0.777 | PP_2226 | PP_2231 | K+/H+ antiporter subunit F                     | DMT family transporter                         |
+| 0.732 | PP_2228 | PP_2233 | monovalent cation/H+ antiporter subunit D      | cysteine hydrolase family protein              |
+| 0.732 | PP_2224 | PP_2229 | hypothetical protein                           | Na+/H+ antiporter subunit C                    |
+| 0.714 | PP_2622 | PP_2627 | type VI secretion system baseplate subunit Tss | type VI secretion system membrane subunit TssM |
+| 0.713 | PP_4072 | PP_4077 | type VI secretion system protein TssA          | type VI secretion system baseplate subunit Tss |
+| 0.71  | PP_2620 | PP_2625 | type VI secretion system baseplate subunit Tss | type VI secretion system-associated protein Va |
+
+It is not an artefact of the salt arms that T13 was about:
+
+| contrasts                  |   n |   rho |   null_p95 |   null_p99 |   percentile | above_null_p99   |
+|:---------------------------|----:|------:|-----------:|-----------:|-------------:|:-----------------|
+| all held-out contrasts     |  20 | 0.789 |      0.332 |      0.453 |        100   | True             |
+| salt contrasts dropped     |  17 | 0.797 |      0.375 |      0.561 |        100   | True             |
+| stress panel only, no salt |   8 | 0.833 |      0.571 |      0.715 |         99.8 | True             |
+| no stress panel at all     |   9 | 0.867 |      0.733 |      0.833 |         99.8 | True             |
+
+Dropping every salt contrast leaves it at +0.797, and the nine contrasts from outside the stress panel give +0.867 on their own. So this is not T13 restated.
+
+What it does and does not say: the antiporter is an effector of cation and pH homeostasis, not a regulator, so this names no transcription factor and shows no causation. It says K3 unit B's promoter rises and falls with the cell's monovalent cation/proton homeostasis response specifically, across six studies and conditions that include no salt at all - which is a sharper statement of what the promoter responds to than 'osmotic' was, and a testable one.
+
+A caution on the ranking as a whole: 5,483 genes were scored, so roughly 55 will sit above any 99th percentile by chance. A single high gene there means little. The operon survives because its six members agree and because the positional null - which keeps the co-regulation of neighbours - is the one it has to beat.
+
 ## The double dissociation
 
 This is what settles it, and neither half comes from the discovery data.

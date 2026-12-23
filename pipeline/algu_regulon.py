@@ -227,10 +227,82 @@ def contrast_space_test() -> tuple[pd.DataFrame, pd.DataFrame]:
                     "null_p95": round(p95, 3), "band_n": len(band), "null_n": len(null),
                     "percentile": round(float((null <= obs).mean() * 100), 1),
                     "above_null_p95": bool(obs > p95)})
-    return pd.DataFrame(out), M
+    return pd.DataFrame(out), M, B
+
+
+MRP_OPERON = [f"PP_{n}" for n in range(2225, 2231)]   # Na+/H+ antiporter subunits G,F,E,D,C,A
+SALT_CONTRASTS = ["stress_panel:S01", "stress_panel:S02", "stress_panel:S11"]
+
+
+def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
+    """The free route docs/TASKS.md asked for: which operons track K2/K3 across contrasts?
+
+    Ranking every gene by its fold-change correlation with tssB3 over the held-out contrasts
+    answers it without new data and without a hypothesis to flatter. Two nulls, because a
+    single gene scoring high means little among 5,500: one draws expression-matched sets of
+    the same size, the other slides a window of the same size along the genome, which is the
+    harder comparison because neighbours are co-regulated by construction."""
+    y = M.loc[K3_B]
+
+    def rho(tags, sub=None):
+        m_ = sub if sub is not None else M
+        yy = m_.loc[K3_B]
+        s = m_.reindex([t for t in tags if t in m_.index]).median()
+        ok = s.notna() & yy.notna()
+        return float(_st.spearmanr(s[ok], yy[ok]).statistic) if ok.sum() >= 8 else np.nan
+
+    per_gene = {}
+    for t in M.index:
+        v, ok = M.loc[t], M.loc[t].notna() & y.notna()
+        if ok.sum() >= 12:
+            per_gene[t] = _st.spearmanr(v[ok], y[ok]).statistic
+    per_gene = pd.Series(per_gene).dropna().sort_values(ascending=False)
+
+    # the operon, against both nulls and against subsets of the contrasts
+    rows = []
+    mb = B.mean(axis=1)
+    am = mb.reindex(MRP_OPERON).mean()
+    band = mb[(mb >= am / 3) & (mb <= am * 3)].drop(
+        index=[g for g in MRP_OPERON + [K3_B] for g in [g] if g in mb.index], errors="ignore")
+    for keep, lab in [(list(M.columns), "all held-out contrasts"),
+                      ([c for c in M.columns if c not in SALT_CONTRASTS], "salt contrasts dropped"),
+                      ([c for c in M.columns if c.startswith("stress_panel")
+                        and c not in SALT_CONTRASTS], "stress panel only, no salt"),
+                      ([c for c in M.columns if not c.startswith("stress_panel")],
+                       "no stress panel at all")]:
+        sub = M[keep]
+        obs = rho(MRP_OPERON, sub)
+        rng = np.random.default_rng(NULL_SEED)
+        null = np.array([rho(list(rng.choice(band.index.to_numpy(), 6, replace=False)), sub)
+                         for _ in range(1500)])
+        null = null[np.isfinite(null)]
+        rows.append({"contrasts": lab, "n": int(sub.loc[K3_B].notna().sum()),
+                     "rho": round(obs, 3), "null_p95": round(float(np.percentile(null, 95)), 3),
+                     "null_p99": round(float(np.percentile(null, 99)), 3),
+                     "percentile": round(float((null <= obs).mean() * 100), 1),
+                     "above_null_p99": bool(obs > np.percentile(null, 99))})
+    subset = pd.DataFrame(rows)
+
+    # positional null: every 6-gene window of genomic neighbours
+    ordered = sorted([t for t in M.index if t in ann], key=lambda t: ann[t]["start"])
+    wins = [(rho(ordered[i:i + 6]), ordered[i], ordered[i + 5])
+            for i in range(len(ordered) - 6)]
+    wins = [w for w in wins if np.isfinite(w[0])]
+    wins.sort(reverse=True)
+    top = pd.DataFrame([{"rho": round(v, 3), "from": a_, "to": b_,
+                         "from_product": ann[a_]["product"][:46],
+                         "to_product": ann[b_]["product"][:46]} for v, a_, b_ in wins[:8]])
+    obs = rho(MRP_OPERON)
+    top.attrs["n_windows"] = len(wins)
+    top.attrs["beating"] = int(sum(1 for v, _, _ in wins if v > obs))
+    return per_gene, subset, top
 
 
 # ---------------- main
+
+
+def top_table(w: pd.DataFrame) -> str:
+    return w.to_markdown(index=False)
 
 
 def main() -> None:
@@ -287,10 +359,22 @@ def main() -> None:
                             (K2_B, ALGINATE, "tssB2 vs alginate operon")]]
     ho = pd.DataFrame(ho)
     ho["design"] = "levels across libraries"
-    cs, _M = contrast_space_test()
+    cs, _M, _B = contrast_space_test()
     cs["design"] = "fold changes across contrasts"
     ho = pd.concat([ho, cs], ignore_index=True)
     ho.to_csv(OUT / "held_out.tsv", sep="\t", index=False)
+
+    # ---------- the genome-wide co-expression scan
+    ann_by_old = {t: r for t, r in ann[~ann.index.duplicated()].to_dict("index").items()}
+    per_gene, mrp_subset, mrp_windows = coexpression_scan(_M, _B, ann_by_old)
+    pg = pd.DataFrame({"rho_with_tssB3": per_gene.round(3)})
+    pg["product"] = [ann_by_old.get(t, {}).get("product", "")[:60] for t in pg.index]
+    pg.index.name = "old_locus_tag"
+    pg.to_csv(OUT / "coexpression_rank.tsv", sep="\t")
+    mrp_subset.to_csv(OUT / "antiporter_subsets.tsv", sep="\t", index=False)
+    print(f"[T12] co-expression scan: {len(per_gene)} genes ranked; "
+          f"antiporter operon rho {mrp_subset.loc[0, 'rho']}, "
+          f"{mrp_windows.attrs['beating']} of {mrp_windows.attrs['n_windows']} genomic windows beat it")
 
     # ---------- the double dissociation, which is what actually settles the question
     # Two independent experiments break the link in opposite directions, and between them they
@@ -442,6 +526,37 @@ def main() -> None:
           "is 0.192, below its null. The inflated version was computed and discarded in this "
           "session; it is recorded here because it is the kind of number that survives into a "
           "result if nobody writes down that it was wrong.", "",
+          "## What actually tracks K3 unit B, genome-wide", "",
+          "docs/TASKS.md asked for operons whose expression tracks K2/K3, as the route to a "
+          "candidate regulator that needs no new data. Ranking all "
+          f"{len(per_gene):,} genes by how their fold change follows tssB3 across the "
+          f"{int(_M.loc[K3_B].notna().sum())} held-out contrasts gives an answer, though not "
+          "the kind the task expected. After the K3 cluster itself, the best-correlated "
+          "neighbourhood in the genome is **PP_2225-PP_2230, a complete Mrp-type "
+          "monovalent cation/H+ antiporter** (subunits G, F, E, D, C, A). It is one operon: "
+          "six genes on the minus strand, consecutive stop/start codons overlapping by 3 bp.",
+          "",
+          "Every subunit correlates on its own (rho 0.52 to 0.79) and the operon median is "
+          f"{mrp_subset.loc[0, 'rho']:+.3f}. Two nulls, and it clears both: no draw of 1,500 "
+          "expression-matched 6-gene sets reaches it, and of "
+          f"{mrp_windows.attrs['n_windows']:,} six-gene windows of genomic neighbours only "
+          f"{mrp_windows.attrs['beating']} beats it - the window containing tssB3 itself.", "",
+          top_table(mrp_windows), "",
+          "It is not an artefact of the salt arms that T13 was about:", "",
+          mrp_subset.to_markdown(index=False), "",
+          "Dropping every salt contrast leaves it at +0.797, and the nine contrasts from "
+          "outside the stress panel give +0.867 on their own. So this is not T13 restated.",
+          "",
+          "What it does and does not say: the antiporter is an effector of cation and pH "
+          "homeostasis, not a regulator, so this names no transcription factor and shows no "
+          "causation. It says K3 unit B's promoter rises and falls with the cell's monovalent "
+          "cation/proton homeostasis response specifically, across six studies and conditions "
+          "that include no salt at all - which is a sharper statement of what the promoter "
+          "responds to than 'osmotic' was, and a testable one.", "",
+          "A caution on the ranking as a whole: 5,483 genes were scored, so roughly 55 will "
+          "sit above any 99th percentile by chance. A single high gene there means little. "
+          "The operon survives because its six members agree and because the positional null "
+          "- which keeps the co-regulation of neighbours - is the one it has to beat.", "",
           "## The double dissociation", "",
           "This is what settles it, and neither half comes from the discovery data.", "",
           (dis.to_markdown(index=False) if len(dis) else "_not computed_"), "",
