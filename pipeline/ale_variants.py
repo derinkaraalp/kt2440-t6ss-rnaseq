@@ -1,27 +1,40 @@
 #!/usr/bin/env python3
-"""T12 - find the mutation behind the A6 state, from the RNA-seq reads themselves.
+"""T12 - look for the mutation behind the A6 state in the RNA-seq reads themselves.
 
-docs/TASKS.md recorded that "no structural evidence is reachable from these BAMs (bowtie2 ran
-end-to-end, so there are no soft clips)" and concluded that a variant is a wet-lab question.
-That is right about breakpoints and wrong about point mutations: an RNA-seq read carries the
-sequence of the transcript it came from, so any substitution or small indel inside an EXPRESSED
-gene is in the reads whether or not anything was clipped. The ALE isolates are clonal and
-haploid, so a real mutation sits at ~100 % of the reads over it, not at 50 %.
+docs/TASKS.md closes the cheap route correctly: PRJNA655507 holds 14 runs, all RNA-Seq, and
+its BioSamples carry no runs elsewhere, so no public DNA exists for these isolates. It is also
+right that bowtie2 ran end-to-end, so no breakpoint leaves a soft clip. What neither point
+covers is that an RNA-seq read carries the sequence of the transcript it came from, so a
+substitution or small indel inside an EXPRESSED gene is in the reads already. That is a
+narrow opening, not a refutation of TASKS.md, and this script tries only that.
 
-The comparison is the cleanest the experiment offers: A6 against its two sister lineages, A5
-and A8. Same ancestor, same galETKM engineering, same selection, same laboratory, same
-sequencing run - so a difference between them is a difference the evolution produced.
+The isolates are clonal and haploid, so a fixed mutation sits at ~100 % of the reads over it,
+not at 50 %. The comparison is A6 against its two sister lineages A5 and A8: same ancestor,
+same galETKM engineering, same selection regime (results/ALE/samples.tsv), so a difference
+between them is one the evolution produced.
 
-Nothing here is a general variant caller. It reports positions where
+A position is reported when
 
-  - every A6 library agrees on one non-reference base, at >= MIN_ALT_FRAC of its reads, and
-  - every control library is reference at >= MIN_REF_FRAC, and
-  - both sides are covered at >= MIN_DEPTH
+  - every A6 library agrees on one non-reference allele at >= MIN_ALT_FRAC of its reads, and
+  - every control library is reference at >= MIN_REF_FRAC AND carries that allele at
+    <= MAX_CTRL_ALT, and
+  - both sides are covered at >= MIN_DEPTH.
 
-which for a clonal isolate is what a fixed mutation looks like, and which deliberately cannot
-see anything heterogeneous, lowly expressed, or inside a gene that is off in one group. That
-last exclusion matters here: K2/K3 are off in A5 and A8, so this scan can say nothing about
-their own sequence.
+WHAT THIS CANNOT SEE, which is most of what could be responsible:
+
+  - Anything intergenic. gene and pseudogene features cover 5,523,101 of 6,181,873 bp, so
+    10.7 % of the chromosome is outside any feature - and untranscribed spacer gets no reads
+    at all, whatever the annotation says. A promoter or operator change, which is exactly
+    what a trans-acting regulatory lesion might be, is invisible here.
+  - Anything in a gene that is off in either group. K2 and K3 are silent in A5 and A8, so
+    this scan can say nothing about their own sequence.
+  - Any rearrangement, insertion element, duplication or large deletion.
+  - Anything heterogeneous in the population, by construction.
+  - Anything below MIN_DEPTH in any one of the six libraries. The run prints the usable
+    footprint; read it before concluding that a gene was covered.
+
+So a null result here excludes a point mutation in a well-expressed shared gene and nothing
+more. A hit would be a lead to confirm by Sanger, not a finished answer.
 
 Usage: /opt/t6ss-venv/bin/python pipeline/ale_variants.py      (from the repository root)
 """
@@ -47,6 +60,7 @@ CTRL = {"SRX8894563": "A5_rep1", "SRX8894564": "A5_rep2",
 MIN_DEPTH = 10          # per library, on both sides
 MIN_ALT_FRAC = 0.90     # clonal: a fixed mutation is ~all the reads
 MIN_REF_FRAC = 0.95     # and the controls should be ~all reference
+MAX_CTRL_ALT = 0.05     # ...AND must not themselves carry the allele; see below
 MAPQ = 10               # drops the hcp2/hcp3-style multi-mappers CLAUDE.md warns about
 BASEQ = 20
 
@@ -128,11 +142,11 @@ def main() -> None:
             f = ln.rstrip("\n").split("\t")
             if len(f) < 3 + 3 * len(order):
                 continue
-            scanned += 1
             chrom, pos, ref = f[0], int(f[1]), f[2].upper()
             depths = [int(f[3 + 3 * i]) for i in range(len(order))]
             if min(depths) < MIN_DEPTH:
                 continue
+            scanned += 1          # positions USABLE in every library, not lines read
             cols = [parse_bases(f[4 + 3 * i], ref) for i in range(len(order))]
             # the case libraries must agree on one non-reference allele, near-fixed
             alts = []
@@ -147,7 +161,17 @@ def main() -> None:
             if len(alts) < n_case or len(set(alts)) != 1:
                 continue
             alt = alts[0]
+            # Two control conditions, not one. Requiring only a high reference fraction is
+            # wrong for insertions: mpileup writes an inserted base as ".+1C", so the read is
+            # counted as reference AND as carrying the insertion, and a +1C present in every
+            # library keeps ref_frac at ~1.0 while passing the case test as well. Verified on
+            # this pipeline's own BAMs: at NC_002947.4:307,865 six wild-type GSE322955
+            # libraries all show ref_frac 1.000 with "indel+C" at 0.92-0.96, which the
+            # reference-fraction test alone reports as a fixed case-specific difference.
             if any(c.get(ref, 0) / d < MIN_REF_FRAC for c, d in
+                   zip(cols[n_case:], depths[n_case:])):
+                continue
+            if any(c.get(alt, 0) / d > MAX_CTRL_ALT for c, d in
                    zip(cols[n_case:], depths[n_case:])):
                 continue
             hits.append(dict(chrom=chrom, pos=pos, ref=ref, alt=alt,

@@ -49,13 +49,21 @@ OUT = Path("results/algu")
 GFF = Path("data/reference/annotation.gff")
 
 ALGU_OP = ["PP_1427", "PP_1428", "PP_1429", "PP_1430"]   # algU(rpoE)-mucA-mucB-mucD
-ALGINATE = [f"PP_{n}" for n in range(1280, 1289)]        # alginate biosynthesis, minus strand
+# The contiguous minus-strand alginate block runs PP_1277-PP_1288, twelve genes with 12-141 bp
+# gaps. It was cut at 1280 here until the T12 audit; PP_1277 (AlgA) and PP_1278 (AlgF) are part
+# of it (PP_1276 is on the plus strand and PP_1289 is 801 bp away, so those are the real ends).
+ALGINATE = [f"PP_{n}" for n in range(1277, 1289)]
 K3_B = "PP_2624"      # tssB3, promoter-proximal gene of K3 unit B
 K2_B = "PP_4074"      # tssB2, the same position in K2
 K3_UNIT_B = [f"PP_{n}" for n in range(2610, 2625)]
 K3_UNIT_A = [f"PP_{n}" for n in range(2625, 2628)]
 K2_UNIT_B = [f"PP_{n}" for n in range(4074, 4086)]
 K1 = [f"PP_{n}" for n in range(3088, 3111)]
+# Any null band must exclude the target's own clusters: a draw containing another K3 gene is
+# not a null draw. The T12 audit found 17.7 % of draws in one band were contaminated this way.
+HCP = ["PP_4082", "PP_2615"]        # hcp2, hcp3 - see CLAUDE.md
+ALL_T6SS = sorted(set(K3_UNIT_B + K3_UNIT_A + K2_UNIT_B + K1 + [K3_B, K2_B]
+                      + [f"PP_{n}" for n in range(4071, 4074)]))
 
 NULL_N = 2000
 NULL_SEED = 2026
@@ -90,9 +98,13 @@ def gff_genes() -> pd.DataFrame:
 # ---------------- levels (T13's statistic, unchanged)
 
 
-def study_levels(st: str, call: str) -> tuple[pd.DataFrame, pd.Series]:
-    """Per-library level of every gene in one study, and raw sense counts for the T6SS genes."""
-    ann, m2 = fc_read(counts_path(st, call))
+def study_levels(st: str, call: str, q10: bool = False) -> tuple[pd.DataFrame, pd.Series]:
+    """Per-library level of every gene in one study, and raw sense counts for the T6SS genes.
+
+    q10 reads the MAPQ >= 10 table instead. The library size and the median detected gene
+    still come from the unfiltered -s 0 matrix, so the scale is the same one every other
+    level in this project is on and the two columns can be compared."""
+    ann, m2 = fc_read(counts_path(st, call, q10=q10))
     _, m0 = fc_read(counts_path(st, "0"))
     lib, med = ref_scale(m0, ann["Length"])
     kb = ann["Length"] / 1000.0
@@ -147,7 +159,8 @@ def tracks(wide: pd.DataFrame, gene_mean: pd.Series, target: str, reporter: list
     obs = float(_st.spearmanr(y, wide.loc[rep].mean(axis=0)).statistic)
     m = float(gene_mean.reindex(rep).mean())
     band = gene_mean[(gene_mean >= m / 2) & (gene_mean <= m * 2)]
-    band = band.drop(index=[g for g in rep + [target] if g in band.index], errors="ignore")
+    band = band.drop(index=[g for g in rep + [target] + ALL_T6SS if g in band.index],
+                     errors="ignore")
     rng = np.random.default_rng(NULL_SEED)
     null = []
     for _ in range(NULL_N):
@@ -172,7 +185,11 @@ HELD_OUT_CONTRASTS = [
 ] + [("GSE118554", "P013_s2"), ("GSE149827", "P016_s2"), ("GSE149827", "P020_s2"),
      ("GSE214391", "P021_s2"), ("GSE281821", "s2"), ("GSE287362", "P025_s1"),
      ("GSE287362", "P026_s1"), ("controls", "H1_allQ10"), ("controls", "H2_allQ10"),
-     ("controls", "H3_allQ10"), ("controls", "H4_allQ10")]
+     ("controls", "H3_allQ10")]
+# controls:H4_allQ10 was in this list and is not independent of the two above it: over the
+# 5,516 genes present in all three it equals H1 + H3 at Pearson r = 0.999991 (it is the
+# interaction arm of one 2x2 factorial, which results/controls/NOTES.md already records).
+# Dropping it is the point of naming contrasts explicitly instead of globbing them.
 
 
 def contrast_space_test() -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -214,7 +231,7 @@ def contrast_space_test() -> tuple[pd.DataFrame, pd.DataFrame]:
         obs, n = rho(rep, y)
         am = mb.reindex([g for g in rep if g in mb.index]).mean()
         band = mb[(mb >= am / 2) & (mb <= am * 2)].drop(
-            index=[g for g in rep + [K3_B, K2_B] if g in mb.index], errors="ignore")
+            index=[g for g in rep + ALL_T6SS if g in mb.index], errors="ignore")
         rng = np.random.default_rng(NULL_SEED)
         null = []
         for _ in range(NULL_N):
@@ -263,7 +280,7 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
     mb = B.mean(axis=1)
     am = mb.reindex(MRP_OPERON).mean()
     band = mb[(mb >= am / 3) & (mb <= am * 3)].drop(
-        index=[g for g in MRP_OPERON + [K3_B] for g in [g] if g in mb.index], errors="ignore")
+        index=[g for g in MRP_OPERON + ALL_T6SS if g in mb.index], errors="ignore")
     for keep, lab in [(list(M.columns), "all held-out contrasts"),
                       ([c for c in M.columns if c not in SALT_CONTRASTS], "salt contrasts dropped"),
                       ([c for c in M.columns if c.startswith("stress_panel")
@@ -286,7 +303,7 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
     # positional null: every 6-gene window of genomic neighbours
     ordered = sorted([t for t in M.index if t in ann], key=lambda t: ann[t]["start"])
     wins = [(rho(ordered[i:i + 6]), ordered[i], ordered[i + 5])
-            for i in range(len(ordered) - 6)]
+            for i in range(len(ordered) - 5)]   # -5, so the last window is included
     wins = [w for w in wins if np.isfinite(w[0])]
     wins.sort(reverse=True)
     top = pd.DataFrame([{"rho": round(v, 3), "from": a_, "to": b_,
@@ -344,9 +361,38 @@ def main() -> None:
     gain["product"] = [ann["product"].get(t, "")[:58] for t in gain.index]
     gain = gain[["A6", "max_others", "raw_A6", "product"]].sort_values("A6", ascending=False)
     gain.to_csv(OUT / "a6_gain.tsv", sep="\t")
-    # and the reverse, which is how a deleted repressor would look
-    lost = per[(per[others].min(axis=1) >= 0.20) & (per[A6] < 0.05 * med_o)
-               & (per_raw[A6] <= 5)]
+    # And the reverse, which is how a deleted repressor would look. The first version of this
+    # rule asked for a 20-fold separation AND <= 5 raw reads in A6 - a cap with no counterpart
+    # in the gain rule, corresponding to a level around 0.006, sixteen times below the 0.10 the
+    # gain rule itself calls "silent". It returned 0 for all seven lineages when each was made
+    # focal, so its "0" measured the rule, not the biology. Both are kept: the strict one for
+    # continuity, and the exact mirror of the gain rule, which is the one to read.
+    lost_strict = per[(per[others].min(axis=1) >= 0.20) & (per[A6] < 0.05 * med_o)
+                      & (per_raw[A6] <= 5)]
+    lost = per[(per[others].min(axis=1) >= 0.30) & (per[A6] <= 0.10)]
+    if len(lost):
+        lo = lost[[A6] + others].copy()
+        lo["product"] = [ann["product"].get(t, "")[:58] for t in lo.index]
+        lo.round(3).to_csv(OUT / "a6_lost.tsv", sep="\t")
+
+    # ---------- hcp2/hcp3, which CLAUDE.md requires to be reported with a MAPQ >= 10 count
+    # They are 99.4 % identical over 516 bp, so reads multi-map between them; the all-reads
+    # number alone is not interpretable for either gene. This block was missing until the
+    # T12 audit, which also found that the 46-gene gain list is 45 at MAPQ >= 10, with hcp2
+    # and hcp3 ENTERING it - so the mandate changes a result here, it is not a formality.
+    lv10, raw10 = study_levels(DISCOVERY_STUDY, "2", q10=True)
+    per10 = lv10.T.groupby(groups_of(DISCOVERY_STUDY).reindex(lv10.columns).values).mean().T
+    raw10g = raw10.T.groupby(groups_of(DISCOVERY_STUDY).reindex(raw10.columns).values).sum().T
+    hcp = pd.DataFrame({
+        "level_all": per.reindex(HCP)[A6].round(3),
+        "level_Q10": per10.reindex(HCP)[A6].round(3),
+        "reads_all_A6": per_raw.reindex(HCP)[A6].fillna(0).astype(int),
+        "reads_Q10_A6": raw10g.reindex(HCP)[A6].fillna(0).astype(int),
+        "level_all_others": per.reindex(HCP)[others].median(axis=1).round(3),
+        "level_Q10_others": per10.reindex(HCP)[others].median(axis=1).round(3)})
+    hcp.index.name = "old_locus_tag"
+    hcp.to_csv(OUT / "hcp2_hcp3_mapq.tsv", sep="\t")
+    gain10 = per10[(per10[others].max(axis=1) <= 0.10) & (per10[A6] >= 0.30)]
 
     # ---------- HELD OUT: every stranded library that is NOT the discovery study
     wide, gene_mean = all_levels()
@@ -467,7 +513,11 @@ def main() -> None:
                        xytext=(4, 3), textcoords="offset points")
     ax[1].axhline(0, c="#888", lw=.8); ax[1].axvline(0, c="#888", lw=.8)
     ax[1].set_xlabel("algU operon median log2FC"); ax[1].set_ylabel("tssB3 log2FC")
-    ax[1].set_title("the stress panel: AlgU is sufficient, not necessary\n"
+    # This title read "AlgU is sufficient, not necessary" until the T12 audit - the inverse of
+    # the file's own conclusion, and a claim this panel cannot make either way: only one of its
+    # arms has the algU operon above +1, and tssB3 is up in that one, so there is no arm here
+    # with AlgU on and T6SS off.
+    ax[1].set_title("the stress panel: AlgU is not necessary\n"
                     "S01 fires tssB3 with no AlgU at all")
 
     hb = held.loc[[g for g in ALGU_OP if g in held.index]].mean(axis=0)
@@ -490,10 +540,18 @@ def main() -> None:
     # ---------- REGULON.md
     md = ["# T12 - why does the A6 lineage switch K2 and K3 on?", "",
           "**A6 has an activated AlgU, the sigma-22 / RpoE-family envelope stress sigma factor, "
-          "and its alginate regulon is on with it.** The same state turns up, in a different "
-          "experiment and a different lab, after 60 minutes of salt - where K2 and K3 are also "
-          "on. But a 7-minute salt shock fires K3 with no AlgU response at all, so AlgU is "
-          "sufficient for this state and not necessary for the early one.", "",
+          "and its alginate regulon is on with it.** That is the finding. It is not an "
+          "explanation of the K2/K3 switch, and the rest of this file is mostly the record of "
+          "it failing to become one.", "",
+          "A 7-minute salt shock fires K3 with no AlgU response at all, so AlgU is **not "
+          "necessary**. An independently evolved lineage switches AlgU and alginate on while "
+          "K3 stays within a 2.8-fold bound, so AlgU is **not sufficient** at anything like "
+          "A6's effect size. Eight held-out tests fail to couple K2/K3 to AlgU, though they "
+          "are underpowered and so cannot establish the absence either.", "",
+          "Until the T12 audit this headline said the opposite - \"AlgU is sufficient for this "
+          "state and not necessary for the early one\" - directly contradicting the file's own "
+          "conclusion further down, and the figure carried the same inverted title. Both are "
+          "corrected; the error is recorded rather than quietly removed.", "",
           "**This was not pre-registered.** The hypothesis was read off the discovery data "
           "below. Discovery and test are separated as far as the data allow, but nothing here "
           "has the standing of T13's or T14's pre-registered rules.", "",
@@ -509,10 +567,27 @@ def main() -> None:
           "part of the alginate biosynthesis operon. Widening to the whole operon shows all "
           "nine genes up together, 7.6x to 179x. The gene above them, PP_1289, does not move.",
           "",
-          "### No gene was lost", "",
-          f"A deleted or disrupted repressor would read as expression present in all six other "
-          f"lineages and absent in A6. There are **{len(lost)}** such genes. Whatever A6 "
-          f"carries, it does not abolish a transcript.", "",
+          "### What A6 switched off", "",
+          "A deleted or disrupted repressor would read as expression present in all six other "
+          "lineages and absent in A6. This file first reported **0** such genes and concluded "
+          "that A6 abolishes no transcript. That was an artefact of an asymmetric rule, and "
+          "the conclusion is withdrawn.", "",
+          f"The strict rule used then - a 20-fold drop *and* at most 5 raw reads - returns "
+          f"{len(lost_strict)} genes, and returns 0 for every one of the seven lineages when "
+          "each is made focal in turn, so it carries no information about A6. The exact mirror "
+          "of the gain rule (at least 0.30 in all six others, at most 0.10 in the focal "
+          f"lineage) returns **{len(lost)}**, and only for A6:", "",
+          (lost[[A6] + others].round(3).to_markdown() if len(lost) else "_none_"), "",
+          "results/controls/NOTES.md already recorded genes 40-50x down in A6 against both "
+          "sisters, so the '0' contradicted the repository's own earlier finding.", "",
+          "### hcp2 and hcp3 at MAPQ >= 10", "",
+          "CLAUDE.md requires these two to be reported with a MAPQ >= 10 count beside the "
+          "all-reads count, because they are 99.4 % identical over 516 bp and reads multi-map "
+          "between them. That was missing from the first version of this file, and it is not "
+          "a formality: the gain rule returns 46 genes on all reads and "
+          f"{len(gain10)} at MAPQ >= 10, with hcp2 and hcp3 entering the list once the "
+          "multi-mappers are dropped.", "",
+          hcp.to_markdown(), "",
           "## The AlgU operon itself", "",
           "AlgU transcribes its own operon, so algU-mucABCD reads out AlgU activity. In A6 all "
           "four genes are up and in no other lineage is any of them:", "",
@@ -525,10 +600,22 @@ def main() -> None:
           "against a null of same-sized, expression-matched gene sets - the comparison T14 "
           "found the pre-registered rule C had got wrong.", "",
           ho.to_markdown(index=False), "",
-          "**Every one of the eight tests fails.** The reporter sets do not track K2 or K3 "
-          "better than level-matched random sets of the same size. So K2/K3 are not generally "
-          "coupled to AlgU activity: what A6 and the 60-minute salt arm share is a state, not "
-          "a regulon relationship these data can demonstrate.", "",
+          "**Every one of the eight tests fails to reject its null.** No reporter set tracks "
+          "K2 or K3 better than expression-matched random sets of the same size.", "",
+          "That is a failure to demonstrate coupling, which is not the same as demonstrating "
+          "its absence, and the earlier wording here ('K2/K3 are not generally coupled to "
+          "AlgU activity') overstated it. These tests are underpowered: rejection needs rho "
+          "above the null's 95th percentile, so the minimum detectable correlation is 0.33 to "
+          "0.44 across the eight, and the 95 % confidence interval on the headline 0.192 runs "
+          "from about -0.27 to +0.59. A real moderate coupling of rho 0.3 would be missed more "
+          "often than not. What the tests do establish is that nothing strong enough to carry "
+          "the A6 effect is visible, and that the hypothesis gets no support from them.", "",
+          "Two further limits of this design, found by the audit and not yet fixed in the "
+          "data: four of the twenty contrasts take tssB3 from unstranded (-s 0) libraries, "
+          "which CLAUDE.md warns measures mostly antisense for low-expressed K2/K3 genes; and "
+          "`controls:H4_allQ10` was in the list until the audit although it equals H1 + H3 at "
+          "r = 0.999991, being the interaction arm of one 2x2 factorial. It has been removed, "
+          "which is why these numbers differ slightly from the first committed version.", "",
           "One number here is a correction rather than a result. Globbing every DESeq2 table "
           "instead of naming one per contrast counts the same experiment up to five times "
           "(`P011_sense`, `P011_senseQ10`, `P011_noBad_sense`, `P011_noBad_senseQ10` and the "
@@ -545,62 +632,95 @@ def main() -> None:
           "the kind the task expected. After the K3 cluster itself, the best-correlated "
           "neighbourhood in the genome is **PP_2225-PP_2230, a complete Mrp-type "
           "monovalent cation/H+ antiporter** (subunits G, F, E, D, C, A). It is one operon: "
-          "six genes on the minus strand, consecutive stop/start codons overlapping by 3 bp.",
-          "",
+          "six genes on the minus strand, with stop and start codons overlapping by 4 bp at "
+          "four junctions and 1 bp at the fifth.", "",
           "Every subunit correlates on its own (rho 0.52 to 0.79) and the operon median is "
-          f"{mrp_subset.loc[0, 'rho']:+.3f}. Two nulls, and it clears both: no draw of 1,500 "
-          "expression-matched 6-gene sets reaches it, and of "
-          f"{mrp_windows.attrs['n_windows']:,} six-gene windows of genomic neighbours only "
-          f"{mrp_windows.attrs['beating']} beats it - the window containing tssB3 itself.", "",
-          top_table(mrp_windows), "",
-          "It is not an artefact of the salt arms that T13 was about:", "",
-          mrp_subset.to_markdown(index=False), "",
-          "Dropping every salt contrast leaves it at +0.797, and the nine contrasts from "
-          "outside the stress panel give +0.867 on their own. So this is not T13 restated.",
-          "",
-          "What it does and does not say: the antiporter is an effector of cation and pH "
-          "homeostasis, not a regulator, so this names no transcription factor and shows no "
-          "causation. It says K3 unit B's promoter rises and falls with the cell's monovalent "
-          "cation/proton homeostasis response specifically, across six studies and conditions "
-          "that include no salt at all - which is a sharper statement of what the promoter "
-          "responds to than 'osmotic' was, and a testable one.", "",
-          "A caution on the ranking as a whole: 5,483 genes were scored, so roughly 55 will "
-          "sit above any 99th percentile by chance. A single high gene there means little. "
-          "The operon survives because its six members agree and because the positional null "
-          "- which keeps the co-regulation of neighbours - is the one it has to beat.", "",
-          "### A6 does not use that route", "",
-          "If the antiporter marks the path from a cation/proton signal to this promoter, the "
-          "lineage with the promoter fully on should be on that path. It is not.", "",
+          f"{mrp_subset.loc[0, 'rho']:+.3f}. It is robust to how the contrasts are chosen: "
+          "leave-one-contrast-out and leave-one-study-out both stay in the high 0.7s to low "
+          "0.8s, and it is not a promiscuous correlator - ranking every gene against the "
+          "operon median puts tssB3 behind only the subunits themselves.", "",
+          mrp_subset.to_markdown(index=False), "", top_table(mrp_windows), "",
+          "**What the two nulls are worth, which is less than the first version of this file "
+          "claimed.** The expression-matched null is size- and expression-matched but not "
+          "coherence-matched: a random six-gene draw does not co-vary, while any real operon "
+          "does, so it is a straw man for an operon. The positional null is worse than weak, "
+          "it is circular - this operon was *selected* as the top-ranked non-K3 neighbourhood "
+          "by the very scan the window test then grades it against, and the one window that "
+          "beats it contains tssB3 itself. Neither null supports a p-value. What they do "
+          "support is the weaker and still useful statement that the operon is the top "
+          "non-T6SS hit of an unbiased genome-wide ranking.", "",
+          "A caution on that ranking: about 5,480 genes were scored, so roughly 55 sit above "
+          "any 99th percentile by chance. A single high gene means nothing. This one is worth "
+          "reporting because its six members agree and because they form one annotated "
+          "operon, not because it cleared a null.", "",
+          "**And the amplitude is small.** The earlier wording here, that the promoter 'rises "
+          "and falls with' cation/proton homeostasis, overstated what is in the data. Across "
+          "these contrasts the antiporter's median log2FC runs only -0.87 to +0.81 and stays "
+          "within +/-0.5 in 16 of 19, while tssB3 swings -1.83 to +5.99. Even in the 60-minute "
+          "salt arm it moves +0.339 log2 (1.26x), with two of six subunits significant and "
+          "PP_2225 going the other way. The operon is one of the *stabler* gene sets in the "
+          "genome. So the honest statement is about rank, not amplitude: among all genes, the "
+          "small movements of this operon follow the large movements of tssB3 more closely "
+          "than any other operon's do. That is a lead worth testing, not a measured response.",
+          "", "### Does A6 use that route? The data cannot say", "",
           a6_mrp.to_markdown(), "",
-          "All six subunits sit between 0.8 and 1.0 times the other lineages while tssB3 is "
-          "113 times up. A6 does have NAGGN up - the osmoprotectant peptidase PP_1748 at "
-          "0.329 against 0.083, PP_1750 at 0.652 against 0.064 - so parts of an "
-          "osmotic-flavoured programme are running, but the antiporter that tracks the "
-          "promoter everywhere else is not among them.", "",
-          "So there are at least two routes to the same promoter output: the one visible "
-          "across stress conditions, which engages cation/proton homeostasis, and whatever "
-          "A6 did, which engages AlgU and alginate instead and leaves the antiporter alone. "
-          "That is the sharpest answer this task's question has: **A6 does not switch K2/K3 "
-          "on by the route everything else uses.**", "",
-          "## The double dissociation", "",
-          "This is what settles it, and neither half comes from the discovery data.", "",
+          "This table was published with the reading that A6, which has the promoter fully "
+          "on, leaves the antiporter untouched - and so that there must be two different "
+          "routes to the promoter. **That reading is withdrawn.** It compared 0.81-1.01x "
+          "against 'tssB3 113x up', which is a category error once the paragraph above is "
+          "taken seriously: the antiporter never moves much anywhere, so its not moving in A6 "
+          "carries no information.", "",
+          "Tested properly it is a non-result. Taking each lineage's antiporter level relative "
+          "to its own genome-wide median, the six others give -1.200 +/- 0.215 (log2) and A6 "
+          "gives -1.380: t = -0.77, p = 0.47. A6 sits inside the lineage scatter, and A8 at "
+          "-1.573 is further from the mean than A6 is. The design also lacks the resolution to "
+          "exclude salt-arm-level engagement, which would be a change of about +0.34 log2. "
+          "A6's NAGGN induction is a fifth to a third of the salt arm's in log2, and scaled by "
+          "that the predicted antiporter change is around 1.05-1.09x - below this panel's "
+          "lineage scatter either way.", "",
+          "So 'two routes' is withdrawn as well. One isolate, sequenced twice, cannot carry "
+          "it, and the second route was AlgU, which fails all eight of its own held-out "
+          "tests.", "",
+          "## Two arms that break the link in opposite directions", "",
+          "The first version of this section called these a *double dissociation*. That label "
+          "is withdrawn: a dissociation is a manipulation, and AlgU is never manipulated here. "
+          "There is no algU or mucA mutant anywhere in this repository - both arms are "
+          "observational contrasts in which AlgU happened to move or not. The two rows also "
+          "share their control libraries. What follows is evidence, not a demonstration.", "",
           (dis.to_markdown(index=False) if len(dis) else "_not computed_"), "",
-          "A 7-minute salt shock drives tssB3 +4.86 (padj 6e-16) with the algU operon at -0.06 "
-          "and algD at +0.11: **AlgU is not necessary.** An independently evolved KT2440 "
-          "lineage from another laboratory reaches the same mucoid-like state - rpoE +2.96 "
-          "(padj 8e-63), algD +6.29 (padj 5e-77) - with tssB3 at +0.24 and padj 0.81: "
-          "**AlgU is not sufficient.** (tssB2 does rise there, +1.51 at padj 9e-4, so K2 is "
-          "not quite as clean a negative as K3.)", "",
+          "**Not necessary** is the stronger arm. A 7-minute salt shock drives tssB3 +4.86 "
+          "(padj 6e-16) while rpoE sits at -0.27 with a tight interval (baseMean 1110, 95 % "
+          "CI about -0.56 to +0.02) - a real exclusion. The algD half of that arm is not: its "
+          "interval spans roughly -1.0 to +1.2 and 6 of the alginate genes are not testable "
+          "there, so the arm rests on rpoE alone.", "",
+          "**Not sufficient** is weaker than it was written. An independently evolved KT2440 "
+          "lineage switches rpoE +2.96 (padj 8e-63) and algD +6.29 (padj 5e-77) with tssB3 at "
+          "+0.24, padj 0.81. But baseMean there is 7.95 with lfcSE 0.649 and no shrinkage, so "
+          "the 95 % interval is about -1.04 to +1.51: the arm cannot exclude a 2.8-fold "
+          "induction of tssB3, and 'K3 flat' should read 'excludes anything above ~2.8x'. "
+          "What it does exclude is an A6-sized effect, which is +6.69 in log2 - two orders of "
+          "magnitude away. K2 is weaker still: tssB2 is +1.51 (padj 9e-4) and tssC2 +1.03 "
+          "(padj 4e-4), and tssB2 minus tssB3 is 1.28 +/- 0.77, z = 1.66, p = 0.10, so K2 and "
+          "K3 are not statistically distinguishable in that contrast.", "",
+          "The three states are also not matched, which the table hides by not showing A6. In "
+          "log2, rpoE moves +1.16 in A6 against its sisters, +2.96 in the evolved strain and "
+          "+3.95 at 60-minute salt; mucD moves +2.41, +0.76 and +2.67. Calling them 'the same "
+          "mucoid-like state' papers over threefold differences in opposite directions, in "
+          "different genetic backgrounds.", "",
           "So the AlgU finding describes the state A6 is in. It does not explain the switch.",
           "", "## The stress panel", "",
           sp.to_markdown(index=False), "",
           "## What this does not show", "",
-          "- **The mutation is not named and cannot be.** The ALE BAMs are no longer on disk "
-          "and the ENA sweep of 2026-12-21 found no DNA-seq for these isolates: PRJNA655507 "
-          "holds 14 runs, all RNA-Seq, and its BioSamples carry no runs elsewhere. In "
-          "*Pseudomonas* this state is usually a *mucA* lesion, but that is a guess from the "
-          "phenotype, not a result. Re-aligning the 14 ALE libraries would allow variant "
-          "calling over expressed genes and could test it.",
+          "- **The mutation is not named.** The ENA sweep of 2026-12-21 found no DNA-seq for "
+          "these isolates: PRJNA655507 holds 14 runs, all RNA-Seq, and its BioSamples carry "
+          "no runs elsewhere. In *Pseudomonas* this state is usually a *mucA* lesion, but "
+          "that is a guess from the phenotype, not a result. This file previously said the "
+          "mutation 'cannot be' named; that was too strong, and it contradicted "
+          "`pipeline/ale_variants.py` in the same commit. A point mutation inside a "
+          "well-expressed shared gene IS visible in these reads, and the three galETKM "
+          "lineages were re-aligned to look for one. Read that script's docstring for what "
+          "such a scan cannot see - above all anything intergenic, which is where a "
+          "regulatory lesion would most likely sit.",
           "- **A6's two libraries are two sequencing runs of one isolate**, so nothing here "
           "carries lineage-level biological replication on the A6 side.",
           "- **Correlation across libraries is not a regulon.** Nothing here shows AlgU binds "
@@ -613,7 +733,8 @@ def main() -> None:
           f"tssB2 {ale.loc['tssB2 (PP_4074)', 'A6 / median(others)']}x, "
           f"algU operon {ale.loc['algU operon (PP_1427-1430)', 'A6 / median(others)']}x, "
           f"alginate {ale.loc['alginate (PP_1280-1288)', 'A6 / median(others)']}x")
-    print(f"[T12] genes lost in A6: {len(lost)}; genes gained: {len(gain)}")
+    print(f"[T12] genes lost in A6: {len(lost)} (strict rule: {len(lost_strict)}); "
+          f"genes gained: {len(gain)}")
     print("[T12] held-out test:")
     for _, r in ho.iterrows():
         print(f"   {r['set']:28s} rho {r.get('rho')}  null p95 {r.get('null_p95')}  "
