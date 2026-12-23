@@ -140,6 +140,23 @@ What it does and does not say: the antiporter is an effector of cation and pH ho
 
 A caution on the ranking as a whole: 5,483 genes were scored, so roughly 55 will sit above any 99th percentile by chance. A single high gene there means little. The operon survives because its six members agree and because the positional null - which keeps the co-regulation of neighbours - is the one it has to beat.
 
+### A6 does not use that route
+
+If the antiporter marks the path from a cation/proton signal to this promoter, the lineage with the promoter fully on should be on that path. It is not.
+
+| old_locus_tag   |    A6 |   median_others |   reads_A6 |   ratio | product                                 |
+|:----------------|------:|----------------:|-----------:|--------:|:----------------------------------------|
+| PP_2225         | 0.818 |           0.936 |        286 |    0.87 | Na+/H+ antiporter subunit G             |
+| PP_2226         | 0.143 |           0.148 |         38 |    0.97 | K+/H+ antiporter subunit F              |
+| PP_2227         | 0.232 |           0.255 |        108 |    0.91 | Na+/H+ antiporter subunit E             |
+| PP_2228         | 0.443 |           0.44  |        710 |    1.01 | monovalent cation/H+ antiporter subunit |
+| PP_2229         | 0.271 |           0.335 |         89 |    0.81 | Na+/H+ antiporter subunit C             |
+| PP_2230         | 0.828 |           0.982 |       2300 |    0.84 | monovalent cation/H+ antiporter subunit |
+
+All six subunits sit between 0.8 and 1.0 times the other lineages while tssB3 is 113 times up. A6 does have NAGGN up - the osmoprotectant peptidase PP_1748 at 0.329 against 0.083, PP_1750 at 0.652 against 0.064 - so parts of an osmotic-flavoured programme are running, but the antiporter that tracks the promoter everywhere else is not among them.
+
+So there are at least two routes to the same promoter output: the one visible across stress conditions, which engages cation/proton homeostasis, and whatever A6 did, which engages AlgU and alginate instead and leaves the antiporter alone. That is the sharpest answer this task's question has: **A6 does not switch K2/K3 on by the route everything else uses.**
+
 ## The double dissociation
 
 This is what settles it, and neither half comes from the discovery data.

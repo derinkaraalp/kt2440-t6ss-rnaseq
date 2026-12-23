@@ -376,6 +376,17 @@ def main() -> None:
           f"antiporter operon rho {mrp_subset.loc[0, 'rho']}, "
           f"{mrp_windows.attrs['beating']} of {mrp_windows.attrs['n_windows']} genomic windows beat it")
 
+    # ---------- does A6 use the route the antiporter marks? (it does not)
+    a6_mrp = pd.DataFrame({
+        "A6": per[A6].reindex(MRP_OPERON).round(3),
+        "median_others": per[others].median(axis=1)
+                          .reindex(MRP_OPERON).round(3),
+        "reads_A6": per_raw[A6].reindex(MRP_OPERON).fillna(0).astype(int)})
+    a6_mrp["ratio"] = (a6_mrp["A6"] / a6_mrp["median_others"].clip(lower=1e-9)).round(2)
+    a6_mrp["product"] = [ann_by_old.get(t, {}).get("product", "")[:40] for t in MRP_OPERON]
+    a6_mrp.index.name = "old_locus_tag"
+    a6_mrp.to_csv(OUT / "a6_antiporter.tsv", sep="\t")
+
     # ---------- the double dissociation, which is what actually settles the question
     # Two independent experiments break the link in opposite directions, and between them they
     # say AlgU is neither necessary nor sufficient for the K2/K3 switch.
@@ -557,6 +568,20 @@ def main() -> None:
           "sit above any 99th percentile by chance. A single high gene there means little. "
           "The operon survives because its six members agree and because the positional null "
           "- which keeps the co-regulation of neighbours - is the one it has to beat.", "",
+          "### A6 does not use that route", "",
+          "If the antiporter marks the path from a cation/proton signal to this promoter, the "
+          "lineage with the promoter fully on should be on that path. It is not.", "",
+          a6_mrp.to_markdown(), "",
+          "All six subunits sit between 0.8 and 1.0 times the other lineages while tssB3 is "
+          "113 times up. A6 does have NAGGN up - the osmoprotectant peptidase PP_1748 at "
+          "0.329 against 0.083, PP_1750 at 0.652 against 0.064 - so parts of an "
+          "osmotic-flavoured programme are running, but the antiporter that tracks the "
+          "promoter everywhere else is not among them.", "",
+          "So there are at least two routes to the same promoter output: the one visible "
+          "across stress conditions, which engages cation/proton homeostasis, and whatever "
+          "A6 did, which engages AlgU and alginate instead and leaves the antiporter alone. "
+          "That is the sharpest answer this task's question has: **A6 does not switch K2/K3 "
+          "on by the route everything else uses.**", "",
           "## The double dissociation", "",
           "This is what settles it, and neither half comes from the discovery data.", "",
           (dis.to_markdown(index=False) if len(dis) else "_not computed_"), "",
