@@ -41,7 +41,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats as _st  # noqa: E402
 
 from antisense_ceiling import ref_scale, studies  # noqa: E402
-from remaining_patterns import counts_path, fc_read  # noqa: E402
+from remaining_patterns import counts_path, fc_read, run_deseq  # noqa: E402
 
 OUT = Path("results/solvent")
 GFF = Path("data/reference/annotation.gff")
@@ -100,8 +100,13 @@ def gff_genes() -> pd.DataFrame:
 def rnd_efflux(ann: pd.DataFrame) -> list[str]:
     """Every chromosomal gene whose product names an RND efflux permease or adaptor subunit.
 
-    Enumerated from the annotation so the set cannot drift; ttgABC is part of it and is also
-    scored on its own, because that operon is the one with a toluene-specific annotation."""
+    Enumerated from the annotation so the set cannot drift; the ttg operon is also scored on
+    its own, because it is the one with a toluene-specific annotation.
+    NOTE: ttgA (PP_1386) and ttgB (PP_1385) match this pattern, but PP_1384 does NOT - its
+    product is "AdeC/AdeK/OprM family multidrug efflux complex outer membrane factor", which
+    names no RND subunit. So the wider set overlaps ttgABC in two genes of three, and the two
+    sets are not nested. Scored separately for that reason.
+    """
     rx = re.compile(r"efflux RND transporter (?:permease|periplasmic adaptor) subunit", re.I)
     hits = ann[ann["product"].str.contains(rx, na=False) & (ann["old"] != "")]
     return sorted(hits["old"].tolist())
@@ -172,6 +177,9 @@ def set_stats(de: pd.DataFrame, tags: list[str]) -> dict:
     for t in tags:
         r = sub[sub["old"] == t]
         out[f"{t} lfc"] = round(float(r["log2FoldChange"].iloc[0]), 3) if len(r) else np.nan
+        out[f"{t} padj"] = (round(float(r["padj"].iloc[0]), 4)
+                            if len(r) and "padj" in r and np.isfinite(r["padj"].iloc[0])
+                            else np.nan)
         if len(r) and np.isfinite(r["lfcSE"].iloc[0]):
             out[f"{t} lower95"] = round(float(r["log2FoldChange"].iloc[0]
                                               - 1.96 * r["lfcSE"].iloc[0]), 3)
@@ -316,22 +324,60 @@ def main() -> None:
     ttg_mean = float(gene_mean.reindex(TTG_ABC).mean())
     band = gene_mean[(gene_mean >= ttg_mean / 2) & (gene_mean <= ttg_mean * 2)]
     band = band.drop(index=[g for g in TTG_ABC + [TSSB3] if g in band.index], errors="ignore")
-    rng = np.random.default_rng(NULL_SEED)
-    pick = rng.choice(band.index.to_numpy(), size=min(NULL_N, len(band)), replace=False)
     y = wide.loc[TSSB3] if TSSB3 in wide.index else None
     obs = float(_st.spearmanr(y, wide.loc[TTG_ABC].mean(axis=0)).statistic)
-    null = np.array([float(_st.spearmanr(y, wide.loc[g]).statistic) for g in pick])
-    null = null[np.isfinite(null)]
-    pct = float((null <= obs).mean() * 100)
+
+    # The pre-registered null drew ONE level-matched gene per draw, but the statistic is the
+    # mean of three. A three-gene mean is less noisy than a single gene, so a single-gene null
+    # is too wide and the percentile it gives is too flattering. Both are reported: the
+    # pre-registered one because it is what was fixed in advance, the size-matched one because
+    # it is the honest comparison. The whole band is also used, which removes the seed.
+    def _pct(nl):
+        nl = np.asarray([v for v in nl if np.isfinite(v)])
+        return nl, float((nl <= obs).mean() * 100), float(np.percentile(nl, RHO_PCT))
+
+    rng = np.random.default_rng(NULL_SEED)
+    pick = rng.choice(band.index.to_numpy(), size=min(NULL_N, len(band)), replace=False)
+    null, pct, p95 = _pct([float(_st.spearmanr(y, wide.loc[g]).statistic) for g in pick])
+    all_null, all_pct, all_p95 = _pct(
+        [float(_st.spearmanr(y, wide.loc[g]).statistic) for g in band.index])
+    rng3 = np.random.default_rng(NULL_SEED)
+    trip = [rng3.choice(band.index.to_numpy(), size=3, replace=False) for _ in range(2000)]
+    m3_null, m3_pct, m3_p95 = _pct(
+        [float(_st.spearmanr(y, wide.loc[list(t)].mean(axis=0)).statistic) for t in trip])
+
+    # Sensitivity: drop each study in turn, drop the salt libraries, and use Pearson.
+    stud = pd.Series([c.split(":")[0] for c in wide.columns], index=wide.columns)
+    loso = {}
+    for st in sorted(stud.unique()):
+        keep = wide.columns[stud != st]
+        loso[st] = round(float(_st.spearmanr(wide.loc[TSSB3, keep],
+                                             wide.loc[TTG_ABC, keep].mean(axis=0)).statistic), 3)
     ruleC = {"rho": round(obs, 3), "null_n": len(null),
-             "null_p95": round(float(np.percentile(null, RHO_PCT)), 3),
-             "percentile_in_null": round(pct, 2),
+             "null_p95": round(p95, 3), "percentile_in_null": round(pct, 2),
+             "null_whole_band_n": len(all_null), "null_whole_band_p95": round(all_p95, 3),
+             "percentile_whole_band": round(all_pct, 2),
+             "null_3gene_n": len(m3_null), "null_3gene_p95": round(m3_p95, 3),
+             "percentile_3gene": round(m3_pct, 2),
+             "rho_leave_one_study_out_min": min(loso.values()),
+             "rho_leave_one_study_out_max": max(loso.values()),
+             "rho_pearson": round(float(_st.pearsonr(
+                 wide.loc[TSSB3], wide.loc[TTG_ABC].mean(axis=0)).statistic), 3),
              "n_libraries": wide.shape[1],
-             "fires": bool(obs > np.percentile(null, RHO_PCT) and obs > RHO_MIN)}
-    ruleC["why"] = (f"rho {ruleC['rho']} over {ruleC['n_libraries']} stranded libraries, "
-                    f"null 95th percentile {ruleC['null_p95']} from {ruleC['null_n']} "
-                    f"level-matched genes (tssB3 sits at the {ruleC['percentile_in_null']}th "
-                    f"percentile of that null); the cut is {RHO_MIN} and the null's p95")
+             "fires": bool(obs > p95 and obs > RHO_MIN)}
+    ruleC["loso"] = "; ".join(f"-{k} {v}" for k, v in sorted(loso.items(), key=lambda kv: kv[1]))
+    ruleC["why"] = (
+        f"rho {ruleC['rho']} over {ruleC['n_libraries']} stranded libraries, against the "
+        f"pre-registered null's 95th percentile of {ruleC['null_p95']} ({ruleC['null_n']} "
+        f"level-matched genes, seed {NULL_SEED}); it clears that null but not the absolute cut "
+        f"of {RHO_MIN}, and the rule needs both. The number is not stable: leave-one-study-out "
+        f"gives {ruleC['rho_leave_one_study_out_min']} to "
+        f"{ruleC['rho_leave_one_study_out_max']} ({ruleC['loso']}), and Pearson on the raw "
+        f"levels gives {ruleC['rho_pearson']}. The pre-registered null is also the wrong size - "
+        f"it draws one gene per draw against a three-gene mean - so its percentile of "
+        f"{ruleC['percentile_in_null']} flatters the result; a size-matched null of 3-gene means "
+        f"puts it at {ruleC['percentile_3gene']} and the whole band, which needs no seed, at "
+        f"{ruleC['percentile_whole_band']} (p95 {ruleC['null_whole_band_p95']})")
 
     # ---- rule D, the carbon control
     cit = lv[(lv.study == "GSE118554")]
@@ -341,18 +387,31 @@ def main() -> None:
     glucose = cit[cit.group == "Glucose_sole_carbon_control"]
     lvl = float(citrate[TSSB3].mean())
     raw = float(citrate[TSSB3 + "_raw"].sum())
-    dlfc = np.nan
+    dlfc = dse = dpadj = dbase = np.nan
     if CARBON_DE.exists():
         dd = pd.read_csv(CARBON_DE, sep="\t")
         r = dd[dd["old_locus_tag"].astype(str) == TSSB3]
         if len(r) and np.isfinite(r["log2FoldChange"].iloc[0]):
             dlfc = round(float(r["log2FoldChange"].iloc[0]), 3)
+            dse = round(float(r["lfcSE"].iloc[0]), 3)
+            dbase = round(float(r["baseMean"].iloc[0]), 2)
+            dpadj = float(r["padj"].iloc[0]) if "padj" in r else np.nan
     ruleD = {"citrate level": round(lvl, 4), "glucose level": round(float(glucose[TSSB3].mean()), 4),
-             "citrate raw_total": int(raw), "tssB3 lfc (citrate vs glucose)": dlfc,
+             "citrate raw_total": int(raw), "glucose raw_total": int(glucose[TSSB3 + "_raw"].sum()),
+             "tssB3 lfc (citrate vs glucose)": dlfc, "lfcSE": dse, "baseMean": dbase,
+             "lfc 95% CI": (f"[{dlfc - 1.96 * dse:.2f}, {dlfc + 1.96 * dse:.2f}]"
+                            if np.isfinite(dse) else ""),
+             "padj": "none assigned" if not np.isfinite(dpadj) else round(dpadj, 4),
              "fires": bool(lvl >= LEVEL_INDUCED and raw >= MIN_SENSE_READS)}
-    ruleD["why"] = (f"tssB3's level in citrate is {ruleD['citrate level']} on "
-                    f"{ruleD['citrate raw_total']} sense reads against a {LEVEL_INDUCED} cut "
-                    f"(glucose {ruleD['glucose level']}, log2FC {dlfc})")
+    ruleD["why"] = (
+        f"tssB3's level in citrate is {ruleD['citrate level']} on "
+        f"{ruleD['citrate raw_total']} sense reads - exactly the {MIN_SENSE_READS}-read floor - "
+        f"against a {LEVEL_INDUCED} cut (glucose {ruleD['glucose level']} on "
+        f"{ruleD['glucose raw_total']} reads). Its log2FC of {dlfc} is a large point estimate "
+        f"but NOT significant: lfcSE {dse}, baseMean {dbase}, 95 % CI {ruleD['lfc 95% CI']} "
+        f"spanning zero, and DESeq2 assigned no padj. The contrast itself is well powered "
+        f"(1,813 genes at padj<0.05), so the missing padj is independent filtering on a "
+        f"baseMean of {dbase}, not a weak experiment")
 
     # The gradient every condition on disk sits on. A rule that fires or not in four arms says
     # nothing about where those arms sit among the rest, and that ordering is the context a
@@ -382,6 +441,41 @@ def main() -> None:
     char = pd.DataFrame([c for c in (arm_character(p, ann)
                                      for p in [TOLUENE_ARM] + list(SALT_ARMS)) if c])
     char.to_csv(OUT / "arm_character.tsv", sep="\t", index=False)
+
+    # GSE322955 carries two unchallenged glucose groups, M9_glucose and M9_glucose_woTE, and
+    # T13 assigned each arm the one matching its trace-element status. That is the right call,
+    # but it means S18's fold change is measured against a group holding 0 and 1 tssB3 reads
+    # while the nitrogen-source arm is measured against one holding 5. Refitting both arms
+    # against BOTH baselines says how much of "the largest margin in the panel" is the baseline.
+    swap = []
+    sheet = Path("results/GSE322955/samples.tsv")
+    cnt = counts_path("GSE322955", "2")
+    if sheet.exists() and cnt.exists():
+        for lab, alt_g, ref_g in [("MIXvsGLC", "M9_mixed_carbon", "M9_glucose"),
+                                  ("MIXvsWOTE", "M9_mixed_carbon", "M9_glucose_woTE"),
+                                  ("NFvsGLC", "NF_M9_glucose", "M9_glucose"),
+                                  ("NFvsWOTE", "NF_M9_glucose", "M9_glucose_woTE")]:
+            try:
+                d = run_deseq(cnt, sheet, f"swap_{lab}", ref_g, alt_g, out=OUT)
+            except Exception as e:                       # a refit that will not run is reported
+                swap.append({"contrast": lab, "error": str(e)[:120]})
+                continue
+            d = d.reset_index()
+            r = d[d["old_locus_tag"].astype(str) == TSSB3]
+            est = d[d["log2FoldChange"].notna()]
+            lfc = float(r["log2FoldChange"].iloc[0]) if len(r) else np.nan
+            swap.append({
+                "contrast": f"{alt_g} vs {ref_g}",
+                "tssB3 log2FC": round(lfc, 3) if np.isfinite(lfc) else np.nan,
+                "lfcSE": round(float(r["lfcSE"].iloc[0]), 3) if len(r) else np.nan,
+                "padj": (round(float(r["padj"].iloc[0]), 5)
+                         if len(r) and np.isfinite(r["padj"].iloc[0]) else "none assigned"),
+                "rank by log2FC": (int((est["log2FoldChange"] > lfc).sum()) + 1
+                                   if np.isfinite(lfc) else np.nan),
+                "of genes": len(est)})
+    sw = pd.DataFrame(swap)
+    if len(sw):
+        sw.to_csv(OUT / "control_swap.tsv", sep="\t", index=False)
 
     call_it, why = verdict_of(ruleA, ruleB, ruleC, ruleD)
 
@@ -459,6 +553,12 @@ def main() -> None:
            "because a pump that is already expressed everywhere cannot be said to have failed "
            "to respond for want of expression.", "",
            grad.to_markdown(index=False), "",
+           "## How much of S18's fold change is its baseline?", "",
+           "GSE322955 has two unchallenged glucose groups. T13 matched each arm to the one of "
+           "the same trace-element status, which is right - but S18's baseline holds 0 and 1 "
+           "tssB3 sense reads while the nitrogen-source arm's holds 5. Refitting both arms "
+           "against both baselines, with the pipeline's unchanged parameters:", "",
+           (sw.to_markdown(index=False) if len(sw) else "_refit did not run_"), "",
            "Gene sets, thresholds and the verdict table are fixed in `docs/T14_prereg.md`.", ""]
     (OUT / "PANEL.md").write_text("\n".join(md))
     print(f"[T14] verdict: {call_it}")

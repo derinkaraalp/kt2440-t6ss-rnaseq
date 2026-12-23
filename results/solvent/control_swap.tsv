@@ -1,0 +1,5 @@
+contrast	tssB3 log2FC	lfcSE	padj	rank by log2FC	of genes
+M9_mixed_carbon vs M9_glucose	4.485	1.467	0.05399	2	5707
+M9_mixed_carbon vs M9_glucose_woTE	2.661	0.734	0.00095	94	5707
+NF_M9_glucose vs M9_glucose	3.847	1.514	none assigned	18	5707
+NF_M9_glucose vs M9_glucose_woTE	2.023	0.825	0.0298	276	5707

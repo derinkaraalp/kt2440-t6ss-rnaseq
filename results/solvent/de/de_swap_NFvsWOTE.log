@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 2.55 seconds.
+
+Fitting dispersion trend curve...
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:807: UserWarning: The dispersion trend curve fitting did not converge. Switching to a mean-based dispersion trend.
+  self._fit_parametric_dispersion_trend(vst)
+... done in 0.08 seconds.
+
+Fitting MAP dispersions...
+... done in 3.20 seconds.
+
+Fitting LFCs...
+... done in 1.95 seconds.
+
+Calculating cook's distance...
+... done in 0.01 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.71 seconds.
+
+Log2 fold change & Wald test p-value: group NF_M9_glucose vs M9_glucose_woTE
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005   464.454174        0.615685  ...  1.779956e-03  4.543026e-03
+PP_RS00010   580.135519        0.666134  ...  2.305482e-03  5.728075e-03
+PP_RS00015   691.746726        0.289233  ...  1.363808e-01  2.122512e-01
+PP_RS00020  1261.915320        0.625838  ...  1.118900e-03  2.971411e-03
+PP_RS00025   201.640966       -0.802260  ...  4.751529e-06  1.815059e-05
+...                 ...             ...  ...           ...           ...
+PP_RS28225  2937.371900        1.993945  ...  8.004626e-16  8.619321e-15
+PP_RS28230  2558.904298        1.749075  ...  1.530038e-14  1.457153e-13
+PP_RS28235  3160.398234        1.436201  ...  1.181762e-10  7.510377e-10
+PP_RS28240  1483.913387        1.069096  ...  2.606235e-09  1.474111e-08
+PP_RS28245   462.214257        0.769486  ...  1.827055e-04  5.469306e-04
+
+[5707 rows x 6 columns]
+[deseq2:swap_NFvsWOTE] design ~group; NF_M9_glucose_vs_M9_glucose_woTE; genes tested 5707 of 5719; padj<0.05: 2886; size factors {'SRX32368478': 1.4089, 'SRX32368479': 0.771, 'SRX32368486': 0.5104, 'SRX32368487': 1.2918, 'SRX32368480': 1.8373, 'SRX32368481': 2.2296, 'SRX32368482': 1.035, 'SRX32368483': 0.994, 'SRX32368484': 0.8673, 'SRX32368485': 1.6367, 'SRX32368488': 0.6095, 'SRX32368489': 0.7286, 'SRX32368490': 0.967, 'SRX32368491': 1.0183, 'SRX32368492': 0.4795, 'SRX32368493': 0.8857, 'SRX32368494': 0.748, 'SRX32368495': 1.5974, 'SRX32368496': 0.4094, 'SRX32368497': 1.2747, 'SRX32368498': 1.1249, 'SRX32368499': 1.8773}
+[deseq2:swap_NFvsWOTE] wrote results/solvent/de/de_swap_NFvsWOTE.tsv

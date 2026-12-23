@@ -6,8 +6,8 @@
 
 - rule A (toluene arm mounts a solvent response): does not - ttgABC mean 0.183, 0 member(s) clear the cut.
 - rule B (salt arms mount the same response): fires in 0 of 3 - S01 mean -0.680, 0 member(s) clear the cut; S02 mean -0.870, 0 member(s) clear the cut; S11 mean 0.800, 0 member(s) clear the cut.
-- rule C (unit B tracks the efflux regulon): does not - rho 0.384 over 95 stranded libraries, null 95th percentile 0.272 from 400 level-matched genes (tssB3 sits at the 99.25th percentile of that null); the cut is 0.4 and the null's p95.
-- rule D (a carbon shift alone is enough): does not - tssB3's level in citrate is 0.076 on 16 sense reads against a 0.3 cut (glucose 0.0183, log2FC 2.552).
+- rule C (unit B tracks the efflux regulon): does not - rho 0.384 over 95 stranded libraries, against the pre-registered null's 95th percentile of 0.272 (400 level-matched genes, seed 2026); it clears that null but not the absolute cut of 0.4, and the rule needs both. The number is not stable: leave-one-study-out gives 0.322 to 0.508 (-ALE 0.322; -GSE214391 0.347; -GSE287362 0.356; -GSE281821 0.367; -GSE118554 0.372; -GSE149827 0.373; -GSE333645 0.382; -GSE322955 0.439; -GSE85475 0.508), and Pearson on the raw levels gives 0.038. The pre-registered null is also the wrong size - it draws one gene per draw against a three-gene mean - so its percentile of 99.25 flatters the result; a size-matched null of 3-gene means puts it at 98.65 and the whole band, which needs no seed, at 98.79 (p95 0.29).
+- rule D (a carbon shift alone is enough): does not - tssB3's level in citrate is 0.076 on 16 sense reads - exactly the 16-read floor - against a 0.3 cut (glucose 0.0183 on 1 reads). Its log2FC of 2.552 is a large point estimate but NOT significant: lfcSE 1.579, baseMean 2.02, 95 % CI [-0.54, 5.65] spanning zero, and DESeq2 assigned no padj. The contrast itself is well powered (1,813 genes at padj<0.05), so the missing padj is independent filtering on a baseMean of 2.02, not a weak experiment.
 
 ## Rules A and B
 
@@ -22,24 +22,24 @@
 
 ## Rule C - does unit B track the efflux regulon across libraries?
 
-|   rho |   null_n |   null_p95 |   percentile_in_null |   n_libraries | fires   |
-|------:|---------:|-----------:|---------------------:|--------------:|:--------|
-| 0.384 |      400 |      0.272 |                99.25 |            95 | False   |
+|   rho |   null_n |   null_p95 |   percentile_in_null |   null_whole_band_n |   null_whole_band_p95 |   percentile_whole_band |   null_3gene_n |   null_3gene_p95 |   percentile_3gene |   rho_leave_one_study_out_min |   rho_leave_one_study_out_max |   rho_pearson |   n_libraries | fires   | loso                                                                                                                                                      |
+|------:|---------:|-----------:|---------------------:|--------------------:|----------------------:|------------------------:|---------------:|-----------------:|-------------------:|------------------------------:|------------------------------:|--------------:|--------------:|:--------|:----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 0.384 |      400 |      0.272 |                99.25 |                1659 |                  0.29 |                   98.79 |           2000 |              0.3 |              98.65 |                         0.322 |                         0.508 |         0.038 |            95 | False   | -ALE 0.322; -GSE214391 0.347; -GSE287362 0.356; -GSE281821 0.367; -GSE118554 0.372; -GSE149827 0.373; -GSE333645 0.382; -GSE322955 0.439; -GSE85475 0.508 |
 
 ## Rule D - the carbon control (GSE118554, citrate against glucose, no solvent)
 
-|   citrate level |   glucose level |   citrate raw_total |   tssB3 lfc (citrate vs glucose) | fires   |
-|----------------:|----------------:|--------------------:|---------------------------------:|:--------|
-|           0.076 |          0.0183 |                  16 |                            2.552 | False   |
+|   citrate level |   glucose level |   citrate raw_total |   glucose raw_total |   tssB3 lfc (citrate vs glucose) |   lfcSE |   baseMean | lfc 95% CI    | padj          | fires   |
+|----------------:|----------------:|--------------------:|--------------------:|---------------------------------:|--------:|-----------:|:--------------|:--------------|:--------|
+|           0.076 |          0.0183 |                  16 |                   1 |                            2.552 |   1.579 |       2.02 | [-0.54, 5.65] | none assigned | False   |
 
 ## Per-subunit detail
 
-| pair_id   |   PP_1386 lfc |   PP_1386 lower95 |   PP_1385 lfc |   PP_1385 lower95 |   PP_1384 lfc |   PP_1384 lower95 |
-|:----------|--------------:|------------------:|--------------:|------------------:|--------------:|------------------:|
-| S18       |         0.1   |            -0.389 |         0.17  |            -0.3   |         0.28  |            -0.202 |
-| S01       |        -0.791 |            -1.165 |        -0.701 |            -1.034 |        -0.548 |            -0.921 |
-| S02       |        -0.974 |            -1.352 |        -0.704 |            -1.059 |        -0.932 |            -1.332 |
-| S11       |         0.711 |             0.195 |         0.994 |             0.492 |         0.694 |             0.148 |
+| pair_id   |   PP_1386 lfc |   PP_1386 padj |   PP_1386 lower95 |   PP_1385 lfc |   PP_1385 padj |   PP_1385 lower95 |   PP_1384 lfc |   PP_1384 padj |   PP_1384 lower95 |
+|:----------|--------------:|---------------:|------------------:|--------------:|---------------:|------------------:|--------------:|---------------:|------------------:|
+| S18       |         0.1   |         0.9983 |            -0.389 |         0.17  |         0.9983 |            -0.3   |         0.28  |         0.9983 |            -0.202 |
+| S01       |        -0.791 |         0.0005 |            -1.165 |        -0.701 |         0.0005 |            -1.034 |        -0.548 |         0.0257 |            -0.921 |
+| S02       |        -0.974 |         0      |            -1.352 |        -0.704 |         0.0002 |            -1.059 |        -0.932 |         0      |            -1.332 |
+| S11       |         0.711 |         0.0221 |             0.195 |         0.994 |         0.0006 |             0.492 |         0.694 |         0.0365 |             0.148 |
 
 ## Membrane adaptation genes
 
@@ -115,5 +115,16 @@ The level of tssB3 in every group of every stranded study, so the four scored ar
 | GSE85475  | NaCl_7min                          |   3 |        1.044  |               185 |          3.671 | True           |
 | ALE       | GalactoseA6                        |   2 |        1.5641 |               751 |          3.1   | True           |
 | GSE85475  | NaCl_60min                         |   3 |        1.9588 |               456 |          2.772 | True           |
+
+## How much of S18's fold change is its baseline?
+
+GSE322955 has two unchallenged glucose groups. T13 matched each arm to the one of the same trace-element status, which is right - but S18's baseline holds 0 and 1 tssB3 sense reads while the nitrogen-source arm's holds 5. Refitting both arms against both baselines, with the pipeline's unchanged parameters:
+
+| contrast                           |   tssB3 log2FC |   lfcSE | padj          |   rank by log2FC |   of genes |
+|:-----------------------------------|---------------:|--------:|:--------------|-----------------:|-----------:|
+| M9_mixed_carbon vs M9_glucose      |          4.485 |   1.467 | 0.05399       |                2 |       5707 |
+| M9_mixed_carbon vs M9_glucose_woTE |          2.661 |   0.734 | 0.00095       |               94 |       5707 |
+| NF_M9_glucose vs M9_glucose        |          3.847 |   1.514 | none assigned |               18 |       5707 |
+| NF_M9_glucose vs M9_glucose_woTE   |          2.023 |   0.825 | 0.0298        |              276 |       5707 |
 
 Gene sets, thresholds and the verdict table are fixed in `docs/T14_prereg.md`.

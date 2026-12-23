@@ -10,6 +10,10 @@ eleven other stresses (`results/stress_panel/NOTES.md`). One arm did not fit eit
 GSE322955 "mixed carbon" arm (S18) reached level 0.1522 - half the induction cut, so scored
 "not induced" - but passed the fold-change rules with the largest rule-3 margin in the panel
 (+3.191, rank 2 of 5605), and fired the same gap promoter at the same base, 3,001,084.
+CORRECTION, added after the fact: that rank is baseline-contingent and the fold change is
+not significant. lfcSE is 1.600 with no padj assigned, and the control group holds 0 and 1
+sense reads. Refitted against GSE322955's other unchallenged glucose group the same arm is
++2.661 (lfcSE 0.734, padj 0.00095) at rank 94. See results/solvent/control_swap.tsv.
 
 The submitters' record (`config/geo/GSE322955_protocol.txt`) gives that condition as
 "succinate (2g/L), fructose(2g/L), **toluene** (2g/L)".
@@ -25,6 +29,14 @@ So there are three readings, and this task decides between them:
   nothing to do with solvents.
 
 ## What was already measured
+
+CORRECTION, added after this pre-registration was written and its rules scored: rule D was not
+blind. Its two printed levels, citrate 0.076 and glucose 0.0183, were already committed in
+`results/controls/ceiling/per_sample.tsv` on 2026-12-22 - the day before this file - and the
+GSE118554 DESeq2 table supplying its log2FC dates from T2 on 2026-12-02. The list below
+declares the count tables of all ten studies, from which those levels are derivable, but it
+does not name that committed intermediate, and it should have. Rules A, B and C were blind:
+no efflux, solvent or membrane number had been read when they were fixed.
 
 - Everything in `results/stress_panel/` - all 16 T13 arms, their levels, DESeq2 tables and gap
   measurements. S18's tssB3 numbers are quoted above and are not re-litigated here.
@@ -52,7 +64,7 @@ repressor's own transcript need not rise when its operon is de-repressed.
 adaptation enzyme of this organism), PP_5365 (cfaB, C17 cyclopropane fatty acid synthase),
 PP_5364 (cls) and PP_3264 (clsB, cardiolipin synthases).
 
-**Wider efflux.** The 36 chromosomal genes whose annotated product names an RND efflux
+**Wider efflux.** The 34 chromosomal genes whose annotated product names an RND efflux
 transporter permease or periplasmic adaptor subunit, enumerated by
 `pipeline/solvent_panel.py` from the GFF at run time rather than listed here, so the set
 cannot drift from the annotation.
@@ -70,7 +82,9 @@ succinate + fructose against glucose; the toluene is a challenge laid on top.
 The same level statistic as T13 (`pipeline/antisense_ceiling.py::ref_scale`): a gene's RPKM
 divided by its own sample's median detected gene RPKM, both from the `-s 0` matrix. Fold
 changes come from the DESeq2 tables already in `results/stress_panel/de/`, and for the carbon
-control from a new DESeq2 run on GSE118554 with the pipeline's unchanged parameters.
+control from the GSE118554 DESeq2 table. CORRECTION, added after the fact: no new run was
+made and none was needed - that table has been on disk since T2 (commit 47efd3c,
+2026-12-02). See the correction under "What was already measured".
 
 A gene set's log2FC is the mean over its members that DESeq2 estimated; a set is only called
 if at least two members carry an estimate.

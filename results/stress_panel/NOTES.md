@@ -90,7 +90,14 @@ whole kilobase.
 `pipeline/gap_promoter.py`, which works from per-base coverage turnover rather than read ends,
 finds the minus-strand transition at **3,001,084** (NaCl 7 min), **3,001,044** (NaCl 60 min),
 **3,001,074** (0.35 M NaCl, the other lab) and **3,001,084** (mixed carbon). It is blank in
-every quiet condition, including both controls, because there is nothing there to find.
+every quiet condition, including both controls. CORRECTION, from T14's verification pass: that
+phrasing claimed more than the files support. The recorded reason is not "nothing there" but no
+power - 32 of the 41 K3 groups in results/controls/gap/transitions.tsv record `minus_turn_why =
+too few fragments` against pipeline/gap_promoter.py's floor of 20, and only one records
+`profile never rises`. Those groups were not examined and found blank; they were never
+examinable. One out-of-panel group does carry a turn inside the gap - GSE287362 solid-surface
+citrate at 12 h, 3,001,064 - and it clears the fragment floor on one of its two replicates
+only (41 minus-strand fragments against 4).
 
 So: a transcript whose 5' end sits roughly 100 bp inside the gap, upstream of tssB3's start at
 3,000,995, reproducible across replicates, across two laboratories and across two methods. That
@@ -229,8 +236,19 @@ like open problems:
   after correcting for its narrower footprint - which is equally what a single sharp transcript
   looks like. Under deduplication alone it is still 0.655, more than twice the cut.
 - **n = 2 in GSE322955.** Every arm from that study rests on two libraries.
-- **"Specifically" is bounded by the ALE data.** The highest tssB3 level anywhere on disk is in
-  the evolved GalactoseA6 lineage (1.564, in the pre-registration's own null table), with no
+- **Why the LB control sits so much higher than CAMHB is unresolved.** The 0.30 cut was
+  calibrated on GSE214391's LB control at 0.2897, which is 5.8x CAMHB's 0.0499 although both
+  are rich media. Standard LB carries far more NaCl than CAMHB, so an osmotic reading is
+  available - but it cannot be tested here: GSE214391 has no within-study osmotic contrast and
+  no GEO record in this repository, and the NAGGN osmoprotectant operon (PP_1748-1750) cannot
+  arbitrate, since it rises 2.9x in LB over CAMHB and only 2.9x in the genuine 513 mM 7-minute
+  salt shock itself. At that sensitivity the reporter cannot distinguish early osmotic stress
+  from a growth-state difference. This does not touch the panel's verdict - LB is not one of
+  the sixteen arms - but it leaves the cut's own provenance less interpretable than it looked.
+- **"Specifically" is bounded by the ALE data.** The second-highest tssB3 level anywhere on disk
+  is in the evolved GalactoseA6 lineage (1.564, in the pre-registration's own null table; the
+  60-minute salt arm's 1.959 is higher - an earlier draft called GalactoseA6 the highest, which
+  results/solvent/condition_gradient.tsv contradicts), with no
   osmotic challenge at all. Osmotic stress is the only *condition* in this panel that switches
   unit B on; a mutation can do it too.
 - **Nothing here says the protein is made**, that the system assembles, or that K3 is functional.
