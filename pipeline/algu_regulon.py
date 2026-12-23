@@ -410,13 +410,44 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
     # were returning noise it would be scattered, and it is not.
     w = v[(v["pos"] > 1_150_000) & (v["pos"] < 1_170_000)]
     exp = len(v) * 20_000 / 6_181_873
+    # The window was found, not predicted, so the Poisson tail on it is not a p-value.
+    # Permute instead: both the searched-window question and the biological one.
+    GEN, WIN, NPERM = 6_181_873, 20_000, 200_000
+    rng = np.random.default_rng(2026)
+    cnt = v.groupby("focal").size().to_dict()
+
+    def _max_in_window(pos):
+        q = np.sort(pos)
+        return int((np.searchsorted(q, q + WIN, "left") - np.arange(len(q))).max())
+
+    n1 = sum(_max_in_window(rng.integers(0, GEN, len(v))) >= len(w)
+             for _ in range(NPERM))
+    pv1 = max(n1, 1) / NPERM if n1 else 1.0 / NPERM
+
+    def _all_three(by):
+        starts = np.concatenate(list(by.values()))
+        return any(all(((q >= s) & (q < s + WIN)).any() for q in by.values())
+                   for s in starts)
+
+    n3 = sum(_all_three({k: rng.integers(0, GEN, c) for k, c in cnt.items()})
+             for _ in range(NPERM))
+    pv3 = n3 / NPERM
     md += ["### The scan works, and the evidence is not the T6SS", "",
            f"Of the {len(v)} differences across all three lineages, **{len(w)} fall in one "
            "20 kb window**, PP_1013-PP_1021 - a single plus-strand operon encoding a "
            "carbohydrate ABC transporter and a porin - and **all three lineages are in it**:",
            "", w[["focal", "pos", "gene", "effect", "product"]].to_markdown(index=False), "",
            f"Spread uniformly over the 6.18 Mb chromosome, {exp:.2f} variants would be "
-           f"expected there; Poisson p = {_st.poisson.sf(len(w) - 1, exp):.0e}. These lineages "
+           f"expected there. A Poisson tail on that number gives "
+           f"p = {_st.poisson.sf(len(w) - 1, exp):.0e}, and **that number is wrong**: the "
+           "window was chosen after seeing where the variants fell, so it prices a single "
+           "pre-specified window and this one was searched for. Permuting the 20 positions "
+           "uniformly over the chromosome and asking how often ANY 20 kb window collects five "
+           f"gives the honest figure, **p = {pv1:.0e}** ({n1} of {NPERM:,} permutations). "
+           "Asking the biological question instead - how often all three lineages land in one "
+           f"window - gives **p = {pv3:.3f}** ({n3} of {NPERM:,}). The convergence is real at "
+           "both, but a thousand times less extreme than the uncorrected tail suggests. These "
+           "lineages "
            "were evolved on sugars - galETKM on galactose, xylD on xylose - so independent "
            "mutations in a sugar-uptake operon, one of them a nonsense codon, are what "
            "adaptive convergence looks like. That is the strongest evidence that this scan "
