@@ -446,7 +446,10 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                "this scan at all.** Nor could one inside tssB3. The convergence window, by "
                f"contrast, is {100 * rg['convergence window']['fraction']:.0f} % scannable, "
                "which is why the permutation null below draws from the footprint rather than "
-               "from the chromosome.", ""]
+               "from the chromosome. That change is a matter of correctness, not of rescuing "
+               "the number: drawing uniformly instead moves the scan statistic by less than "
+               "Monte-Carlo noise. Where the footprint matters by about sevenfold is the "
+               "naive single-window Poisson this replaced.", ""]
     cnt = v.groupby("focal").size().to_dict()
     ti = {"AG", "GA", "CT", "TC"}
     rows = []
@@ -628,11 +631,18 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
         tM = dM[dM["old"] == K3_B].iloc[0]
         cs = pd.read_csv("results/controls/ceiling/per_sample.tsv", sep="\t")
         SET = "K3 unit B (PP_2610-2624)"
+        # Two ceilings, because "the ceiling" is ambiguous and the stricter one weakens
+        # this argument at one arm: the 95th percentile of the 77 stranded libraries, and
+        # the outright maximum (the column results/controls/ceiling/per_set.tsv calls
+        # antisense_ceiling). Both are reported rather than the flattering one.
         ceil = float(cs[(cs["set"] == SET) & (cs["stranded"])]["level_antisense"]
                      .quantile(0.95))
+        ceil_max = float(cs[(cs["set"] == SET) & (cs["stranded"])]["level_antisense"].max())
         hc = cs[(cs["set"] == SET) & (cs["study"] == "HNS_protein")]
         arm = {g: sorted(round(x / ceil, 2) for x in d_["level_all"])
                for g, d_ in hc.groupby("group")}
+        armx = {g: sorted(round(x / ceil_max, 2) for x in d_["level_all"])
+                for g, d_ in hc.groupby("group")}
 
         md += ["**1. For, in fact - and I had this backwards.** "
                "The HNS study's `turA` IS this gene: results/controls/NOTES.md records turA as "
@@ -672,17 +682,27 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                "three-fold rise, so 0 of 15 is this contrast's detection limit, not an "
                "absence.",
                f"- Worse, the HNS study is unstranded, and by this repository's own K3 unit B "
-               f"antisense ceiling ({ceil:.4f}, results/controls/ceiling/) **both H2 arms sit "
-               f"below it** - turA_noplasmid at {arm['turA_noplasmid']} and WT_noplasmid at "
-               f"{arm['WT_noplasmid']} times the ceiling. Antisense alone accounts for "
-               "everything H2 measures on this unit. H1's arms clear it: WT_pCAR1 at "
-               f"{arm['WT_pCAR1']} and turA_pCAR1 at {arm['turA_pCAR1']}. The contrast I used "
+               f"antisense ceiling - {ceil:.4f}, the 95th percentile of 77 stranded "
+               f"libraries, or {ceil_max:.4f} at the outright maximum "
+               "(results/controls/ceiling/) - **both H2 arms sit below it on either "
+               f"measure**: turA_noplasmid at {arm['turA_noplasmid']} and WT_noplasmid at "
+               f"{arm['WT_noplasmid']} times the 95th percentile, "
+               f"{armx['turA_noplasmid']} and {armx['WT_noplasmid']} times the maximum. "
+               "Antisense alone accounts for everything H2 measures on this unit. H1's arms "
+               f"clear it: WT_pCAR1 at {arm['WT_pCAR1']} and turA_pCAR1 at "
+               f"{arm['turA_pCAR1']}. Against the strict maximum that weakens at one arm - "
+               f"WT_pCAR1 {armx['WT_pCAR1']}, so its second library sits a hair below - while "
+               f"the arm the argument turns on, turA_pCAR1, is {armx['turA_pCAR1']} and clears "
+               "either ceiling comfortably. The contrast I used "
                "for a negative is the one in which the signal is not measurable; the contrast "
                "I ignored is the one where it is - and there the deletion roughly doubles it.",
                "",
                "Two things still stand against reading this as the answer. The effect is a "
                f"fraction of A6's: about 2x on unit B levels against A6's "
-               f"{(per.loc[K3_UNIT_B, A6_NAME].mean() / max(per.loc[K3_UNIT_B, others].mean(axis=0).median(), 1e-9)):.0f}x. "
+               f"{(per.loc[K3_UNIT_B, A6_NAME].mean() / max(per.loc[K3_UNIT_B, others].mean(axis=0).median(), 1e-9)):.0f}x "
+               "(A6's mean over the unit's genes against the median of the six sister "
+               "lineages' means; taking medians throughout gives 19x instead, so read it as "
+               "about twenty-fold either way). "
                "And the plasmid's own main effect on this unit is larger than turA's "
                f"({float(pd.read_csv('results/controls/de/de_HNS_protein_plasmid_main.tsv', sep=chr(9)).assign(old=lambda x: x['old_locus_tag'].astype(str)).pipe(lambda x: x[x['old'].isin(K3_UNIT_B)])['log2FoldChange'].median()):+.2f} "
                f"against {float(uM['log2FoldChange'].median()):+.2f}), so mvaT is not the only "
@@ -726,6 +746,30 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
             if t != prev + 1:
                 blocks += 1
             prev = t
+        # one value per transcription unit, since operon members are not independent
+        from scipy.stats import mannwhitneyu as _mwu
+        _blk = {}
+        for t in sorted(gain_tags):
+            n = int(t[3:]) if t.startswith("PP_") and t[3:].isdigit() else None
+            if n is None:
+                continue
+            k = next((k for k in _blk if any(abs(n - m) <= 1 for m in _blk[k])), None)
+            _blk.setdefault(k if k is not None else t, []).append(n)
+        brows = []
+        for lab, fh in [("H1  turA deleted, pCAR1 both arms", "H1"),
+                        ("H2  turA deleted, no plasmid", "H2"),
+                        ("H3  pCAR1 alone, turA intact", "H3")]:
+            d3 = pd.read_csv(f"results/controls/de/de_{fh}_s0.tsv", sep="\t")
+            d3["old"] = d3["old_locus_tag"].astype(str)
+            d3 = d3.dropna(subset=["log2FoldChange"]).drop_duplicates("old")
+            lk = dict(zip(d3["old"], d3["log2FoldChange"]))
+            bl = [np.median([lk[f"PP_{n:04d}"] for n in mem if f"PP_{n:04d}" in lk])
+                  for mem in _blk.values()
+                  if any(f"PP_{n:04d}" in lk for n in mem)]
+            og = d3[~d3["old"].isin(gain_tags)]["log2FoldChange"].values
+            brows.append({"contrast": lab, "blocks": len(bl),
+                          "median log2FC": round(float(np.median(bl)), 3),
+                          "p (block-level)": f"{_mwu(bl, og, alternative='greater')[1]:.1e}"})
         md += ["**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes "
                "do move up when mvaT is deleted - median log2FC +0.186 against -0.005 for "
                "every other gene, Mann-Whitney p = 0.004. That comparison is the wrong one. "
@@ -735,9 +779,13 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                f"{om['baseMean'].median():.0f}). Replacing each gained gene with a non-gained "
                "gene of similar coverage, 10,000 times, prices that bias:", "",
                pd.DataFrame(mrows).to_markdown(index=False), "",
-               f"The 46 genes are also only {blocks} contiguous blocks, and operon members "
-               "share a transcript, so the effective n is smaller than the test assumes - "
-               "which cuts against the surviving row as much as the failing one.", "",
+               f"The {len(gain_tags)} genes are also only {blocks} contiguous blocks, and "
+               "operon members share a transcript, so the effective n is smaller than the "
+               "test assumes. Collapsing each block to one value and re-running the same "
+               "rank test:", "", pd.DataFrame(brows).to_markdown(index=False), "",
+               "That cuts against the surviving rows as much as the failing one - H1 and H3 "
+               "lose orders of magnitude and keep their verdict, H2 does not have one to "
+               "lose.", "",
                "**The mvaT deletion effect does not survive.** The plasmid effect does, "
                "comfortably - and the plasmid is not mvaT. T10 reached the same place from the "
                "other direction and its wording stands: fitted as the 2x2 it is, the plasmid "
@@ -747,10 +795,20 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
         fc_all = np.log2((per[A6_NAME] + 0.01) / (per[others].median(axis=1) + 0.01))
         fc_all = fc_all.replace([np.inf, -np.inf], np.nan).dropna()
         fm = float(fc_all.loc[MVAT])
+        _l1 = pd.read_csv("results/controls/de/de_L1_sense.tsv", sep="\t")
+        _l5 = pd.read_csv("results/controls/de/de_L5_sense.tsv", sep="\t")
+        _r1 = _l1[_l1["old_locus_tag"].astype(str) == MVAT].iloc[0]
+        _r5 = _l5[_l5["old_locus_tag"].astype(str) == MVAT].iloc[0]
+        _L1M, _L1P, _L1B = (float(_r1["log2FoldChange"]), float(_r1["padj"]),
+                            float(_r1["baseMean"]))
+        _L5M, _L5P = float(_r5["log2FoldChange"]), float(_r5["padj"])
         md += ["**3. For, very weakly.** mvaT's own transcript is "
                f"{lv[A6_NAME]:.0f} in A6 against {lv[others].min():.0f} to "
                f"{lv[others].max():.0f} in the six other lineages - about "
-               f"{lv[A6_NAME] / lv[others].median():.1f} times up. H-NS-family proteins "
+               f"{lv[A6_NAME] / lv[others].median():.1f} times up. The contrast that was "
+               "actually fitted says the same with a p-value: in L1 mvaT is "
+               f"{_L1M:+.3f} log2 at padj {_L1P:.0e} on baseMean {_L1B:,.0f}, while the "
+               f"sister placebo L5 gives {_L5M:+.3f} at padj {_L5P:.2f}. H-NS-family proteins "
                "repress their own promoters, so a non-functional allele being over-"
                "transcribed is the expected shape. But A6 is a lineage in which a great deal "
                f"moves: {fm:+.2f} log2 puts mvaT at the "

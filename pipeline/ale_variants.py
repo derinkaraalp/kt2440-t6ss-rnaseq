@@ -143,7 +143,8 @@ def parse_bases(col: str, ref: str) -> Counter:
             continue
         if c in ".,":
             out[ref.upper()] += 1
-        elif c.upper() in "ACGTN":
+        elif c.upper() in "ACGT":          # N is not an allele: counting it lets an
+            #                                   ambiguous base be chosen as the alt
             out[c.upper()] += 1
         elif c == "*":
             out["DEL"] += 1
@@ -228,7 +229,7 @@ def main() -> None:
     idx = {ln: [order.index(x) for x in xs] for ln, xs in LINEAGE.items()}
 
     cmd = ["samtools", "mpileup", "-f", str(REF), "-q", str(MAPQ), "-Q", str(BASEQ),
-           "-d", "2000", "--no-output-ends", *[str(have[s]) for s in order]]
+           "-d", "100000", "--no-output-ends", *[str(have[s]) for s in order]]
     print(f"[T12] {' '.join(cmd[:6])} ... ({len(order)} BAMs)")
     hits, scanned = [], 0
     foot, reg = Counter(), Counter({k: 0 for k in REGIONS})
@@ -264,7 +265,13 @@ def main() -> None:
                 if len(alts) < len(ci) or len(set(alts)) != 1:
                     continue
                 alt = alts[0]
-                if any(cols[j].get(ref, 0) / depths[j] < MIN_REF_FRAC for j in oi):
+                # A read that opens a deletion still contributes its reference base to this
+                # column, so a library full of them reads as 100 % reference. Without this,
+                # an indel present in all six libraries but written with a different length
+                # is reported as a focal-specific difference.
+                if any((cols[j].get(ref, 0)
+                        - sum(x for k, x in cols[j].items() if k.startswith("indel")))
+                       / depths[j] < MIN_REF_FRAC for j in oi):
                     continue
                 if any(cols[j].get(alt, 0) / depths[j] > MAX_CTRL_ALT for j in oi):
                     continue
@@ -291,7 +298,7 @@ def main() -> None:
         lo, hi = REGIONS[nm]
         print(f"[T12]    {nm:32s} {reg[nm]:7,} / {hi - lo + 1:7,} bp "
               f"= {100 * reg[nm] / (hi - lo + 1):5.1f} % scannable")
-    print(f"[T12] fixed differences, A6 against A5+A8: {len(hits)}")
+    # (printed after the collapse below, and labelled for what it actually counts)
 
     # ONE DELETION, TWO ROWS. mpileup writes a deletion twice: as "-1C" on the base BEFORE it
     # (an indel opening) and as "*" on the deleted base itself. Both pass the thresholds
@@ -313,6 +320,8 @@ def main() -> None:
         for h in dropped:
             print(f"[T12] collapsed {h['focal']} {h['pos']:,} '*' into the indel opening "
                   f"at {h['pos'] - 1:,} (one deletion, two pileup representations)")
+
+    print(f"[T12] fixed differences, all three focal lineages: {len(hits)}")
 
     g, cds, fa = genes(), cds_features(), pysam.FastaFile(str(REF))
     rows = []
