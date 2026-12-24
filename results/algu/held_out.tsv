@@ -1,0 +1,9 @@
+set	target	n_libraries	reporter_n	rho	null_p95	null_n	band_n	percentile	above_null_p95	design	n_contrasts
+tssB3 vs algU operon	PP_2624	81.0	4.0	0.18	0.328	2000	373	81.2	False	levels across libraries	
+tssB2 vs algU operon	PP_4074	81.0	4.0	0.029	0.44	2000	373	35.5	False	levels across libraries	
+tssB3 vs alginate operon	PP_2624	81.0	12.0	0.215	0.262	2000	720	90.6	False	levels across libraries	
+tssB2 vs alginate operon	PP_4074	81.0	12.0	0.173	0.324	2000	720	80.3	False	levels across libraries	
+tssB3 vs algU operon				0.212	0.36	2000	582	82.3	False	fold changes across contrasts	19.0
+tssB2 vs algU operon				0.266	0.424	2000	582	82.8	False	fold changes across contrasts	23.0
+tssB3 vs alginate operon				0.123	0.412	2000	963	56.1	False	fold changes across contrasts	19.0
+tssB2 vs alginate operon				0.246	0.439	2000	963	69.2	False	fold changes across contrasts	23.0

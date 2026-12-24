@@ -64,7 +64,8 @@ pipeline/    get_reference.sh, fetch_fastq.sh, run_sample.sh (paired/single-end,
              tssM3_only.py + run_tssM3_only.sh (T2), describe_study.py (T4),
              t7_signals.py (T7), unit_ratio.py (T8), remaining_patterns.py (T9),
              controls.py + coverage_shape.py + antisense_ceiling.py + gap_promoter.py (T10),
-             cache_locus.py, stress_panel.py (T13), solvent_panel.py (T14)
+             cache_locus.py, stress_panel.py (T13), solvent_panel.py (T14),
+             algu_regulon.py + ale_variants.py (T12)
 setup/       cloud_setup.sh (apt: bowtie2 samtools subread fastp; venv /opt/t6ss-venv)
 tests/       run_test.sh: offline synthetic end-to-end test, paired + single-end (~2 min)
 results/     committed outputs (small tables, QC, SUMMARY.md)

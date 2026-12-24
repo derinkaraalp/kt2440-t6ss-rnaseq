@@ -271,6 +271,111 @@ changed in substance:
 
 ## Done
 
+### T12 — why does the A6 lineage switch K2 and K3 on? (2026-12-23)
+
+**Not answered, but narrowed, and one half of an earlier claim in this file was wrong.** This
+entry said "no structural evidence is reachable from these BAMs (bowtie2 ran end-to-end, so
+there are no soft clips)" and "a variant is therefore a wet-lab question (or a request to the
+authors)". The first half still stands and this scan does not overturn it: no rearrangement,
+insertion element, duplication or large deletion is visible here either. The second half was
+mistaken, and that was my own conclusion: the RNA-seq reads cover point mutations in expressed
+genes. `pipeline/ale_variants.py` pileups the six
+galETKM libraries and calls positions where one lineage is near-fixed for a non-reference
+allele and both others are reference. 4,014,414 positions had usable depth in all six — 65 % of the chromosome, and **the missing
+third sits on the loci this task is about**: 13.2 % of K3 and 23.3 % of K2 were scannable, and
+ZERO bases of the K3 unit-B promoter gap (0/326), tssB3 (0/504) or the K2 gap (0/275). mvaT, by
+contrast, is 100 % scannable (`results/algu/ale_scan_footprint.json`).
+
+**But that is a limit of the scan, not of the data, and I first wrote it as both.** The filter
+needs ≥10 reads in all SIX libraries, and A5/A8 have none there because the locus is off in
+them. A6's own libraries read the whole 326 bp gap and all 504 bp of tssB3 (minimum depth 5 and
+18 across every base) and find them **reference** — worst non-reference fraction 0.053 and
+0.061. So a fixed point mutation or small indel in A6's K3 unit-B promoter is **excluded by
+data already on disk**, not merely undetected. Caveats: RNA-seq reads only what A6 transcribes,
+so this says nothing about A5/A8's silent promoters, and a large structural variant further
+upstream would still be invisible.
+
+**The scan is credible, for a reason nobody designed.** 5 of the 19 differences across the
+three lineages fall within 5.5 kb of each other, inside **PP_1015-PP_1019** (all plus strand),
+a carbohydrate ABC transporter and porin — and all three lineages are in them, A5 with a
+nonsense codon. They were counted in the wider band 1,150,000-1,170,000, which also holds *edd*,
+*gltR*, *zwf*, *pgl* and, convergent with PP_1020 on the minus strand, the regulator **HexR**.
+The window was found rather than predicted, so the Poisson tail on it is not a p-value;
+permuting the 19 positions — drawn from the scannable footprint, not the chromosome — gives
+p = 5e-06 for "any 20 kb window collects five" and p = 0.007 for "all three lineages coincide". Lineages evolved on sugars converging on a sugar uptake operon is adaptive
+evolution, not a mapping artefact.
+
+**The lead: mvaT (PP_1366) missense G99D in A6, in neither sister.** MvaT is an H-NS-family
+silencer of horizontally acquired AT-rich DNA; K2 and K3 are that kind of locus. Four strands of
+support were assembled and three failed their own controls. The 46 gained genes rise in the mvaT
+deletion (+0.186 against all genes) but NOT against an expression-matched null (p = 0.053) —
+the set was selected for being off in six lineages, i.e. for low expression. The 46 genes are
+also 23 runs of adjacent same-strand genes (20 allowing a one-gene gap), not 46 independent
+points; **that collapse alone does NOT kill H2** (p = 0.016). Nor does the expression matching
+resolve it: under both controls H1 (<1e-4) and H3 (0.0003-0.0006) survive at either threshold
+but **H2 straddles 0.05** — 0.119 on adjacent runs, 0.0215 allowing a gap, and nothing in the
+biology picks between the two groupings. I have been wrong on this row twice in opposite
+directions; the second time because the null drew single genes while the target was a median
+over blocks, making the test too conservative.
+mvaT's own transcript is ~2.6x up in A6, which looks like lost autorepression until you notice
+it is only the 92nd percentile of shifts in that lineage, with 786 genes moving further. What
+survives: the gained genes are genuinely AT-rich (median GC 59.9 % vs 62.6 %, p = 0.0030 against
+an expression-matched null; expression and GC correlate at only +0.066 here). That says A6's new
+genes are the kind of DNA an H-NS-family protein silences - it does not name mvaT, and KT2440
+has others, turB included.
+
+**For it, once the right contrast is used — I first read this backwards.** The HNS study's
+`turA` IS PP_1366. I drew a negative from H2 (deletion, no plasmid) and called it decisive.
+H1 is equally a single-variable turA contrast (the plasmid is in BOTH arms, so it cancels), and
+there the deletion RAISES K3 unit B: +0.786 median, 9/15 significant, tssB3 +1.07 at padj 0.0042.
+H2's silence is not a result: its unit-B genes sit at baseMean 29 against 105, tssB3's 95 % CI
+is 0.75-3.29x (it cannot exclude a 3x rise), and — decisively — both H2 arms sit BELOW this
+repo's own K3 unit B antisense ceiling (0.73-0.89x of the 95th percentile 0.1607; 0.63-0.77x of
+the strict maximum 0.1853), so antisense alone accounts for everything it measures. H1's arms
+clear it (WT 1.10-1.30x, ΔturA 2.10-2.11x).
+
+**Only ONE of the five contrasts passes both controls, though.** Priced against the rate of
+up-significant genes in unit B's own baseMean band, and against K1 (the functional cluster A6
+does not switch on): H1 passes both — 9/15 beats a 23 % background at p = 0.002, and unit B
+beats K1 at p = 0.0004. **The turA main effect passes neither** (3/15 IS its 15 % background,
+p = 0.40; indistinguishable from K1 at p = 0.67), so quoting its tssB3 +0.918 as a second
+supporting analysis was wrong — it is a single-gene result. The plasmid's own effect passes
+both, more strongly than turA. And the **turA × plasmid interaction**, on disk since T10 and
+never cited, is the contrast that would say whether turA's effect needs the plasmid — which
+matters because A6 carries none. At padj 0.58, CI -0.57 to +1.54, it settles nothing:
+plasmid-dependence is neither shown nor excluded, and the inference to A6 rests on it.
+
+**The magnitude gap is real but was overstated threefold.** I compared A6's 27x against the
+knockout's ~2x — but 27x is a SENSE-only ratio (fc_s2) and the HNS study is unstranded, so ~2x
+is all-reads. Like for like, A6's unit B is **5.4x**, not 27x. This is the same sense/antisense
+confusion the antisense-ceiling argument above turns on, made one paragraph later.
+
+**And mvaT is not alone.** The plasmid's own main effect on this unit is larger than turA's
+(+1.07 vs +0.46), and **KT2440 carries five MvaT/MvaU-family silencers** (PP_0017, PP_1366, PP_2947,
+PP_3693, PP_3765). Deleting turA makes three of the others rise 3.3-5.9x (padj 3e-13, 2e-15,
+1e-05) in both deletion contrasts, so even H1 measures "one silencer gone, three surging" — a
+floor on what losing the family does. A6's family levels (1.06-2.56x) show no such compensation,
+which is what a still-transcribed missense able to join a complex would look like. Hypothesis,
+not result.
+
+**mutS V671G is a second lead and it does not hold up.** A6 carries 10 differences against 5
+and 4. I first quoted Poisson P(X>=10 | lambda=4.5) = 0.017, which treats a lambda estimated
+from two sisters as known and is anti-conservative — its tell is that cleaning the data made
+the p-value smaller. The exact conditional test, binomial(19, 1/3), gives **P(X>=10) = 0.065**:
+not significant, before even charging for picking the test after seeing the number. Every lineage fixes a handful, so
+one of A6's ten landing in an interesting gene is not by itself surprising.
+
+Also in A6: gacA/uvrY M20K and PP_2907 G188R (the response regulator that is 8.9x up in A6
+with its kinase PP_2906 10.7x up). Neither was pursued.
+
+What would settle it is a clean experiment, not more of this data: the A6 mvaT allele moved
+into a wild-type background, or vice versa. `results/algu/REGULON.md`, `ale_variants.tsv`.
+
+Reachable without wet lab, and now worth doing (see T11): PRJNA602340's four log-phase `turB`
+runs. turB is the second MvaT/MvaU-family paralogue perturbed in that study, so a turA/turB
+comparison is the closest this data gets to asking whether removing more of the family does
+what removing one does not.
+
 ### T14 — is the toluene response of unit B a solvent response? (2026-12-23)
 
 **No.** The arm mounted no solvent response at all, and neither did the salt arms, so unit B
@@ -402,20 +507,6 @@ Original task description:
   (SRX7584767, 7584769, 7584778, 7584780, ~3.6 GB) make a second, independent 2x2. The 14
   stationary-phase runs replicate the whole design. Still unstranded, so strand stays out of
   reach whatever is added.
-- **T12 — why does the A6 lineage switch K2 and K3 on?** (T14 raised its priority: on T13's
-  level scale GalactoseA6 sits at 1.5641, 5.2x the induction cut and second only to the
-  60-minute salt arm, with no osmotic or solvent challenge at all. A mutation reaches a level
-  that no challenge but salt reaches, which makes this the largest unexplained effect in the
-  project.) The RNA-seq says it happened and
-  (since 2026-12-21) says where: two divergent promoters inside the 326 bp gap, measured by
-  strand, with the same architecture at K2's 274 bp gap. It cannot say why, and no structural
-  evidence is reachable from these BAMs (bowtie2 ran end-to-end, so there are no soft clips).
-  A6 also lifts K1 and several unrelated loci, so a trans-acting regulatory change is the
-  hypothesis. The ENA query was run on 2026-12-21 and closes the cheap route: PRJNA655507 holds
-  14 runs, all RNA-Seq, and its 14 BioSamples carry no runs in any other study, so no public DNA
-  exists for these isolates. A variant is therefore a wet-lab question (or a request to the
-  authors). What is still free: search the seven lineages for operons whose expression tracks
-  K2/K3 across them, which would name candidate regulators without any new data.
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
   the suggested SeqHub regions. The sense-only unit ratio he raised is now done (see Done).

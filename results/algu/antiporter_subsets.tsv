@@ -1,0 +1,5 @@
+contrasts	n	rho	null_p95	null_p99	percentile	above_null_p99
+all held-out contrasts	19	0.807	0.325	0.495	100.0	True
+salt contrasts dropped	16	0.788	0.362	0.556	99.9	True
+stress panel only, no salt	8	0.833	0.571	0.762	99.7	True
+no stress panel at all	8	0.881	0.69	0.786	99.9	True

@@ -44,4 +44,4 @@ JSON report: data/qc_tmp/ALE/SRX8894566.fastp.json
 HTML report: data/qc_tmp/ALE/SRX8894566.fastp.html
 
 fastp -i data/fastq/SRR12396338_1.fastq.gz -I data/fastq/SRR12396338_2.fastq.gz -o data/fastq/SRR12396338_1.trim.fastq.gz -O data/fastq/SRR12396338_2.trim.fastq.gz --detect_adapter_for_pe --thread 4 --json data/qc_tmp/ALE/SRX8894566.fastp.json --html data/qc_tmp/ALE/SRX8894566.fastp.html 
-fastp v0.23.4, time used: 44 seconds
+fastp v0.23.4, time used: 60 seconds

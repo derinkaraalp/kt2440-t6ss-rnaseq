@@ -1,0 +1,4 @@
+experiment	rpoE log2FC	rpoE padj	algD log2FC	algD padj	tssB3 log2FC	tssB3 padj	tssB2 log2FC	reading
+7 min salt (GSE85475)	-0.27	0.2	0.11	0.9	4.86	6e-16	4.1	T6SS on, AlgU flat -> AlgU is NOT NECESSARY
+60 min salt (GSE85475)	3.95	1e-124	5.91	3e-80	5.99	7e-26	4.45	both on - the state A6 is in
+independently evolved lineage (GSE149827)	2.96	8e-63	6.29	5e-77	0.24	0.8	1.51	AlgU and alginate on, K3 flat -> AlgU is NOT SUFFICIENT
