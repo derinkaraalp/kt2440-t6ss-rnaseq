@@ -372,7 +372,18 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
 
 
 MVAT = "PP_1366"          # = turA in the HNS study; the GFF calls it mvaT
-SCANNED = 4_014_392       # positions with >= 10 reads in all six ALE libraries (logs/t12_variants.log)
+def _scanned():
+    """Positions with >= 10 reads in all six ALE libraries.
+
+    Read from the footprint the scan itself wrote. It used to be a hand-copied
+    constant, which drifted 22 positions behind the file it cited.
+    """
+    import json as _j
+    try:
+        return int(_j.loads(Path("results/algu/ale_scan_footprint.json").read_text())
+                   ["positions_scanned"])
+    except Exception:
+        return None
 # KT2440 carries FIVE MvaT/MvaU-family nucleoid proteins, not one. Grepped from
 # data/reference/annotation.gff on the CDS product string; mvaT is only the named member.
 MVAT_FAMILY = ["PP_0017", "PP_1366", "PP_2947", "PP_3693", "PP_3765"]
@@ -401,6 +412,50 @@ def matched_null(target_vals, target_cov, pool_vals, pool_cov, n=10000, seed=7,
 A6_NAME = "galETKM_A6"
 
 
+def _cis_block():
+    """Can A6's own libraries read the K3 unit-B promoter, and is that sequence reference?
+
+    The scan's footprint is 0 % over this region because it requires >= 10 reads in all
+    SIX libraries and the locus is silent in A5/A8. That is not the same as the sequence
+    being unreadable in A6, and the first version of this report conflated the two.
+    """
+    import re as _re
+    import subprocess as _sp
+    A6_BAMS = ["data/bam/ALE/SRX8894565.bam", "data/bam/ALE/SRX8894566.bam"]
+    if not all(Path(b).exists() for b in A6_BAMS):
+        return ("_A6's BAMs are not on this machine, so the coverage check below could not "
+                "be re-run; see logs/t12_variants.log._")
+    rows = []
+    for nm, (a, b) in {"K3 unit B promoter gap": (3_000_996, 3_001_321),
+                       "tssB3 (PP_2624)": (3_000_492, 3_000_995)}.items():
+        out = _sp.run(["samtools", "mpileup", "-f", "data/reference/genome.fna",
+                       "-q", "10", "-Q", "20", "-d", "100000", "--no-output-ends",
+                       "-r", f"NC_002947.4:{a}-{b}", *A6_BAMS],
+                      capture_output=True, text=True).stdout
+        n = 0
+        dep = []
+        worst = 0.0
+        for ln in out.splitlines():
+            f = ln.split("\t")
+            if len(f) < 9:
+                continue
+            n += 1
+            lo = min(int(f[3]), int(f[6]))
+            dep.append(lo)
+            for d, bs in ((int(f[3]), f[4]), (int(f[6]), f[7])):
+                if d < 10:
+                    continue
+                t = _re.sub(r"[+-](\d+)(?:[ACGTNacgtn]{0,})", "", bs)
+                ref = t.count(".") + t.count(",")
+                non = sum(t.upper().count(c) for c in "ACGT") + t.count("*")
+                if ref + non:
+                    worst = max(worst, non / (ref + non))
+        rows.append({"region": nm, "bp": b - a + 1, "bp readable in A6": n,
+                     "min depth across the region": min(dep) if dep else 0,
+                     "worst non-reference fraction": f"{worst:.3f}"})
+    return pd.DataFrame(rows).to_markdown(index=False) + "\n"
+
+
 def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.DataFrame) -> list:
     """Read pipeline/ale_variants.py's output and test the obvious story against this repo.
 
@@ -415,6 +470,7 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
     for c in ("gene", "gene_name", "product", "effect"):
         if c in v.columns:
             v[c] = v[c].fillna("").replace("nan", "")
+    _SC = _scanned()
     md = ["## The mutation scan, and what this repository already knew about mvaT", "",
           "`pipeline/ale_variants.py` piles up the six galETKM libraries already in "
           "data/bam/ALE/ - it aligns nothing itself - and looks for positions where both "
@@ -423,7 +479,7 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
           "allele in <= 5 % of its reads. Each lineage is made focal in turn, because 'A6 "
           "carries N differences' means nothing without knowing what a lineage normally "
           "carries.", "",
-          f"**It saw {SCANNED:,} positions - {100 * SCANNED / 6_181_873:.0f} % of the "
+          f"**It saw {_SC:,} positions - {100 * _SC / 6_181_873:.0f} % of the "
           "chromosome.** Each lineage's two libraries are two sequencing runs of ONE isolate, "
           "so agreement between them rules out a sequencing error, not a mixed culture.", ""]
     fjson = OUT / "ale_scan_footprint.json"
@@ -441,9 +497,24 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                               "% scannable": f"{100 * x['fraction']:.1f}"}
                              for k, x in rg.items()]).to_markdown(index=False), "",
                "Read the K3 unit-B promoter gap row before taking anything below as a null "
-               "result. **A cis lesion in the promoter T13 located - the single most likely "
-               "explanation for a promoter switching on - could not have been detected by "
-               "this scan at all.** Nor could one inside tssB3. The convergence window, by "
+               "result. **A cis lesion in the promoter T13 located could not have been "
+               "detected by this SCAN at all.** Nor could one inside tssB3.", "",
+               "But that is a limit of the scan's lineage-specificity filter, not of the "
+               "data, and I first wrote it as though it were both. The filter needs >= 10 "
+               "reads in all six libraries; A5 and A8 have essentially none there because "
+               "the locus is OFF in them. A6's own libraries read it deeply:", "",
+               _cis_block(),
+               "So the simple version of the cis hypothesis - a fixed point mutation or "
+               "small indel in A6's K3 unit-B promoter or in tssB3 - **is excluded by data "
+               "already on disk**, not merely undetected. That cuts the other way from how I "
+               "first framed it, and it raises what weight the mvaT lead can carry. Two "
+               "caveats keep it from being decisive: this is RNA-seq, so it tests only "
+               "sequence that is transcribed in A6 (it says nothing about A5 and A8, whose "
+               "promoters are silent and therefore unreadable), and a large structural "
+               "variant further upstream would still be invisible - though the per-base "
+               "minimum depth across every one of the 326 bp argues against an insertion "
+               "inside the gap itself.", "",
+               "The convergence window, by "
                f"contrast, is {100 * rg['convergence window']['fraction']:.0f} % scannable, "
                "which is why the permutation null below draws from the footprint rather than "
                "from the chromosome. That change is a matter of correctness, not of rescuing "
@@ -644,6 +715,49 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
         armx = {g: sorted(round(x / ceil_max, 2) for x in d_["level_all"])
                 for g, d_ in hc.groupby("group")}
 
+        from scipy.stats import binom as _binom, mannwhitneyu as _mwu0
+        _K1 = [f"PP_{n}" for n in range(3088, 3111)]
+
+        def _crow(label, stem):
+            """One contrast, with the two controls the first version of this lacked:
+            the background rate of up-significant genes in unit B's own baseMean band,
+            and K1, the functional T6SS cluster A6 does NOT switch on."""
+            d = pd.read_csv(f"results/controls/de/de_{stem}.tsv", sep="\t")
+            d["old"] = d["old_locus_tag"].astype(str)
+            d = d.dropna(subset=["log2FoldChange", "padj"])
+            u = d[d["old"].isin(K3_UNIT_B)]
+            k = d[d["old"].isin(_K1)]
+            band = d[(d["baseMean"] >= u["baseMean"].min())
+                     & (d["baseMean"] <= u["baseMean"].max())]
+            bg = float(((band["padj"] < 0.05) & (band["log2FoldChange"] > 0)).mean())
+            sig = int((u["padj"] < 0.05).sum())
+            t = d[d["old"] == K3_B]
+            t = t.iloc[0] if len(t) else None
+            return {"contrast": label,
+                    "unit B median log2FC": round(float(u["log2FoldChange"].median()), 3),
+                    "significant": f"{sig}/{len(u)}",
+                    "sig vs background": f"{100 * bg:.0f}% bg, p="
+                                         f"{_binom.sf(sig - 1, len(u), bg):.3f}",
+                    "vs K1": f"{float(k['log2FoldChange'].median()):+.2f}, p="
+                             f"{_mwu0(u['log2FoldChange'], k['log2FoldChange'], alternative='greater')[1]:.4f}",
+                    "tssB3": ("n/a" if t is None else
+                              f"{float(t['log2FoldChange']):+.2f} +/- {float(t['lfcSE']):.2f}"),
+                    "tssB3 padj": "n/a" if t is None else f"{float(t['padj']):.4f}"}
+
+        # Like for like: the HNS study is unstranded, so A6's fold must be quoted on the
+        # all-reads matrix too, not on the sense one.
+        def _a6fold(call):
+            o = study_levels(DISCOVERY_STUDY, call)
+            q = o[0] if isinstance(o, tuple) else o
+            sm_ = pd.read_csv(f"results/{DISCOVERY_STUDY}/samples.tsv", sep="\t")
+            gmap = dict(zip(sm_["sample"], sm_["group"]))
+            q = q.T.groupby([gmap[c] for c in q.columns]).mean().T
+            u = q.loc[[t for t in K3_UNIT_B if t in q.index]]
+            oth = [c for c in q.columns if c != A6_NAME]
+            return float(u[A6_NAME].mean()
+                         / max(float(u[oth].mean(axis=0).median()), 1e-9))
+        _A6_SENSE, _A6_ALL = _a6fold("2"), _a6fold("0")
+
         md += ["**1. For, in fact - and I had this backwards.** "
                "The HNS study's `turA` IS this gene: results/controls/NOTES.md records turA as "
                "PP_1366, mvaT, and the counts confirm it - 468 to 631 CPM in the four "
@@ -654,25 +768,39 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                "H1 is equally a single-variable turA contrast - the plasmid is present in BOTH "
                "its arms, so it cancels exactly as its absence does in H2 - and in H1 the "
                "deletion raises K3 unit B:", "",
-               pd.DataFrame([
-                   {"contrast": "H1  turA deleted, pCAR1 in both arms",
-                    "unit B median log2FC": round(cst["H1"]["med"], 3),
-                    "significant": f"{cst['H1']['sig']}/{cst['H1']['n']}",
-                    "tssB3": f"{cst['H1']['t']:+.2f} +/- {cst['H1']['tse']:.2f}",
-                    "tssB3 padj": f"{cst['H1']['tp']:.4f}"},
-                   {"contrast": "H2  turA deleted, no plasmid",
-                    "unit B median log2FC": round(cst["H2"]["med"], 3),
-                    "significant": f"{cst['H2']['sig']}/{cst['H2']['n']}",
-                    "tssB3": f"{cst['H2']['t']:+.2f} +/- {cst['H2']['tse']:.2f}",
-                    "tssB3 padj": f"{cst['H2']['tp']:.4f}"},
-                   {"contrast": "turA main effect, all 8 libraries",
-                    "unit B median log2FC": round(float(uM["log2FoldChange"].median()), 3),
-                    "significant": f"{int((uM['padj'] < 0.05).sum())}/{len(uM)}",
-                    "tssB3": f"{float(tM['log2FoldChange']):+.2f} +/- "
-                             f"{float(tM['lfcSE']):.2f}",
-                    "tssB3 padj": f"{float(tM['padj']):.4f}"}]).to_markdown(index=False), "",
-               "**Deleting mvaT raises tssB3, significantly, in both of the analyses that can "
-               "see it.** H2's silence is not a result:", "",
+               pd.DataFrame([_crow("H1  turA deleted, pCAR1 in both arms", "H1_s0"),
+                             _crow("H2  turA deleted, no plasmid", "H2_s0"),
+                             _crow("turA main effect, all 8 libraries",
+                                   "HNS_protein_turA_main"),
+                             _crow("turA x plasmid interaction",
+                                   "HNS_protein_turA_x_plasmid"),
+                             _crow("plasmid main effect (turA intact)",
+                                   "HNS_protein_plasmid_main"),
+                             ]).to_markdown(index=False), "",
+               "Two columns there are controls the first version of this section did not "
+               "have, and they change how the rows read. **`sig vs background`** prices "
+               "`significant` against the rate of up-significant genes in unit B's own "
+               "baseMean band in that same contrast - H1 is a loud contrast, where 43 % of "
+               "the genome moves, so 9 of 15 has to beat 23 %, not zero. **`vs K1`** is this "
+               "file's own internal control for T6SS-wide drift: K1 is the functional cluster "
+               "that A6 does not switch on.", "",
+               "They split the rows. H1 passes both - 9/15 against a 23 % background is "
+               "p = 0.002, and unit B rises above K1 at p = 0.0004. The turA main effect "
+               "passes neither: 3/15 is exactly its background, and its unit B is "
+               "indistinguishable from K1 (p = 0.67), so I should not have called it one of "
+               "'the analyses that can see it' - its tssB3 result is a single-gene finding, "
+               "not a unit-level one. And the plasmid's own effect passes both more strongly "
+               "than turA does.", "",
+               "The interaction row is the one this section previously left out altogether, "
+               "though the file has been on disk since T10. It is the contrast that would say "
+               "whether turA's effect needs the plasmid - which matters, because A6 carries "
+               "no plasmid. Its point estimate puts most of the turA effect inside the "
+               "plasmid-bearing background, but at padj 0.58 with a 95 % interval from -0.57 "
+               "to +1.54 it settles nothing. **Plasmid-dependence is neither demonstrated nor "
+               "excluded, and the inference from this knockout to A6 rests on it not being "
+               "the case.**", "",
+               "**Deleting mvaT raises K3 unit B, and H1 is the one contrast that shows it "
+               "while passing both controls.** H2's silence is not a result either:", "",
                f"- H2's unit-B genes sit at baseMean {cst['H2']['bm']:.0f} against "
                f"{cst['H1']['bm']:.0f} in H1, with median lfcSE {cst['H2']['se']:.2f} against "
                f"{cst['H1']['se']:.2f}. Its tssB3 estimate is {cst['H2']['t']:+.2f} +/- "
@@ -697,17 +825,23 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                "for a negative is the one in which the signal is not measurable; the contrast "
                "I ignored is the one where it is - and there the deletion roughly doubles it.",
                "",
-               "Two things still stand against reading this as the answer. The effect is a "
-               f"fraction of A6's: about 2x on unit B levels against A6's "
-               f"{(per.loc[K3_UNIT_B, A6_NAME].mean() / max(per.loc[K3_UNIT_B, others].mean(axis=0).median(), 1e-9)):.0f}x "
-               "(A6's mean over the unit's genes against the median of the six sister "
-               "lineages' means; taking medians throughout gives 19x instead, so read it as "
-               "about twenty-fold either way). "
+               "Two things still stand against reading this as the answer, though the first "
+               "is smaller than I first made it. The effect is a fraction of A6's - but the "
+               "comparison has to be like for like, and my first version was not. **A6's "
+               f"{_A6_SENSE:.0f}x is a SENSE-only ratio (fc_s2); the HNS study is unstranded, "
+               "so the knockout's ~2x is an all-reads number.** Putting A6 on the same "
+               f"footing, all reads, gives **{_A6_ALL:.1f}x**, not {_A6_SENSE:.0f}x. The gap "
+               "is real but it is about threefold, not thirteenfold. (Either statistic is "
+               "A6's mean over the unit's genes against the median of the six sister "
+               "lineages' means. This is the same sense/antisense confusion the paragraph "
+               "above uses to disqualify H2, and I walked into it one paragraph later.) "
                "And the plasmid's own main effect on this unit is larger than turA's "
                f"({float(pd.read_csv('results/controls/de/de_HNS_protein_plasmid_main.tsv', sep=chr(9)).assign(old=lambda x: x['old_locus_tag'].astype(str)).pipe(lambda x: x[x['old'].isin(K3_UNIT_B)])['log2FoldChange'].median()):+.2f} "
                f"against {float(uM['log2FoldChange'].median()):+.2f}), so mvaT is not the only "
                "thing in that experiment moving K3. But the knockout no longer argues against "
-               "the A6 allele. It argues for it, weakly, and at the wrong magnitude.", "",
+               "the A6 allele. It argues for it - weakly, from one of the five contrasts, "
+               "and at a magnitude a few times short of A6's rather than an order of "
+               "magnitude short.", "",
                "And KT2440 carries five MvaT/MvaU-family nucleoid proteins, not one "
                "(PP_0017, PP_1366/mvaT, PP_2947, PP_3693, PP_3765, by CDS product in the "
                "annotation). When turA is deleted the others surge:", "",
@@ -744,12 +878,40 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
         # one value per transcription unit, since operon members are not independent
         from scipy.stats import mannwhitneyu as _mwu
 
+        # Computed here, on the same filter as the tables below, because these four were
+        # frozen prose: two were from a looser filter and two were H3's numbers leaking out
+        # of a loop into a sentence about H2.
+        _h2 = pd.read_csv("results/controls/de/de_H2_s0.tsv", sep="\t")
+        _h2["old"] = _h2["old_locus_tag"].astype(str)
+        _h2 = _h2.dropna(subset=["log2FoldChange", "baseMean"]).drop_duplicates("old")
+        _h2g = _h2[_h2["old"].isin(gain_tags)]
+        _h2o = _h2[~_h2["old"].isin(gain_tags)]
+        _h2obs = float(_h2g["log2FoldChange"].median())
+        _h2oth = float(_h2o["log2FoldChange"].median())
+        _h2p = float(_mwu(_h2g["log2FoldChange"], _h2o["log2FoldChange"],
+                          alternative="greater")[1])
+        _h2gm = float(_h2g["baseMean"].median())
+        _h2om = float(_h2o["baseMean"].median())
+
+        _strand = {t: r.get("strand") for t, r in ann[~ann.index.duplicated()]
+                   .to_dict("index").items()}
+
         def _blocks(tags, gap):
+            """Group gained genes into transcription units.
+
+            Locus-tag adjacency alone is not enough: two genes read off opposite
+            strands do not share a transcript, however close they are. Without the
+            strand test the gap<=2 grouping fused PP_2620-PP_2624 (minus, K3 unit B)
+            with PP_2626 (plus, K3 unit A) - precisely the divergent pair across the
+            326 bp K3 gap - and PP_0033-PP_0035 with PP_0037.
+            """
             ns = sorted(int(t[3:]) for t in tags
                         if t.startswith("PP_") and t[3:].isdigit())
             out = [[ns[0]]]
             for n in ns[1:]:
-                if n - out[-1][-1] <= gap:
+                same = (_strand.get(f"PP_{n:04d}")
+                        == _strand.get(f"PP_{out[-1][-1]:04d}") is not None)
+                if n - out[-1][-1] <= gap and same:
                     out[-1].append(n)
                 else:
                     out.append([n])
@@ -781,13 +943,20 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                     float(_mwu(bl, og["log2FoldChange"].values, alternative="greater")[1]), 4)
                 row[f"p blocks + matched ({tag})"] = round(float(pm), 4)
             brows.append(row)
+
+        def _bp(fh, which, idx):
+            """One p-value out of the table above, so the prose cannot drift from it."""
+            tag = ("adjacent", "gap<=2")[idx]
+            col = f"p blocks only ({tag})" if which == "only" else f"p blocks + matched ({tag})"
+            return float(next(r[col] for r in brows if r["contrast"].startswith(fh)))
         md += ["**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes "
-               "do move up when mvaT is deleted - median log2FC +0.186 against -0.005 for "
-               "every other gene, Mann-Whitney p = 0.004. That comparison is the wrong one. "
+               f"do move up when mvaT is deleted - median log2FC {_h2obs:+.3f} against "
+               f"{_h2oth:+.3f} for every other gene, Mann-Whitney p = {_h2p:.3f}. That "
+               "comparison is the wrong one. "
                "The set was selected for being OFF in six lineages, which is a selection on "
                "low expression, and it is being compared with genes expressed far higher "
-               f"(median baseMean {gm['baseMean'].median():.0f} against "
-               f"{om['baseMean'].median():.0f}). Replacing each gained gene with a non-gained "
+               f"(median baseMean {_h2gm:.0f} against "
+               f"{_h2om:.0f}). Replacing each gained gene with a non-gained "
                "gene of similar coverage, 10,000 times, prices that bias:", "",
                pd.DataFrame(mrows).to_markdown(index=False), "",
                f"The {len(gain_tags)} genes are also not {len(gain_tags)} independent "
@@ -796,12 +965,20 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                "share a transcript. Collapsing each run to one value, with and without the "
                "expression matching, and at both thresholds so the choice cannot be made to "
                "suit the argument:", "", pd.DataFrame(brows).to_markdown(index=False), "",
-               "**The run-collapse alone does not kill H2** - it holds at p = 0.016 against "
-               "every other gene, 0.046 at the looser threshold - so it would be wrong to "
-               "say the non-independence is what sinks it. It is the expression matching "
-               "that does: apply both controls together and H2 lands at 0.16 to 0.21 while "
-               "H1 (0.0001 to 0.0007) and H3 (0.002 to 0.005) survive both at every "
-               "threshold. That separation, not either control alone, is the result.", "",
+               f"**The run-collapse alone does not kill H2** - it holds at p = "
+               f"{_bp('H2','only',0):.3f} and {_bp('H2','only',1):.3f} at the two thresholds "
+               "- so it would be wrong to say the non-independence is what sinks it. It is "
+               "the expression matching that does: apply both controls together and H2 lands "
+               f"at {min(_bp('H2','matched',0), _bp('H2','matched',1)):.2f} to "
+               f"{max(_bp('H2','matched',0), _bp('H2','matched',1)):.2f} while H1 "
+               f"({_bp('H1','matched',0):.4f} to {_bp('H1','matched',1):.4f}) and H3 "
+               f"({_bp('H3','matched',0):.4f} to {_bp('H3','matched',1):.4f}) survive both at "
+               "every threshold. That separation, not either control alone, is the result.",
+               "",
+               f"H2's looser-threshold value sits right at the line ("
+               f"{_bp('H2','matched',1):.4f}), and that is worth stating plainly rather than "
+               "rounding away: this control retires H2 as evidence, it does not refute it.",
+               "",
                "**The mvaT deletion effect does not survive.** The plasmid effect does, "
                "comfortably - and the plasmid is not mvaT. T10 reached the same place from the "
                "other direction and its wording stands: fitted as the 2x2 it is, the plasmid "
@@ -904,7 +1081,7 @@ def main() -> None:
     A6 = "galETKM_A6"
     others = [c for c in order if c != A6]
 
-    sets = {"algU operon (PP_1427-1430)": ALGU_OP, "alginate (PP_1280-1288)": ALGINATE,
+    sets = {"algU operon (PP_1427-1430)": ALGU_OP, "alginate (PP_1277-1288)": ALGINATE,
             "K3 unit B": K3_UNIT_B, "K3 unit A": K3_UNIT_A, "K2 unit B": K2_UNIT_B, "K1": K1,
             "tssB3 (PP_2624)": [K3_B], "tssB2 (PP_4074)": [K2_B]}
     rows = []
@@ -928,6 +1105,31 @@ def main() -> None:
     gain["product"] = [ann["product"].get(t, "")[:58] for t in gain.index]
     gain = gain[["A6", "max_others", "raw_A6", "product"]].sort_values("A6", ascending=False)
     gain.to_csv(OUT / "a6_gain.tsv", sep="\t")
+
+    # Summarised rather than hand-written: the prose used to say the list held one block of
+    # five alginate genes and that the operon had nine, when the list holds nine and the
+    # operon twelve.
+    _oth = [c for c in per.columns if c != A6]
+    _fold = {t: float(per.loc[t, A6]) / max(float(per.loc[t, _oth].median()), 1e-9)
+             for t in ALGINATE + ["PP_1289"] if t in per.index}
+    _inl = sorted(int(t[3:]) for t in gain.index if t in ALGINATE)
+    _runs, _cur = [], [_inl[0]] if _inl else []
+    for n in _inl[1:]:
+        if n == _cur[-1] + 1:
+            _cur.append(n)
+        else:
+            _runs.append(_cur)
+            _cur = [n]
+    if _cur:
+        _runs.append(_cur)
+    _best = max(_runs, key=len) if _runs else []
+    _av = [_fold[t] for t in ALGINATE if t in _fold]
+    _alg = {"in_list": len(_inl),
+            "run": (f"PP_{_best[0]:04d}-PP_{_best[-1]:04d}" if len(_best) > 1
+                    else (f"PP_{_best[0]:04d}" if _best else "none")),
+            "lo": min(_av) if _av else float("nan"),
+            "hi": max(_av) if _av else float("nan"),
+            "nxt": _fold.get("PP_1289", float("nan"))}
     # And the reverse, which is how a deleted repressor would look. The first version of this
     # rule asked for a 20-fold separation AND <= 5 raw reads in A6 - a cap with no counterpart
     # in the gain rule, corresponding to a level around 0.006, sixteen times below the 0.10 the
@@ -992,13 +1194,36 @@ def main() -> None:
     ho = pd.concat([ho, cs], ignore_index=True)
     ho.to_csv(OUT / "held_out.tsv", sep="\t", index=False)
 
+    # The paragraph on these tests used to quote a superseded run and contradict this very
+    # table. Derive its four figures from `ho` and `_M` so that cannot happen again.
+    _hoP = ho["null_p95"].dropna()
+    _csr = ho[(ho["design"] == "fold changes across contrasts")
+              & (ho["set"].astype(str).str.contains("tssB3 vs algU"))]
+    _hoR = float(_csr["rho"].iloc[0])
+    _hoN = int(_csr["n_contrasts"].iloc[0])
+    _z = np.arctanh(_hoR)
+    _se = 1.0 / np.sqrt(max(_hoN - 3, 1))
+    _hoCI = (float(np.tanh(_z - 1.96 * _se)), float(np.tanh(_z + 1.96 * _se)))
+    _hoU = int(sum(1 for c in _M.columns
+                   if _M.loc[K3_B, c] == _M.loc[K3_B, c] and str(c).endswith("_allQ10")))
+
     # ---------- the genome-wide co-expression scan
+    # (these percentiles were frozen prose from a run that still held controls:H4_allQ10)
     ann_by_old = {t: r for t, r in ann[~ann.index.duplicated()].to_dict("index").items()}
     per_gene, mrp_subset, mrp_windows = coexpression_scan(_M, _B, ann_by_old)
     pg = pd.DataFrame({"rho_with_tssB3": per_gene.round(3)})
     pg["product"] = [ann_by_old.get(t, {}).get("product", "")[:60] for t in pg.index]
     pg.index.name = "old_locus_tag"
     pg.to_csv(OUT / "coexpression_rank.tsv", sep="\t")
+
+    def _pct(tag):
+        """(rho, genome-wide percentile) for one gene, from this run's own ranking."""
+        v = per_gene.dropna()
+        if tag not in v.index:
+            return (float("nan"), float("nan"))
+        r = float(v.loc[tag])
+        return (r, int(round(100 * (v < r).mean())))
+
     mrp_subset.to_csv(OUT / "antiporter_subsets.tsv", sep="\t", index=False)
     print(f"[T12] co-expression scan: {len(per_gene)} genes ranked; "
           f"antiporter operon rho {mrp_subset.loc[0, 'rho']}, "
@@ -1085,7 +1310,7 @@ def main() -> None:
     # ---------- figure
     fig, ax = plt.subplots(1, 3, figsize=(16.5, 5.0))
     x = np.arange(len(order))
-    for nm, c in [("algU operon (PP_1427-1430)", "#257de0"), ("alginate (PP_1280-1288)", "#2aa06a"),
+    for nm, c in [("algU operon (PP_1427-1430)", "#257de0"), ("alginate (PP_1277-1288)", "#2aa06a"),
                   ("tssB3 (PP_2624)", "#f47230"), ("tssB2 (PP_4074)", "#b5479a")]:
         ax[0].plot(x, ale.loc[nm, order].astype(float).values, "o-", color=c, label=nm, lw=1.8)
     ax[0].set_yscale("log"); ax[0].set_xticks(x)
@@ -1166,12 +1391,18 @@ def main() -> None:
           f"Only A6 moves. Every other lineage - two sister galETKM lineages from the same "
           f"ancestor and the same selection, and four xylD lineages - sits flat.", "",
           "### What is on in A6 and in none of the other six", "",
+          # computed, because the hand-written version of this sentence named five genes
+          # when the list already held nine, and "all nine" when the operon holds twelve
+
           "Unbiased: every gene whose level is at most 0.10 in all six other lineages and at "
           "least 0.30 in A6.", "",
           gain.to_markdown(), "",
-          "Besides the T6SS genes themselves, the list is one coherent block: PP_1284-PP_1288, "
-          "part of the alginate biosynthesis operon. Widening to the whole operon shows all "
-          "nine genes up together, 7.6x to 179x. The gene above them, PP_1289, does not move.",
+          f"Besides the T6SS genes themselves, the list is dominated by one coherent block: "
+          f"{_alg['in_list']} of the {len(ALGINATE)} genes of the alginate biosynthesis "
+          f"operon ({ALGINATE[0]}-{ALGINATE[-1]}), the longest unbroken run being "
+          f"{_alg['run']}. Taking the whole operon, every one of its {len(ALGINATE)} genes is "
+          f"up, {_alg['lo']:.1f}x to {_alg['hi']:.0f}x. The gene above them, PP_1289, does "
+          f"not move ({_alg['nxt']:.1f}x).",
           "",
           "### What A6 switched off", "",
           "A deleted or disrupted repressor would read as expression present in all six other "
@@ -1222,13 +1453,15 @@ def main() -> None:
           "That is a failure to demonstrate coupling, which is not the same as demonstrating "
           "its absence, and the earlier wording here ('K2/K3 are not generally coupled to "
           "AlgU activity') overstated it. These tests are underpowered: rejection needs rho "
-          "above the null's 95th percentile, so the minimum detectable correlation is 0.33 to "
-          "0.44 across the eight, and the 95 % confidence interval on the headline 0.192 runs "
-          "from about -0.27 to +0.59. A real moderate coupling of rho 0.3 would be missed more "
+          f"above the null's 95th percentile, so the minimum detectable correlation is "
+          f"{_hoP.min():.2f} to {_hoP.max():.2f} across the eight, and the 95 % confidence "
+          f"interval on the headline {_hoR:.3f} runs "
+          f"from about {_hoCI[0]:+.2f} to {_hoCI[1]:+.2f}. A real moderate coupling of rho "
+          "0.3 would be missed more "
           "often than not. What the tests do establish is that nothing strong enough to carry "
           "the A6 effect is visible, and that the hypothesis gets no support from them.", "",
           "Two further limits of this design, found by the audit and not yet fixed in the "
-          "data: four of the twenty contrasts take tssB3 from unstranded (-s 0) libraries, "
+          f"data: {_hoU} of the {_hoN} contrasts take tssB3 from unstranded (-s 0) libraries, "
           "which CLAUDE.md warns measures mostly antisense for low-expressed K2/K3 genes; and "
           "`controls:H4_allQ10` was in the list until the audit although it equals H1 + H3 at "
           "r = 0.999991, being the interaction arm of one 2x2 factorial. It has been removed, "
@@ -1297,11 +1530,14 @@ def main() -> None:
           "**No regulator falls out of it.** The obvious local candidate is PP_2232, a "
           "helix-turn-helix protein transcribed divergently from the operon's distal end, "
           "which is where a dedicated regulator usually sits. It does not track tssB3: rho "
-          "-0.219, the 17th percentile of the genome-wide ranking. Nor does PP_2234, the "
-          "GlxA-family regulator beyond it, at -0.114. The A6 regulator candidates were "
+          f"{_pct('PP_2232')[0]:+.3f}, the {_ordinal(_pct('PP_2232')[1])} percentile of the "
+          "genome-wide ranking. Nor does PP_2234, the GlxA-family regulator beyond it, at "
+          f"{_pct('PP_2234')[0]:+.3f}. The A6 regulator candidates were "
           "tested the same way and also fail - PP_4464, a LysR regulator that goes from 0.11 "
-          "to 15.97 in A6 alone, reaches only the 75th percentile, PP_4424 the 91st, and the "
-          "PP_2906/PP_2907 two-component pair the 37th and 5th. So this task's hoped-for "
+          f"to 15.97 in A6 alone, reaches only the {_ordinal(_pct('PP_4464')[1])} percentile, "
+          f"PP_4424 the {_ordinal(_pct('PP_4424')[1])}, and the "
+          "PP_2906/PP_2907 two-component pair the "
+          f"{_ordinal(_pct('PP_2906')[1])} and {_ordinal(_pct('PP_2907')[1])}. So this task's hoped-for "
           "output, a named candidate regulator, is not delivered by any route tried here.",
           "",
           "**And the amplitude is small.** The earlier wording here, that the promoter 'rises "
@@ -1371,9 +1607,13 @@ def main() -> None:
           "mutation 'cannot be' named; that was too strong, and it contradicted "
           "`pipeline/ale_variants.py` in the same commit. A point mutation inside a "
           "well-expressed shared gene IS visible in these reads, and the three galETKM "
-          "lineages were re-aligned to look for one. Read that script's docstring for what "
-          "such a scan cannot see - above all anything intergenic, which is where a "
-          "regulatory lesion would most likely sit.",
+          "lineages were piled up to look for one - the script aligns nothing, it reads the "
+          "BAMs run_sample.sh had already produced. What the SCAN cannot see is anything "
+          "lacking coverage in all six libraries, which includes the K2 and K3 promoters. "
+          "But A6's own libraries DO read its K3 unit-B promoter and tssB3, and find them "
+          "reference, so the simplest cis explanation is excluded rather than merely "
+          "unexamined - see the coverage table in the scan section and "
+          "`results/algu/ale_scan_footprint.json`.",
           "- **A6's two libraries are two sequencing runs of one isolate**, so nothing here "
           "carries lineage-level biological replication on the A6 side.",
           "- **Correlation across libraries is not a regulon.** Nothing here shows AlgU binds "
@@ -1385,7 +1625,7 @@ def main() -> None:
     print(f"[T12] A6 / median(others): tssB3 {ale.loc['tssB3 (PP_2624)', 'A6 / median(others)']}x, "
           f"tssB2 {ale.loc['tssB2 (PP_4074)', 'A6 / median(others)']}x, "
           f"algU operon {ale.loc['algU operon (PP_1427-1430)', 'A6 / median(others)']}x, "
-          f"alginate {ale.loc['alginate (PP_1280-1288)', 'A6 / median(others)']}x")
+          f"alginate {ale.loc['alginate (PP_1277-1288)', 'A6 / median(others)']}x")
     print(f"[T12] genes lost in A6: {len(lost)} (strict rule: {len(lost_strict)}); "
           f"genes gained: {len(gain)}")
     print("[T12] held-out test:")

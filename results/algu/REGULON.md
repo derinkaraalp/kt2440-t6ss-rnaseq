@@ -17,7 +17,7 @@ So the allele is a real lead at the wrong magnitude - about two-fold on K3 unit 
 | set                        |   galETKM_A5 |   galETKM_A6 |   galETKM_A8 |   xylD_A1 |   xylD_A2 |   xylD_A3 |   xylD_A4 |   A6 / median(others) |
 |:---------------------------|-------------:|-------------:|-------------:|----------:|----------:|----------:|----------:|----------------------:|
 | algU operon (PP_1427-1430) |        5.288 |       19.113 |        6.254 |     4.714 |     4.542 |     5.268 |     5.484 |                   3.6 |
-| alginate (PP_1280-1288)    |        0.052 |        1.285 |        0.062 |     0.046 |     0.051 |     0.054 |     0.048 |                  25   |
+| alginate (PP_1277-1288)    |        0.052 |        1.285 |        0.062 |     0.046 |     0.051 |     0.054 |     0.048 |                  25   |
 | K3 unit B                  |        0.023 |        0.851 |        0.03  |     0.034 |     0.035 |     0.028 |     0.038 |                  26.9 |
 | K3 unit A                  |        0.157 |        3.723 |        0.167 |     0.132 |     0.155 |     0.18  |     0.156 |                  23.8 |
 | K2 unit B                  |        0.035 |        1.431 |        0.043 |     0.039 |     0.04  |     0.033 |     0.044 |                  36.3 |
@@ -80,7 +80,7 @@ Unbiased: every gene whose level is at most 0.10 in all six other lineages and a
 | PP_4076         | 0.326182 |   0.00797305 |      128 | type VI secretion system baseplate subunit TssE           |
 | PP_3617         | 0.313598 |   0.0675067  |      268 | DUF6708 domain-containing protein                         |
 
-Besides the T6SS genes themselves, the list is one coherent block: PP_1284-PP_1288, part of the alginate biosynthesis operon. Widening to the whole operon shows all nine genes up together, 7.6x to 179x. The gene above them, PP_1289, does not move.
+Besides the T6SS genes themselves, the list is dominated by one coherent block: 9 of the 12 genes of the alginate biosynthesis operon (PP_1277-PP_1288), the longest unbroken run being PP_1282-PP_1288. Taking the whole operon, every one of its 12 genes is up, 7.6x to 179x. The gene above them, PP_1289, does not move (1.5x).
 
 ### What A6 switched off
 
@@ -147,9 +147,9 @@ Two designs, because they fail differently. The first correlates LEVELS across t
 
 **Every one of the eight tests fails to reject its null.** No reporter set tracks K2 or K3 better than expression-matched random sets of the same size.
 
-That is a failure to demonstrate coupling, which is not the same as demonstrating its absence, and the earlier wording here ('K2/K3 are not generally coupled to AlgU activity') overstated it. These tests are underpowered: rejection needs rho above the null's 95th percentile, so the minimum detectable correlation is 0.33 to 0.44 across the eight, and the 95 % confidence interval on the headline 0.192 runs from about -0.27 to +0.59. A real moderate coupling of rho 0.3 would be missed more often than not. What the tests do establish is that nothing strong enough to carry the A6 effect is visible, and that the hypothesis gets no support from them.
+That is a failure to demonstrate coupling, which is not the same as demonstrating its absence, and the earlier wording here ('K2/K3 are not generally coupled to AlgU activity') overstated it. These tests are underpowered: rejection needs rho above the null's 95th percentile, so the minimum detectable correlation is 0.26 to 0.44 across the eight, and the 95 % confidence interval on the headline 0.212 runs from about -0.27 to +0.61. A real moderate coupling of rho 0.3 would be missed more often than not. What the tests do establish is that nothing strong enough to carry the A6 effect is visible, and that the hypothesis gets no support from them.
 
-Two further limits of this design, found by the audit and not yet fixed in the data: four of the twenty contrasts take tssB3 from unstranded (-s 0) libraries, which CLAUDE.md warns measures mostly antisense for low-expressed K2/K3 genes; and `controls:H4_allQ10` was in the list until the audit although it equals H1 + H3 at r = 0.999991, being the interaction arm of one 2x2 factorial. It has been removed, which is why these numbers differ slightly from the first committed version.
+Two further limits of this design, found by the audit and not yet fixed in the data: 3 of the 19 contrasts take tssB3 from unstranded (-s 0) libraries, which CLAUDE.md warns measures mostly antisense for low-expressed K2/K3 genes; and `controls:H4_allQ10` was in the list until the audit although it equals H1 + H3 at r = 0.999991, being the interaction arm of one 2x2 factorial. It has been removed, which is why these numbers differ slightly from the first committed version.
 
 One number here is a correction rather than a result. Globbing every DESeq2 table instead of naming one per contrast counts the same experiment up to five times (`P011_sense`, `P011_senseQ10`, `P011_noBad_sense`, `P011_noBad_senseQ10` and the panel's own `S02` are all the 60-minute salt arm). Done that way the contrast-space correlation reads rho 0.388 at p 0.023, which looks like support. Deduplicated it is 0.192, below its null. The inflated version was computed and discarded in this session; it is recorded here because it is the kind of number that survives into a result if nobody writes down that it was wrong.
 
@@ -197,7 +197,7 @@ Against a genome-wide |rho| 99th percentile of 0.495, five of K3 unit B's thirte
 
 Inside unit B there is also a gradient. The unit is transcribed from the gap, so PP_2624 is promoter-proximal and PP_2610 distal, and the correlation falls away with distance: Spearman -0.615, p = 0.025 over 13 genes, from +0.81 at tssB3 to about +0.21 at the far end. That is the shape expected if the signal enters at that promoter, and it is not the shape of a genome-wide artefact.
 
-**No regulator falls out of it.** The obvious local candidate is PP_2232, a helix-turn-helix protein transcribed divergently from the operon's distal end, which is where a dedicated regulator usually sits. It does not track tssB3: rho -0.219, the 17th percentile of the genome-wide ranking. Nor does PP_2234, the GlxA-family regulator beyond it, at -0.114. The A6 regulator candidates were tested the same way and also fail - PP_4464, a LysR regulator that goes from 0.11 to 15.97 in A6 alone, reaches only the 75th percentile, PP_4424 the 91st, and the PP_2906/PP_2907 two-component pair the 37th and 5th. So this task's hoped-for output, a named candidate regulator, is not delivered by any route tried here.
+**No regulator falls out of it.** The obvious local candidate is PP_2232, a helix-turn-helix protein transcribed divergently from the operon's distal end, which is where a dedicated regulator usually sits. It does not track tssB3: rho -0.219, the 17th percentile of the genome-wide ranking. Nor does PP_2234, the GlxA-family regulator beyond it, at -0.114. The A6 regulator candidates were tested the same way and also fail - PP_4464, a LysR regulator that goes from 0.11 to 15.97 in A6 alone, reaches only the 72nd percentile, PP_4424 the 89th, and the PP_2906/PP_2907 two-component pair the 29th and 6th. So this task's hoped-for output, a named candidate regulator, is not delivered by any route tried here.
 
 **And the amplitude is small.** The earlier wording here, that the promoter 'rises and falls with' cation/proton homeostasis, overstated what is in the data. Across these contrasts the antiporter's median log2FC runs only -0.87 to +0.81 and stays within +/-0.5 in 16 of 19, while tssB3 swings -1.83 to +5.99. Even in the 60-minute salt arm it moves +0.339 log2 (1.26x), with two of six subunits significant and PP_2225 going the other way. The operon is one of the *stabler* gene sets in the genome. So the honest statement is about rank, not amplitude: among all genes, the small movements of this operon follow the large movements of tssB3 more closely than any other operon's do. That is a lead worth testing, not a measured response.
 
@@ -222,7 +222,7 @@ So 'two routes' is withdrawn as well. One isolate, sequenced twice, cannot carry
 
 `pipeline/ale_variants.py` piles up the six galETKM libraries already in data/bam/ALE/ - it aligns nothing itself - and looks for positions where both libraries of one lineage carry the same non-reference allele at >= 90 % of their reads while every library of the other two is >= 95 % reference AND carries that allele in <= 5 % of its reads. Each lineage is made focal in turn, because 'A6 carries N differences' means nothing without knowing what a lineage normally carries.
 
-**It saw 4,014,392 positions - 65 % of the chromosome.** Each lineage's two libraries are two sequencing runs of ONE isolate, so agreement between them rules out a sequencing error, not a mixed culture.
+**It saw 4,014,414 positions - 65 % of the chromosome.** Each lineage's two libraries are two sequencing runs of ONE isolate, so agreement between them rules out a sequencing error, not a mixed culture.
 
 **And the missing third is not spread evenly - it sits on exactly the loci this task is about.** The filter needs ten reads in all six libraries, and K2/K3 are about a hundredfold off in A5 and A8, so the genes whose switch we are trying to explain are the ones least visible to the scan (`results/algu/ale_scan_footprint.json`):
 
@@ -236,7 +236,18 @@ So 'two routes' is withdrawn as well. One isolate, sequenced twice, cannot carry
 | mvaT PP_1366            |    378 |            378 |         100   |
 | convergence window      | 20,001 |         19,871 |          99.4 |
 
-Read the K3 unit-B promoter gap row before taking anything below as a null result. **A cis lesion in the promoter T13 located - the single most likely explanation for a promoter switching on - could not have been detected by this scan at all.** Nor could one inside tssB3. The convergence window, by contrast, is 99 % scannable, which is why the permutation null below draws from the footprint rather than from the chromosome. That change is a matter of correctness, not of rescuing the number: drawing uniformly instead moves the scan statistic by less than Monte-Carlo noise. Where the footprint matters by about sevenfold is the naive single-window Poisson this replaced.
+Read the K3 unit-B promoter gap row before taking anything below as a null result. **A cis lesion in the promoter T13 located could not have been detected by this SCAN at all.** Nor could one inside tssB3.
+
+But that is a limit of the scan's lineage-specificity filter, not of the data, and I first wrote it as though it were both. The filter needs >= 10 reads in all six libraries; A5 and A8 have essentially none there because the locus is OFF in them. A6's own libraries read it deeply:
+
+| region                 |   bp |   bp readable in A6 |   min depth across the region |   worst non-reference fraction |
+|:-----------------------|-----:|--------------------:|------------------------------:|-------------------------------:|
+| K3 unit B promoter gap |  326 |                 326 |                             5 |                          0.053 |
+| tssB3 (PP_2624)        |  504 |                 504 |                            18 |                          0.061 |
+
+So the simple version of the cis hypothesis - a fixed point mutation or small indel in A6's K3 unit-B promoter or in tssB3 - **is excluded by data already on disk**, not merely undetected. That cuts the other way from how I first framed it, and it raises what weight the mvaT lead can carry. Two caveats keep it from being decisive: this is RNA-seq, so it tests only sequence that is transcribed in A6 (it says nothing about A5 and A8, whose promoters are silent and therefore unreadable), and a large structural variant further upstream would still be invisible - though the per-base minimum depth across every one of the 326 bp argues against an insertion inside the gap itself.
+
+The convergence window, by contrast, is 99 % scannable, which is why the permutation null below draws from the footprint rather than from the chromosome. That change is a matter of correctness, not of rescuing the number: drawing uniformly instead moves the scan statistic by less than Monte-Carlo noise. Where the footprint matters by about sevenfold is the naive single-window Poisson this replaced.
 
 | focal lineage   |   fixed differences |   transitions |   transversions |   indels |   protein-changing |
 |:----------------|--------------------:|--------------:|----------------:|---------:|-------------------:|
@@ -293,18 +304,26 @@ Three things in this repository bear on it, and they do not agree.
 
 I drew a negative from H2 and called it decisive. That was wrong twice over. H1 is equally a single-variable turA contrast - the plasmid is present in BOTH its arms, so it cancels exactly as its absence does in H2 - and in H1 the deletion raises K3 unit B:
 
-| contrast                             |   unit B median log2FC | significant   | tssB3          |   tssB3 padj |
-|:-------------------------------------|-----------------------:|:--------------|:---------------|-------------:|
-| H1  turA deleted, pCAR1 in both arms |                  0.786 | 9/15          | +1.07 +/- 0.33 |       0.0042 |
-| H2  turA deleted, no plasmid         |                 -0.046 | 0/15          | +0.66 +/- 0.54 |       0.6522 |
-| turA main effect, all 8 libraries    |                  0.457 | 3/15          | +0.92 +/- 0.26 |       0.0047 |
+| contrast                             |   unit B median log2FC | significant   | sig vs background   | vs K1           | tssB3          |   tssB3 padj |
+|:-------------------------------------|-----------------------:|:--------------|:--------------------|:----------------|:---------------|-------------:|
+| H1  turA deleted, pCAR1 in both arms |                  0.786 | 9/15          | 23% bg, p=0.002     | +0.36, p=0.0004 | +1.07 +/- 0.33 |       0.0042 |
+| H2  turA deleted, no plasmid         |                 -0.046 | 0/15          | 4% bg, p=1.000      | +0.52, p=0.9999 | +0.66 +/- 0.54 |       0.6522 |
+| turA main effect, all 8 libraries    |                  0.457 | 3/15          | 15% bg, p=0.403     | +0.48, p=0.6731 | +0.92 +/- 0.26 |       0.0047 |
+| turA x plasmid interaction           |                  0.843 | 1/15          | 8% bg, p=0.693      | -0.33, p=0.0000 | +0.49 +/- 0.54 |       0.5765 |
+| plasmid main effect (turA intact)    |                  1.071 | 12/15         | 40% bg, p=0.002     | +0.20, p=0.0001 | +0.93 +/- 0.26 |       0.0017 |
 
-**Deleting mvaT raises tssB3, significantly, in both of the analyses that can see it.** H2's silence is not a result:
+Two columns there are controls the first version of this section did not have, and they change how the rows read. **`sig vs background`** prices `significant` against the rate of up-significant genes in unit B's own baseMean band in that same contrast - H1 is a loud contrast, where 43 % of the genome moves, so 9 of 15 has to beat 23 %, not zero. **`vs K1`** is this file's own internal control for T6SS-wide drift: K1 is the functional cluster that A6 does not switch on.
+
+They split the rows. H1 passes both - 9/15 against a 23 % background is p = 0.002, and unit B rises above K1 at p = 0.0004. The turA main effect passes neither: 3/15 is exactly its background, and its unit B is indistinguishable from K1 (p = 0.67), so I should not have called it one of 'the analyses that can see it' - its tssB3 result is a single-gene finding, not a unit-level one. And the plasmid's own effect passes both more strongly than turA does.
+
+The interaction row is the one this section previously left out altogether, though the file has been on disk since T10. It is the contrast that would say whether turA's effect needs the plasmid - which matters, because A6 carries no plasmid. Its point estimate puts most of the turA effect inside the plasmid-bearing background, but at padj 0.58 with a 95 % interval from -0.57 to +1.54 it settles nothing. **Plasmid-dependence is neither demonstrated nor excluded, and the inference from this knockout to A6 rests on it not being the case.**
+
+**Deleting mvaT raises K3 unit B, and H1 is the one contrast that shows it while passing both controls.** H2's silence is not a result either:
 
 - H2's unit-B genes sit at baseMean 29 against 105 in H1, with median lfcSE 0.52 against 0.28. Its tssB3 estimate is +0.66 +/- 0.54, a 95 % interval of 0.75x to 3.29x. It cannot exclude a three-fold rise, so 0 of 15 is this contrast's detection limit, not an absence.
 - Worse, the HNS study is unstranded, and by this repository's own K3 unit B antisense ceiling - 0.1607, the 95th percentile of 77 stranded libraries, or 0.1853 at the outright maximum (results/controls/ceiling/) - **both H2 arms sit below it on either measure**: turA_noplasmid at [0.73, 0.89] and WT_noplasmid at [0.75, 0.8] times the 95th percentile, [0.63, 0.77] and [0.65, 0.7] times the maximum. Antisense alone accounts for everything H2 measures on this unit. H1's arms clear it: WT_pCAR1 at [1.1, 1.3] and turA_pCAR1 at [2.1, 2.11]. Against the strict maximum that weakens at one arm - WT_pCAR1 [0.96, 1.13], so its second library sits a hair below - while the arm the argument turns on, turA_pCAR1, is [1.82, 1.83] and clears either ceiling comfortably. The contrast I used for a negative is the one in which the signal is not measurable; the contrast I ignored is the one where it is - and there the deletion roughly doubles it.
 
-Two things still stand against reading this as the answer. The effect is a fraction of A6's: about 2x on unit B levels against A6's 27x (A6's mean over the unit's genes against the median of the six sister lineages' means; taking medians throughout gives 19x instead, so read it as about twenty-fold either way). And the plasmid's own main effect on this unit is larger than turA's (+1.07 against +0.46), so mvaT is not the only thing in that experiment moving K3. But the knockout no longer argues against the A6 allele. It argues for it, weakly, and at the wrong magnitude.
+Two things still stand against reading this as the answer, though the first is smaller than I first made it. The effect is a fraction of A6's - but the comparison has to be like for like, and my first version was not. **A6's 27x is a SENSE-only ratio (fc_s2); the HNS study is unstranded, so the knockout's ~2x is an all-reads number.** Putting A6 on the same footing, all reads, gives **5.4x**, not 27x. The gap is real but it is about threefold, not thirteenfold. (Either statistic is A6's mean over the unit's genes against the median of the six sister lineages' means. This is the same sense/antisense confusion the paragraph above uses to disqualify H2, and I walked into it one paragraph later.) And the plasmid's own main effect on this unit is larger than turA's (+1.07 against +0.46), so mvaT is not the only thing in that experiment moving K3. But the knockout no longer argues against the A6 allele. It argues for it - weakly, from one of the five contrasts, and at a magnitude a few times short of A6's rather than an order of magnitude short.
 
 And KT2440 carries five MvaT/MvaU-family nucleoid proteins, not one (PP_0017, PP_1366/mvaT, PP_2947, PP_3693, PP_3765, by CDS product in the annotation). When turA is deleted the others surge:
 
@@ -323,22 +342,24 @@ And KT2440 carries five MvaT/MvaU-family nucleoid proteins, not one (PP_0017, PP
 
 Three paralogues rise 3.3 to 5.9-fold in H2, at padj 3e-13, 2e-15 and 1e-05, and all three rise again in H1. So even H1 measures 'one silencer gone, three others surging', which is a floor on what losing MvaT-family silencing does, not a measure of it. A6's own family levels - PP_0017 1.95x, PP_1366 2.56x, PP_2947 1.89x, PP_3693 1.66x, PP_3765 1.06x - show nothing like that compensation, which is what a missense that is still transcribed, and still able to join a complex, would look like. That last step is a hypothesis, not a result.
 
-**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes do move up when mvaT is deleted - median log2FC +0.186 against -0.005 for every other gene, Mann-Whitney p = 0.004. That comparison is the wrong one. The set was selected for being OFF in six lineages, which is a selection on low expression, and it is being compared with genes expressed far higher (median baseMean 65 against 282). Replacing each gained gene with a non-gained gene of similar coverage, 10,000 times, prices that bias:
+**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes do move up when mvaT is deleted - median log2FC +0.186 against -0.011 for every other gene, Mann-Whitney p = 0.003. That comparison is the wrong one. The set was selected for being OFF in six lineages, which is a selection on low expression, and it is being compared with genes expressed far higher (median baseMean 48 against 237). Replacing each gained gene with a non-gained gene of similar coverage, 10,000 times, prices that bias:
 
 | contrast                     |   observed median |   expression-matched null |   p (matched) | survives   |
 |:-----------------------------|------------------:|--------------------------:|--------------:|:-----------|
 | H2  mvaT deleted, no plasmid |             0.186 |                      0.02 |        0.0528 | no         |
 | H3  pCAR1 alone, mvaT intact |             0.66  |                      0.28 |        0.0002 | yes        |
 
-The 46 genes are also not 46 independent observations: they form 23 runs of adjacent genes (18 allowing a one-gene gap), and operon members share a transcript. Collapsing each run to one value, with and without the expression matching, and at both thresholds so the choice cannot be made to suit the argument:
+The 46 genes are also not 46 independent observations: they form 23 runs of adjacent genes (20 allowing a one-gene gap), and operon members share a transcript. Collapsing each run to one value, with and without the expression matching, and at both thresholds so the choice cannot be made to suit the argument:
 
 | contrast                          |   blocks (adjacent) |   p blocks only (adjacent) |   p blocks + matched (adjacent) |   blocks (gap<=2) |   p blocks only (gap<=2) |   p blocks + matched (gap<=2) |
 |:----------------------------------|--------------------:|---------------------------:|--------------------------------:|------------------:|-------------------------:|------------------------------:|
-| H1  turA deleted, pCAR1 both arms |                  23 |                     0      |                          0.0001 |                18 |                   0      |                        0.0007 |
-| H2  turA deleted, no plasmid      |                  23 |                     0.0163 |                          0.1597 |                18 |                   0.0456 |                        0.2129 |
-| H3  pCAR1 alone, turA intact      |                  23 |                     0      |                          0.002  |                18 |                   0.0001 |                        0.0047 |
+| H1  turA deleted, pCAR1 both arms |                  23 |                     0      |                          0.0001 |                20 |                   0      |                        0.0002 |
+| H2  turA deleted, no plasmid      |                  23 |                     0.0163 |                          0.1597 |                20 |                   0.0149 |                        0.0508 |
+| H3  pCAR1 alone, turA intact      |                  23 |                     0      |                          0.002  |                20 |                   0      |                        0.0026 |
 
-**The run-collapse alone does not kill H2** - it holds at p = 0.016 against every other gene, 0.046 at the looser threshold - so it would be wrong to say the non-independence is what sinks it. It is the expression matching that does: apply both controls together and H2 lands at 0.16 to 0.21 while H1 (0.0001 to 0.0007) and H3 (0.002 to 0.005) survive both at every threshold. That separation, not either control alone, is the result.
+**The run-collapse alone does not kill H2** - it holds at p = 0.016 and 0.015 at the two thresholds - so it would be wrong to say the non-independence is what sinks it. It is the expression matching that does: apply both controls together and H2 lands at 0.05 to 0.16 while H1 (0.0001 to 0.0002) and H3 (0.0020 to 0.0026) survive both at every threshold. That separation, not either control alone, is the result.
+
+H2's looser-threshold value sits right at the line (0.0508), and that is worth stating plainly rather than rounding away: this control retires H2 as evidence, it does not refute it.
 
 **The mvaT deletion effect does not survive.** The plasmid effect does, comfortably - and the plasmid is not mvaT. T10 reached the same place from the other direction and its wording stands: fitted as the 2x2 it is, the plasmid dominates.
 
@@ -387,7 +408,7 @@ So the AlgU finding describes the state A6 is in. It does not explain the switch
 
 ## What this does not show
 
-- **The mutation is not named.** The ENA sweep of 2026-12-21 found no DNA-seq for these isolates: PRJNA655507 holds 14 runs, all RNA-Seq, and its BioSamples carry no runs elsewhere. In *Pseudomonas* this state is usually a *mucA* lesion, but that is a guess from the phenotype, not a result. This file previously said the mutation 'cannot be' named; that was too strong, and it contradicted `pipeline/ale_variants.py` in the same commit. A point mutation inside a well-expressed shared gene IS visible in these reads, and the three galETKM lineages were re-aligned to look for one. Read that script's docstring for what such a scan cannot see - above all anything intergenic, which is where a regulatory lesion would most likely sit.
+- **The mutation is not named.** The ENA sweep of 2026-12-21 found no DNA-seq for these isolates: PRJNA655507 holds 14 runs, all RNA-Seq, and its BioSamples carry no runs elsewhere. In *Pseudomonas* this state is usually a *mucA* lesion, but that is a guess from the phenotype, not a result. This file previously said the mutation 'cannot be' named; that was too strong, and it contradicted `pipeline/ale_variants.py` in the same commit. A point mutation inside a well-expressed shared gene IS visible in these reads, and the three galETKM lineages were piled up to look for one - the script aligns nothing, it reads the BAMs run_sample.sh had already produced. What the SCAN cannot see is anything lacking coverage in all six libraries, which includes the K2 and K3 promoters. But A6's own libraries DO read its K3 unit-B promoter and tssB3, and find them reference, so the simplest cis explanation is excluded rather than merely unexamined - see the coverage table in the scan section and `results/algu/ale_scan_footprint.json`.
 - **A6's two libraries are two sequencing runs of one isolate**, so nothing here carries lineage-level biological replication on the A6 side.
 - **Correlation across libraries is not a regulon.** Nothing here shows AlgU binds these promoters, or acts directly rather than through something it controls.
 - **The 7-minute dissociation is one arm of one study.** It says AlgU is not needed for the early response; it does not say what is.

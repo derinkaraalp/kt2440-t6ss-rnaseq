@@ -281,26 +281,38 @@ insertion element, duplication or large deletion is visible here either. The sec
 mistaken, and that was my own conclusion: the RNA-seq reads cover point mutations in expressed
 genes. `pipeline/ale_variants.py` pileups the six
 galETKM libraries and calls positions where one lineage is near-fixed for a non-reference
-allele and both others are reference. 4,014,392 positions had usable depth in all six — 65 % of the chromosome, and **the missing
+allele and both others are reference. 4,014,414 positions had usable depth in all six — 65 % of the chromosome, and **the missing
 third sits on the loci this task is about**: 13.2 % of K3 and 23.3 % of K2 were scannable, and
-ZERO bases of the K3 unit-B promoter gap (0/326), tssB3 (0/504) or the K2 gap (0/275). A cis
-lesion in the promoter T13 located could not have been seen by this scan at all. mvaT, by
+ZERO bases of the K3 unit-B promoter gap (0/326), tssB3 (0/504) or the K2 gap (0/275). mvaT, by
 contrast, is 100 % scannable (`results/algu/ale_scan_footprint.json`).
 
+**But that is a limit of the scan, not of the data, and I first wrote it as both.** The filter
+needs ≥10 reads in all SIX libraries, and A5/A8 have none there because the locus is off in
+them. A6's own libraries read the whole 326 bp gap and all 504 bp of tssB3 (minimum depth 5 and
+18 across every base) and find them **reference** — worst non-reference fraction 0.053 and
+0.061. So a fixed point mutation or small indel in A6's K3 unit-B promoter is **excluded by
+data already on disk**, not merely undetected. Caveats: RNA-seq reads only what A6 transcribes,
+so this says nothing about A5/A8's silent promoters, and a large structural variant further
+upstream would still be invisible.
+
 **The scan is credible, for a reason nobody designed.** 5 of the 19 differences across the
-three lineages fall in one 20 kb window — PP_1013-PP_1021, a carbohydrate ABC transporter and
-porin operon (PP_1013-PP_1020, with HexR divergent at PP_1021) — and all three lineages are
-in it, A5 with a nonsense codon. The window was found
-rather than predicted, so the Poisson tail on it (9e-09) is not a p-value; permuting the 20
-positions — drawn from the scannable footprint, not the chromosome — gives p = 5e-06 for "any
-20 kb window collects five" and p = 0.007 for "all three lineages coincide". Lineages evolved on sugars converging on a sugar uptake operon is adaptive
+three lineages fall within 5.5 kb of each other, inside **PP_1015-PP_1019** (all plus strand),
+a carbohydrate ABC transporter and porin — and all three lineages are in them, A5 with a
+nonsense codon. They were counted in the wider band 1,150,000-1,170,000, which also holds *edd*,
+*gltR*, *zwf*, *pgl* and, convergent with PP_1020 on the minus strand, the regulator **HexR**.
+The window was found rather than predicted, so the Poisson tail on it is not a p-value;
+permuting the 19 positions — drawn from the scannable footprint, not the chromosome — gives
+p = 5e-06 for "any 20 kb window collects five" and p = 0.007 for "all three lineages coincide". Lineages evolved on sugars converging on a sugar uptake operon is adaptive
 evolution, not a mapping artefact.
 
 **The lead: mvaT (PP_1366) missense G99D in A6, in neither sister.** MvaT is an H-NS-family
 silencer of horizontally acquired AT-rich DNA; K2 and K3 are that kind of locus. Four strands of
 support were assembled and three failed their own controls. The 46 gained genes rise in the mvaT
-deletion (+0.186, p = 0.0039 against all genes) but NOT against an expression-matched null
-(p = 0.053) - the set was selected for being off in six lineages, i.e. for low expression.
+deletion (+0.186 against all genes) but NOT against an expression-matched null (p = 0.053) —
+the set was selected for being off in six lineages, i.e. for low expression. The 46 genes are
+also 23 runs of adjacent same-strand genes, not 46 independent points; **that collapse alone
+does NOT kill H2** (p = 0.016), so it is the expression matching that retires it. Under both
+controls H2 lands at 0.05-0.16 while H1 (0.0001-0.0002) and H3 (0.002-0.003) survive.
 mvaT's own transcript is ~2.6x up in A6, which looks like lost autorepression until you notice
 it is only the 92nd percentile of shifts in that lineage, with 786 genes moving further. What
 survives: the gained genes are genuinely AT-rich (median GC 59.9 % vs 62.6 %, p = 0.0030 against
@@ -312,15 +324,30 @@ has others, turB included.
 `turA` IS PP_1366. I drew a negative from H2 (deletion, no plasmid) and called it decisive.
 H1 is equally a single-variable turA contrast (the plasmid is in BOTH arms, so it cancels), and
 there the deletion RAISES K3 unit B: +0.786 median, 9/15 significant, tssB3 +1.07 at padj 0.0042.
-The turA main effect over all eight libraries gives tssB3 +0.918 at padj 0.0047. H2's silence is
-not a result: its unit-B genes sit at baseMean 29 against 105, tssB3's 95 % CI is 0.75-3.29x
-(it cannot exclude a 3x rise), and — decisively — both H2 arms sit BELOW this repo's own K3
-unit B antisense ceiling (0.73-0.89x of 0.1607), so antisense alone accounts for everything it
-measures. H1's arms clear it (WT 1.10-1.30x, ΔturA 2.10-2.11x).
+H2's silence is not a result: its unit-B genes sit at baseMean 29 against 105, tssB3's 95 % CI
+is 0.75-3.29x (it cannot exclude a 3x rise), and — decisively — both H2 arms sit BELOW this
+repo's own K3 unit B antisense ceiling (0.73-0.89x of the 95th percentile 0.1607; 0.63-0.77x of
+the strict maximum 0.1853), so antisense alone accounts for everything it measures. H1's arms
+clear it (WT 1.10-1.30x, ΔturA 2.10-2.11x).
 
-**But the magnitude is wrong and mvaT is not alone.** The deletion gives ~2x on K3 unit B
-against A6's 27x, the plasmid's own main effect on that unit is larger than turA's (+1.07 vs
-+0.46), and **KT2440 carries five MvaT/MvaU-family silencers** (PP_0017, PP_1366, PP_2947,
+**Only ONE of the five contrasts passes both controls, though.** Priced against the rate of
+up-significant genes in unit B's own baseMean band, and against K1 (the functional cluster A6
+does not switch on): H1 passes both — 9/15 beats a 23 % background at p = 0.002, and unit B
+beats K1 at p = 0.0004. **The turA main effect passes neither** (3/15 IS its 15 % background,
+p = 0.40; indistinguishable from K1 at p = 0.67), so quoting its tssB3 +0.918 as a second
+supporting analysis was wrong — it is a single-gene result. The plasmid's own effect passes
+both, more strongly than turA. And the **turA × plasmid interaction**, on disk since T10 and
+never cited, is the contrast that would say whether turA's effect needs the plasmid — which
+matters because A6 carries none. At padj 0.58, CI -0.57 to +1.54, it settles nothing:
+plasmid-dependence is neither shown nor excluded, and the inference to A6 rests on it.
+
+**The magnitude gap is real but was overstated threefold.** I compared A6's 27x against the
+knockout's ~2x — but 27x is a SENSE-only ratio (fc_s2) and the HNS study is unstranded, so ~2x
+is all-reads. Like for like, A6's unit B is **5.4x**, not 27x. This is the same sense/antisense
+confusion the antisense-ceiling argument above turns on, made one paragraph later.
+
+**And mvaT is not alone.** The plasmid's own main effect on this unit is larger than turA's
+(+1.07 vs +0.46), and **KT2440 carries five MvaT/MvaU-family silencers** (PP_0017, PP_1366, PP_2947,
 PP_3693, PP_3765). Deleting turA makes three of the others rise 3.3-5.9x (padj 3e-13, 2e-15,
 1e-05) in both deletion contrasts, so even H1 measures "one silencer gone, three surging" — a
 floor on what losing the family does. A6's family levels (1.06-2.56x) show no such compensation,
