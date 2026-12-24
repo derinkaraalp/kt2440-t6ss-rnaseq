@@ -367,6 +367,28 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
 
 
 MVAT = "PP_1366"          # = turA in the HNS study; the GFF calls it mvaT
+
+
+def matched_null(target_vals, target_cov, pool_vals, pool_cov, n=10000, seed=7,
+                 greater=True):
+    """Is the target set's median unusual AMONG SETS OF THE SAME EXPRESSION?
+
+    The 46-gene set was selected for being OFF in six lineages, i.e. for low expression.
+    Comparing it to all genes therefore tests 'are low-expressed genes different', not
+    'is this set different'. Each draw replaces every target gene with a pool gene of
+    similar coverage."""
+    rng = np.random.default_rng(seed)
+    o = np.argsort(pool_cov)
+    pc, pv = np.asarray(pool_cov)[o], np.asarray(pool_vals)[o]
+    obs = float(np.median(target_vals))
+    med = np.empty(n)
+    for k in range(n):
+        idx = np.searchsorted(pc, target_cov)
+        lo = np.maximum(0, idx - 25)
+        hi = np.minimum(len(pc), idx + 25)
+        med[k] = np.median(pv[rng.integers(lo, hi)])
+    p = float((med >= obs).mean() if greater else (med <= obs).mean())
+    return obs, float(np.median(med)), p
 A6_NAME = "galETKM_A6"
 
 
@@ -512,20 +534,53 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                          "A6-gained median log2FC": round(float(g_.median()), 3),
                          "all other genes": round(float(o_.median()), 3),
                          "p (one-sided)": f"{u.pvalue:.2g}"})
-        md += ["**2. Partly for, but not specific.** A6's 46 gained genes do move up when "
-               "mvaT is deleted - and they move up more when the plasmid is present and mvaT "
-               "is intact:", "", pd.DataFrame(rows).to_markdown(index=False), "",
-               "So the gene set is not a mvaT readout. T10 reached the same place from the "
+        # the same test against an expression-matched null, which is what it needs
+        mrows = []
+        for lab, fh, gr in [("H2  mvaT deleted, no plasmid", "H2", True),
+                            ("H3  pCAR1 alone, mvaT intact", "H3", True)]:
+            d2 = pd.read_csv(f"results/controls/de/de_{fh}_s0.tsv", sep="\t")
+            d2["old"] = d2["old_locus_tag"].astype(str)
+            d2 = d2.dropna(subset=["log2FoldChange", "baseMean"]).drop_duplicates("old")
+            gm = d2[d2["old"].isin(gain_tags)]
+            om = d2[~d2["old"].isin(gain_tags)]
+            obs, nul, pv = matched_null(gm["log2FoldChange"].values,
+                                        np.log10(gm["baseMean"].values + 1),
+                                        om["log2FoldChange"].values,
+                                        np.log10(om["baseMean"].values + 1), greater=gr)
+            mrows.append({"contrast": lab, "observed median": round(obs, 3),
+                          "expression-matched null": round(nul, 3),
+                          "p (matched)": round(pv, 4),
+                          "survives": "no" if pv >= 0.05 else "yes"})
+        md += ["**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes "
+               "do move up when mvaT is deleted, and move up more when the plasmid is present "
+               "and mvaT is intact:", "", pd.DataFrame(rows).to_markdown(index=False), "",
+               "But the set was selected for being OFF in six lineages, which is a selection "
+               "on low expression, and the comparison above is against all other genes - most "
+               "of which are expressed far higher (median baseMean "
+               f"{gm['baseMean'].median():.0f} against {om['baseMean'].median():.0f}). "
+               "Replacing each gained gene with a non-gained gene of similar coverage, 10,000 "
+               "times, prices that bias:", "",
+               pd.DataFrame(mrows).to_markdown(index=False), "",
+               "**The mvaT deletion effect does not survive.** The plasmid effect does, "
+               "comfortably - and the plasmid is not mvaT. T10 reached the same place from the "
                "other direction and its wording stands: fitted as the 2x2 it is, the plasmid "
                "dominates.", ""]
         # 3. mvaT's own level, and the AT-richness of the gained set
         lv = per.loc[MVAT]
-        md += ["**3. For, weakly.** mvaT's own transcript is "
+        fc_all = np.log2((per[A6_NAME] + 0.01) / (per[others].median(axis=1) + 0.01))
+        fc_all = fc_all.replace([np.inf, -np.inf], np.nan).dropna()
+        fm = float(fc_all.loc[MVAT])
+        md += ["**3. For, very weakly.** mvaT's own transcript is "
                f"{lv[A6_NAME]:.0f} in A6 against {lv[others].min():.0f} to "
                f"{lv[others].max():.0f} in the six other lineages - about "
                f"{lv[A6_NAME] / lv[others].median():.1f} times up. H-NS-family proteins "
                "repress their own promoters, so a non-functional allele being over-"
-               "transcribed is the expected shape. It is not proof: a transcript level cannot "
+               "transcribed is the expected shape. But A6 is a lineage in which a great deal "
+               f"moves: {fm:+.2f} log2 puts mvaT at the "
+               f"{_ordinal(int(round(100 * (fc_all < fm).mean())))} percentile, with "
+               f"{int((fc_all.abs() > abs(fm)).sum()):,} genes "
+               f"({100 * (fc_all.abs() > abs(fm)).mean():.0f} %) shifting further. That is an "
+               "ordinary shift in this lineage, not a flag. And a transcript level cannot "
                "tell a broken protein from a regulated one.", ""]
     # the AT-richness test, which is what an H-NS-family target set should look like
     try:
@@ -540,14 +595,36 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
         allgc = pd.Series({t: _gc(t) for t in ann.index}).dropna()
         gg = allgc.reindex([t for t in gain_tags if t in allgc.index]).dropna()
         u = _st.mannwhitneyu(gg, allgc, alternative="less")
-        md += ["**4. For, weakly.** H-NS-family silencers bind AT-rich DNA, so their targets "
-               "should be AT-rich. A6's gained genes are: median GC "
+        # the same selection bias applies here, so match on expression again
+        dd = pd.read_csv("results/controls/de/de_H2_s0.tsv", sep="\t")
+        dd["old"] = dd["old_locus_tag"].astype(str)
+        dd = dd.dropna(subset=["baseMean"]).drop_duplicates("old")
+        dd = dd[dd["old"].isin(allgc.index)]
+        dd["gc"] = dd["old"].map(allgc)
+        dd["lb"] = np.log10(dd["baseMean"] + 1)
+        gq = dd[dd["old"].isin(gain_tags)]
+        oq = dd[~dd["old"].isin(gain_tags)]
+        gobs, gnul, gp = matched_null(gq["gc"].values, gq["lb"].values,
+                                      oq["gc"].values, oq["lb"].values,
+                                      seed=11, greater=False)
+        rho = float(dd["lb"].corr(dd["gc"], method="spearman"))
+        md += ["**4. For, and this one holds up.** H-NS-family silencers bind AT-rich DNA, so "
+               "their targets should be AT-rich. A6's gained genes are: median GC "
                f"{100 * gg.median():.1f} % against {100 * allgc.median():.1f} % for all "
                f"{len(allgc):,} genes (Mann-Whitney p = {u.pvalue:.1e}), and "
                f"{100 * (gg < 0.55).mean():.0f} % of them sit below 55 % GC against "
-               f"{100 * (allgc < 0.55).mean():.1f} % genome-wide. For scale, K3 and K2 "
-               "themselves sit near 60.4 % and K1 - the functional, presumably ancestral "
-               "system - sits at the genome average. The effect is real and small.", ""]
+               f"{100 * (allgc < 0.55).mean():.1f} % genome-wide. Low-expressed genes could be "
+               "AT-rich by themselves, which would produce this for free - they are not: "
+               f"expression and GC correlate at Spearman {rho:+.3f} in this genome. Matching "
+               "on coverage from an independent dataset and redrawing 10,000 times, the "
+               f"matched null sits at {100 * gnul:.1f} % against the observed "
+               f"{100 * gobs:.1f} %, **p = {gp:.4f}**. For scale, K3 and K2 themselves sit "
+               "near 60.4 % and K1 - the functional, presumably ancestral system - sits at the "
+               "genome average. The effect is real and small, and it is the one piece of "
+               "positive evidence here that survives its own control. Note what it does and "
+               "does not say: A6's new genes are the kind of DNA an H-NS-family protein "
+               "silences. It does not name mvaT, and KT2440 has other H-NS-family proteins - "
+               "turB among them, in this repository's own HNS study.", ""]
     except Exception as exc:                                   # pragma: no cover
         md += [f"_(AT-richness test not run: {exc})_", ""]
     return md, v
@@ -820,7 +897,10 @@ def main() -> None:
           "acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead "
           "this task has produced. It is also not established: this repository already "
           "contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B "
-          "on. The scan's own credibility is high for an unrelated reason - all three "
+          "on. Of four strands of positive evidence assembled for it below, three fail their "
+          "own controls; the one that survives says A6's new genes are the AT-rich kind an "
+          "H-NS-family protein silences, which does not name mvaT. The scan's own credibility "
+          "is high for an unrelated reason - all three "
           "lineages independently mutated the same sugar-uptake operon, which is what "
           "adaptive convergence looks like.", "",
           "**This was not pre-registered.** The hypothesis was read off the discovery data "

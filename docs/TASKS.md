@@ -282,14 +282,23 @@ allele and both others are reference. 4,014,392 positions had usable depth in al
 
 **The scan is credible, for a reason nobody designed.** 5 of the 20 differences across the
 three lineages fall in one 20 kb window — PP_1013-PP_1021, a carbohydrate ABC transporter and
-porin operon — and all three lineages are in it, A5 with a nonsense codon. Expected under a
-uniform spread: 0.06; Poisson p = 9e-09. Lineages evolved on sugars converging on a sugar
-uptake operon is adaptive evolution, not a mapping artefact.
+porin operon — and all three lineages are in it, A5 with a nonsense codon. The window was found
+rather than predicted, so the Poisson tail on it (9e-09) is not a p-value; permuting the 20
+positions gives p = 1e-05 for "any 20 kb window collects five" and p = 0.007 for "all three
+lineages coincide". Lineages evolved on sugars converging on a sugar uptake operon is adaptive
+evolution, not a mapping artefact.
 
 **The lead: mvaT (PP_1366) missense G99D in A6, in neither sister.** MvaT is an H-NS-family
-silencer of horizontally acquired AT-rich DNA; K2 and K3 are that kind of locus. Supporting it:
-A6's 46 gained genes are AT-rich (median GC 59.9 % vs 62.6 % genome-wide, p = 2.5e-05) and
-mvaT's own transcript is ~2.6x up in A6, the shape expected when autorepression is lost.
+silencer of horizontally acquired AT-rich DNA; K2 and K3 are that kind of locus. Four strands of
+support were assembled and three failed their own controls. The 46 gained genes rise in the mvaT
+deletion (+0.186, p = 0.0039 against all genes) but NOT against an expression-matched null
+(p = 0.053) - the set was selected for being off in six lineages, i.e. for low expression.
+mvaT's own transcript is ~2.6x up in A6, which looks like lost autorepression until you notice
+it is only the 92nd percentile of shifts in that lineage, with 786 genes moving further. What
+survives: the gained genes are genuinely AT-rich (median GC 59.9 % vs 62.6 %, p = 0.0030 against
+an expression-matched null; expression and GC correlate at only +0.066 here). That says A6's new
+genes are the kind of DNA an H-NS-family protein silences - it does not name mvaT, and KT2440
+has others, turB included.
 
 **Against it, decisively enough to stop: this repository already holds a mvaT knockout.** The
 HNS study's `turA` IS PP_1366 — `results/controls/NOTES.md` says so and the counts confirm it

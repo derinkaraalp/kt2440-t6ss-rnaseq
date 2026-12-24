@@ -6,7 +6,7 @@ A 7-minute salt shock fires K3 with no AlgU response at all, so AlgU is **not ne
 
 Until the T12 audit this headline said the opposite - "AlgU is sufficient for this state and not necessary for the early one" - directly contradicting the file's own conclusion further down, and the figure carried the same inverted title. Both are corrected; the error is recorded rather than quietly removed.
 
-**The DNA was then read, and it did not settle the question either.** `pipeline/ale_variants.py` recovered A6's fixed differences from the RNA-seq reads themselves. A6 carries ten, against six and four in its two sister lineages, and one of them is a missense in **mvaT** - an H-NS-family silencer of horizontally acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead this task has produced. It is also not established: this repository already contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B on. The scan's own credibility is high for an unrelated reason - all three lineages independently mutated the same sugar-uptake operon, which is what adaptive convergence looks like.
+**The DNA was then read, and it did not settle the question either.** `pipeline/ale_variants.py` recovered A6's fixed differences from the RNA-seq reads themselves. A6 carries ten, against six and four in its two sister lineages, and one of them is a missense in **mvaT** - an H-NS-family silencer of horizontally acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead this task has produced. It is also not established: this repository already contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B on. Of four strands of positive evidence assembled for it below, three fail their own controls; the one that survives says A6's new genes are the AT-rich kind an H-NS-family protein silences, which does not name mvaT. The scan's own credibility is high for an unrelated reason - all three lineages independently mutated the same sugar-uptake operon, which is what adaptive convergence looks like.
 
 **This was not pre-registered.** The hypothesis was read off the discovery data below. Discovery and test are separated as far as the data allow, but nothing here has the standing of T13's or T14's pre-registered rules.
 
@@ -269,7 +269,7 @@ Three things in this repository bear on it, and they do not agree.
 
 **1. Against.** The HNS study's `turA` IS this gene: results/controls/NOTES.md records turA as PP_1366, mvaT, and the counts confirm it - 468 to 631 CPM in the four wild-type libraries against 0.22 to 9.01 in the four deletion libraries. So this project already contains a mvaT knockout. In H2, the clean deletion with no plasmid in either arm, K3 unit B moves -0.046 in median over 15 genes with 0 significant, and tssB3 itself is +0.656 at padj 0.65. **Deleting mvaT outright does not switch on K3 unit B.** Whatever the A6 allele does, it is not simply absence of MvaT.
 
-**2. Partly for, but not specific.** A6's 46 gained genes do move up when mvaT is deleted - and they move up more when the plasmid is present and mvaT is intact:
+**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes do move up when mvaT is deleted, and move up more when the plasmid is present and mvaT is intact:
 
 | contrast                             |   n |   A6-gained median log2FC |   all other genes |   p (one-sided) |
 |:-------------------------------------|----:|--------------------------:|------------------:|----------------:|
@@ -277,11 +277,18 @@ Three things in this repository bear on it, and they do not agree.
 | H1  mvaT deleted, pCAR1 in both arms |  46 |                     0.703 |             0.01  |         5.9e-15 |
 | H3  pCAR1 alone, mvaT intact         |  46 |                     0.66  |            -0.016 |         1.6e-11 |
 
-So the gene set is not a mvaT readout. T10 reached the same place from the other direction and its wording stands: fitted as the 2x2 it is, the plasmid dominates.
+But the set was selected for being OFF in six lineages, which is a selection on low expression, and the comparison above is against all other genes - most of which are expressed far higher (median baseMean 65 against 282). Replacing each gained gene with a non-gained gene of similar coverage, 10,000 times, prices that bias:
 
-**3. For, weakly.** mvaT's own transcript is 336 in A6 against 116 to 158 in the six other lineages - about 2.6 times up. H-NS-family proteins repress their own promoters, so a non-functional allele being over-transcribed is the expected shape. It is not proof: a transcript level cannot tell a broken protein from a regulated one.
+| contrast                     |   observed median |   expression-matched null |   p (matched) | survives   |
+|:-----------------------------|------------------:|--------------------------:|--------------:|:-----------|
+| H2  mvaT deleted, no plasmid |             0.186 |                      0.02 |        0.0528 | no         |
+| H3  pCAR1 alone, mvaT intact |             0.66  |                      0.28 |        0.0002 | yes        |
 
-**4. For, weakly.** H-NS-family silencers bind AT-rich DNA, so their targets should be AT-rich. A6's gained genes are: median GC 59.9 % against 62.6 % for all 5,561 genes (Mann-Whitney p = 2.5e-05), and 22 % of them sit below 55 % GC against 8.1 % genome-wide. For scale, K3 and K2 themselves sit near 60.4 % and K1 - the functional, presumably ancestral system - sits at the genome average. The effect is real and small.
+**The mvaT deletion effect does not survive.** The plasmid effect does, comfortably - and the plasmid is not mvaT. T10 reached the same place from the other direction and its wording stands: fitted as the 2x2 it is, the plasmid dominates.
+
+**3. For, very weakly.** mvaT's own transcript is 336 in A6 against 116 to 158 in the six other lineages - about 2.6 times up. H-NS-family proteins repress their own promoters, so a non-functional allele being over-transcribed is the expected shape. But A6 is a lineage in which a great deal moves: +1.35 log2 puts mvaT at the 92nd percentile, with 786 genes (14 %) shifting further. That is an ordinary shift in this lineage, not a flag. And a transcript level cannot tell a broken protein from a regulated one.
+
+**4. For, and this one holds up.** H-NS-family silencers bind AT-rich DNA, so their targets should be AT-rich. A6's gained genes are: median GC 59.9 % against 62.6 % for all 5,561 genes (Mann-Whitney p = 2.5e-05), and 22 % of them sit below 55 % GC against 8.1 % genome-wide. Low-expressed genes could be AT-rich by themselves, which would produce this for free - they are not: expression and GC correlate at Spearman +0.066 in this genome. Matching on coverage from an independent dataset and redrawing 10,000 times, the matched null sits at 62.3 % against the observed 59.9 %, **p = 0.0030**. For scale, K3 and K2 themselves sit near 60.4 % and K1 - the functional, presumably ancestral system - sits at the genome average. The effect is real and small, and it is the one piece of positive evidence here that survives its own control. Note what it does and does not say: A6's new genes are the kind of DNA an H-NS-family protein silences. It does not name mvaT, and KT2440 has other H-NS-family proteins - turB among them, in this repository's own HNS study.
 
 ## Two arms that break the link in opposite directions
 
