@@ -741,35 +741,46 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                           "survives": "no" if pv >= 0.05 else "yes"})
         # 46 genes, but 18 transcription units: operon members share one transcript, so
         # treating them as independent observations overstates the evidence either way.
-        blocks, prev = 0, -99
-        for t in sorted(int(x[3:]) for x in gain_tags if x.startswith("PP_")):
-            if t != prev + 1:
-                blocks += 1
-            prev = t
         # one value per transcription unit, since operon members are not independent
         from scipy.stats import mannwhitneyu as _mwu
-        _blk = {}
-        for t in sorted(gain_tags):
-            n = int(t[3:]) if t.startswith("PP_") and t[3:].isdigit() else None
-            if n is None:
-                continue
-            k = next((k for k in _blk if any(abs(n - m) <= 1 for m in _blk[k])), None)
-            _blk.setdefault(k if k is not None else t, []).append(n)
+
+        def _blocks(tags, gap):
+            ns = sorted(int(t[3:]) for t in tags
+                        if t.startswith("PP_") and t[3:].isdigit())
+            out = [[ns[0]]]
+            for n in ns[1:]:
+                if n - out[-1][-1] <= gap:
+                    out[-1].append(n)
+                else:
+                    out.append([n])
+            return out
         brows = []
         for lab, fh in [("H1  turA deleted, pCAR1 both arms", "H1"),
                         ("H2  turA deleted, no plasmid", "H2"),
                         ("H3  pCAR1 alone, turA intact", "H3")]:
             d3 = pd.read_csv(f"results/controls/de/de_{fh}_s0.tsv", sep="\t")
             d3["old"] = d3["old_locus_tag"].astype(str)
-            d3 = d3.dropna(subset=["log2FoldChange"]).drop_duplicates("old")
+            d3 = d3.dropna(subset=["log2FoldChange", "baseMean"]).drop_duplicates("old")
             lk = dict(zip(d3["old"], d3["log2FoldChange"]))
-            bl = [np.median([lk[f"PP_{n:04d}"] for n in mem if f"PP_{n:04d}" in lk])
-                  for mem in _blk.values()
-                  if any(f"PP_{n:04d}" in lk for n in mem)]
-            og = d3[~d3["old"].isin(gain_tags)]["log2FoldChange"].values
-            brows.append({"contrast": lab, "blocks": len(bl),
-                          "median log2FC": round(float(np.median(bl)), 3),
-                          "p (block-level)": f"{_mwu(bl, og, alternative='greater')[1]:.1e}"})
+            bk = dict(zip(d3["old"], d3["baseMean"]))
+            og = d3[~d3["old"].isin(gain_tags)]
+            row = {"contrast": lab}
+            # Both plausible block thresholds, because the choice moves H2 across 0.05 and
+            # picking the one that suits the argument would be exactly the error above.
+            for gp, tag in ((1, "adjacent"), (2, "gap<=2")):
+                mem = _blocks(gain_tags, gp)
+                bl = [np.median([lk[f"PP_{n:04d}"] for n in m if f"PP_{n:04d}" in lk])
+                      for m in mem if any(f"PP_{n:04d}" in lk for n in m)]
+                bb = [np.median([bk[f"PP_{n:04d}"] for n in m if f"PP_{n:04d}" in lk])
+                      for m in mem if any(f"PP_{n:04d}" in lk for n in m)]
+                _, _, pm = matched_null(np.array(bl), np.log10(np.array(bb) + 1),
+                                        og["log2FoldChange"].values,
+                                        np.log10(og["baseMean"].values + 1), greater=True)
+                row[f"blocks ({tag})"] = len(bl)
+                row[f"p blocks only ({tag})"] = round(
+                    float(_mwu(bl, og["log2FoldChange"].values, alternative="greater")[1]), 4)
+                row[f"p blocks + matched ({tag})"] = round(float(pm), 4)
+            brows.append(row)
         md += ["**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes "
                "do move up when mvaT is deleted - median log2FC +0.186 against -0.005 for "
                "every other gene, Mann-Whitney p = 0.004. That comparison is the wrong one. "
@@ -779,13 +790,18 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                f"{om['baseMean'].median():.0f}). Replacing each gained gene with a non-gained "
                "gene of similar coverage, 10,000 times, prices that bias:", "",
                pd.DataFrame(mrows).to_markdown(index=False), "",
-               f"The {len(gain_tags)} genes are also only {blocks} contiguous blocks, and "
-               "operon members share a transcript, so the effective n is smaller than the "
-               "test assumes. Collapsing each block to one value and re-running the same "
-               "rank test:", "", pd.DataFrame(brows).to_markdown(index=False), "",
-               "That cuts against the surviving rows as much as the failing one - H1 and H3 "
-               "lose orders of magnitude and keep their verdict, H2 does not have one to "
-               "lose.", "",
+               f"The {len(gain_tags)} genes are also not {len(gain_tags)} independent "
+               f"observations: they form {len(_blocks(gain_tags, 1))} runs of adjacent genes "
+               f"({len(_blocks(gain_tags, 2))} allowing a one-gene gap), and operon members "
+               "share a transcript. Collapsing each run to one value, with and without the "
+               "expression matching, and at both thresholds so the choice cannot be made to "
+               "suit the argument:", "", pd.DataFrame(brows).to_markdown(index=False), "",
+               "**The run-collapse alone does not kill H2** - it holds at p = 0.016 against "
+               "every other gene, 0.046 at the looser threshold - so it would be wrong to "
+               "say the non-independence is what sinks it. It is the expression matching "
+               "that does: apply both controls together and H2 lands at 0.16 to 0.21 while "
+               "H1 (0.0001 to 0.0007) and H3 (0.002 to 0.005) survive both at every "
+               "threshold. That separation, not either control alone, is the result.", "",
                "**The mvaT deletion effect does not survive.** The plasmid effect does, "
                "comfortably - and the plasmid is not mvaT. T10 reached the same place from the "
                "other direction and its wording stands: fitted as the 2x2 it is, the plasmid "

@@ -1,11 +1,11 @@
 focal	chrom	pos	ref	alt	A6_rep1_depth	A6_rep2_depth	A5_rep1_depth	A5_rep2_depth	A8_rep1_depth	A8_rep2_depth	A6_rep1_alt	A6_rep2_alt	A5_rep1_alt	A5_rep2_alt	A8_rep1_alt	A8_rep2_alt	gene	gene_name	product	strand	effect	codon	aa_pos
 A5	NC_002947.4	591532	T	A	73	76	58	38	69	70	0	0	58	37	0	0	PP_0501		NAD-dependent epimerase/dehydratase family protein	+	missense V260D	GTT>GAT	260
-A5	NC_002947.4	1159146	G	A	1678	1486	1290	1371	1632	1613	2	1	1288	1362	2	4	PP_1015		ABC transporter substrate-binding protein	+	missense A427T	GCC>ACC	427
-A5	NC_002947.4	1162785	C	T	1536	1486	1513	1427	1724	1726	1	3	1510	1425	1	2	PP_1019		carbohydrate porin	+	NONSENSE Q185*	CAG>TAG	185
+A5	NC_002947.4	1159146	G	A	10906	11377	15176	17368	7237	7173	27	56	15135	17314	23	30	PP_1015		ABC transporter substrate-binding protein	+	missense A427T	GCC>ACC	427
+A5	NC_002947.4	1162785	C	T	7860	9413	6008	6696	4836	4499	2	9	6002	6677	2	3	PP_1019		carbohydrate porin	+	NONSENSE Q185*	CAG>TAG	185
 A5	NC_002947.4	1500182	T	indel-C	150	179	113	126	173	156	0	0	110	119	0	0	PP_1312	zapE	cell division protein ZapE	+	FRAMESHIFT -1 nt	indel-C	0
 A5	NC_002947.4	2585444	C	G	220	304	175	240	210	231	0	0	175	237	0	0	PP_2265	folD	bifunctional methylenetetrahydrofolate dehydrogenase/metheny	-	missense Q17H	CAG>CAC	17
-A6	NC_002947.4	1158166	C	T	1752	1824	1956	1956	1951	1931	1746	1822	4	1	5	8	PP_1015		ABC transporter substrate-binding protein	+	missense A100V	GCG>GTG	100
-A6	NC_002947.4	1555518	C	T	1156	1128	1935	1936	1920	1926	1142	1115	2	0	2	2	PP_1366	mvaT	histone-like nucleoid-structuring protein MvaT	-	missense G99D	GGC>GAC	99
+A6	NC_002947.4	1158166	C	T	6854	8487	11515	14886	7730	7851	6775	8416	35	47	22	23	PP_1015		ABC transporter substrate-binding protein	+	missense A100V	GCG>GTG	100
+A6	NC_002947.4	1555518	C	T	17548	16443	7252	9221	6661	7297	17374	16300	53	88	64	67	PP_1366	mvaT	histone-like nucleoid-structuring protein MvaT	-	missense G99D	GGC>GAC	99
 A6	NC_002947.4	1823242	A	C	76	90	61	57	93	50	76	90	0	0	0	0	PP_1626	mutS	DNA mismatch repair protein MutS	-	missense V671G	GTG>GGG	671
 A6	NC_002947.4	2128520	C	T	71	50	30	16	17	24	70	50	0	0	0	0			(intergenic)		non-coding		0
 A6	NC_002947.4	2668499	C	T	39	45	44	58	37	45	39	45	0	0	0	0	PP_2338	prpD	2-methylcitrate dehydratase	+	synonymous N117N	AAC>AAT	117
@@ -14,7 +14,7 @@ A6	NC_002947.4	4440483	T	C	22	21	46	67	32	28	22	19	0	0	0	0			hypothetical protei
 A6	NC_002947.4	4635697	A	T	491	468	526	611	601	557	491	465	0	0	0	0	PP_4099	uvrY	response regulator transcription factor GacA	-	missense M20K	ATG>AAG	20
 A6	NC_002947.4	5211755	G	A	47	36	40	58	20	27	46	36	0	0	0	0	PP_4592		phosphoethanolamine transferase	-	synonymous A65A	GCC>GCT	65
 A6	NC_002947.4	5826138	T	G	278	284	195	197	316	247	276	283	0	0	0	0	PP_5104		thiazole synthase	-	missense T53P	ACC>CCC	53
-A8	NC_002947.4	1160585	C	T	1860	1862	1730	1890	1524	1377	2	0	1	0	1511	1366	PP_1017		carbohydrate ABC transporter permease	+	missense L133F	CTC>TTC	133
-A8	NC_002947.4	1163641	G	T	1846	1919	416	456	1641	1500	2	0	0	0	1637	1496			(intergenic)		non-coding		0
+A8	NC_002947.4	1160585	C	T	2431	2995	2204	2539	1524	1377	4	0	2	4	1511	1366	PP_1017		carbohydrate ABC transporter permease	+	missense L133F	CTC>TTC	133
+A8	NC_002947.4	1163641	G	T	2545	2940	416	456	1661	1501	3	0	0	0	1657	1497			(intergenic)		non-coding		0
 A8	NC_002947.4	2288765	G	A	133	183	127	112	116	139	0	0	0	0	116	136	PP_2017	pepN	aminopeptidase N	+	missense D350N	GAC>AAC	350
 A8	NC_002947.4	2379399	C	A	198	197	210	252	146	125	0	0	0	0	146	125	PP_2087		mechanosensitive ion channel family protein	+	missense Q227K	CAA>AAA	227
