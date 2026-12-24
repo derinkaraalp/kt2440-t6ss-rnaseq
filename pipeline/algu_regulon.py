@@ -368,6 +368,9 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
 
 MVAT = "PP_1366"          # = turA in the HNS study; the GFF calls it mvaT
 SCANNED = 4_014_392       # positions with >= 10 reads in all six ALE libraries (logs/t12_variants.log)
+# KT2440 carries FIVE MvaT/MvaU-family nucleoid proteins, not one. Grepped from
+# data/reference/annotation.gff on the CDS product string; mvaT is only the named member.
+MVAT_FAMILY = ["PP_0017", "PP_1366", "PP_2947", "PP_3693", "PP_3765"]
 
 
 def matched_null(target_vals, target_cov, pool_vals, pool_cov, n=10000, seed=7,
@@ -514,7 +517,24 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
         h2["old"] = h2["old_locus_tag"].astype(str)
         ub = h2[h2["old"].isin(K3_UNIT_B)].dropna(subset=["log2FoldChange"])
         t3 = h2[h2["old"] == K3_B]
-        md += ["**1. Against.** The HNS study's `turA` IS this gene: "
+        # Is the knockout a clean test? KT2440 has four other MvaT/MvaU-family proteins.
+        fam_rows = []
+        for fh in ("H2", "H1"):
+            dF = pd.read_csv(f"results/controls/de/de_{fh}_s0.tsv", sep="\t")
+            dF["old"] = dF["old_locus_tag"].astype(str)
+            for t in MVAT_FAMILY:
+                r = dF[dF["old"] == t]
+                if len(r):
+                    fam_rows.append({"contrast": fh, "gene": t + (" (mvaT/turA)" if t == MVAT
+                                                                  else ""),
+                                     "baseMean": round(float(r["baseMean"].iloc[0])),
+                                     "log2FC": round(float(r["log2FoldChange"].iloc[0]), 2),
+                                     "padj": f"{float(r['padj'].iloc[0]):.0e}"})
+        famdf = pd.DataFrame(fam_rows)
+        lvF = {t: per.loc[t] for t in MVAT_FAMILY if t in per.index}
+
+        md += ["**1. Against - but much less than it looks, and I had this wrong.** "
+               "The HNS study's `turA` IS this gene: "
                "results/controls/NOTES.md records turA as PP_1366, mvaT, and the counts "
                "confirm it - 468 to 631 CPM in the four wild-type libraries against 0.22 to "
                "9.01 in the four deletion libraries. So this project already contains a mvaT "
@@ -523,8 +543,31 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                f"{len(ub)} genes with {int((ub['padj'] < 0.05).sum())} significant, and tssB3 "
                f"itself is {float(t3['log2FoldChange'].iloc[0]):+.3f} at padj "
                f"{float(t3['padj'].iloc[0]):.2f}. **Deleting mvaT outright does not switch on "
-               "K3 unit B.** Whatever the A6 allele does, it is not simply absence of MvaT.",
-               ""]
+               "K3 unit B.**", "",
+               "I first wrote that this settled the matter against the A6 allele. It does not, "
+               "for a reason that is in this repository's own data and that I had not looked "
+               "for: **KT2440 carries five MvaT/MvaU-family nucleoid proteins, not one** "
+               "(PP_0017, PP_1366/mvaT, PP_2947, PP_3693, PP_3765, by the CDS product string "
+               "in the annotation), and when turA is deleted the others surge:", "",
+               famdf.to_markdown(index=False), "",
+               "Three paralogues rise 3.3 to 5.9-fold in the clean deletion, at padj 3e-13, "
+               "2e-15 and 1e-05, all of them well expressed, and all three rise again in H1. "
+               "So H2 does not test 'K3 without "
+               "MvaT-family silencing'. It tests 'K3 when one of five silencers is removed and "
+               "three of the rest surge', and K3 staying shut is what you would expect either "
+               "way.", "",
+               "A missense is not a deletion. mvaT is still transcribed in A6 - more than in "
+               "its sisters - so the altered protein is made. These proteins work as "
+               "oligomers, so an altered subunit can in principle poison a complex, which an "
+               "absent one cannot, and it would not trigger the compensation that losing the "
+               "gene does. A6's own family levels fit that: "
+               + ", ".join(f"{t} {lvF[t][A6_NAME] / max(lvF[t][others].median(), 1e-9):.2f}x"
+                           for t in MVAT_FAMILY if t in lvF) +
+               " against its sisters - mild, and nothing like the knockout's 3 to 6-fold "
+               "surge. **This is a hypothesis built on a hypothesis and it is not a result.** "
+               "What it does establish is that the knockout cannot be used to dismiss the A6 "
+               "allele, which is what this file said an hour before this paragraph was "
+               "written.", ""]
         # 2. the gene set, in all three HNS contrasts
         rows = []
         for lab, fh in [("H2  mvaT deleted, no plasmid", "H2"),
@@ -903,9 +946,12 @@ def main() -> None:
           "acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead "
           "this task has produced. It is also not established: this repository already "
           "contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B "
-          "on. Of four strands of positive evidence assembled for it below, three fail their "
-          "own controls; the one that survives says A6's new genes are the AT-rich kind an "
-          "H-NS-family protein silences, which does not name mvaT. The scan's own credibility "
+          "on - though that knockout turns out to be a poor test, because KT2440 has five "
+          "MvaT/MvaU-family silencers and deleting this one makes three of the others surge "
+          "3 to 6-fold. Of four strands of positive evidence assembled for it below, two fail "
+          "their own controls; what survives is that A6's new genes are the AT-rich kind these "
+          "proteins silence, which does not name mvaT among the five. The scan's own "
+          "credibility "
           "is high for an unrelated reason - all three "
           "lineages independently mutated the same sugar-uptake operon, which is what "
           "adaptive convergence looks like.", "",

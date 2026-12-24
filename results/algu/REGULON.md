@@ -6,7 +6,7 @@ A 7-minute salt shock fires K3 with no AlgU response at all, so AlgU is **not ne
 
 Until the T12 audit this headline said the opposite - "AlgU is sufficient for this state and not necessary for the early one" - directly contradicting the file's own conclusion further down, and the figure carried the same inverted title. Both are corrected; the error is recorded rather than quietly removed.
 
-**The DNA was then read, and it did not settle the question either.** `pipeline/ale_variants.py` recovered A6's fixed differences from the RNA-seq reads themselves. A6 carries ten, against six and four in its two sister lineages, and one of them is a missense in **mvaT** - an H-NS-family silencer of horizontally acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead this task has produced. It is also not established: this repository already contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B on. Of four strands of positive evidence assembled for it below, three fail their own controls; the one that survives says A6's new genes are the AT-rich kind an H-NS-family protein silences, which does not name mvaT. The scan's own credibility is high for an unrelated reason - all three lineages independently mutated the same sugar-uptake operon, which is what adaptive convergence looks like.
+**The DNA was then read, and it did not settle the question either.** `pipeline/ale_variants.py` recovered A6's fixed differences from the RNA-seq reads themselves. A6 carries ten, against six and four in its two sister lineages, and one of them is a missense in **mvaT** - an H-NS-family silencer of horizontally acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead this task has produced. It is also not established: this repository already contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B on - though that knockout turns out to be a poor test, because KT2440 has five MvaT/MvaU-family silencers and deleting this one makes three of the others surge 3 to 6-fold. Of four strands of positive evidence assembled for it below, two fail their own controls; what survives is that A6's new genes are the AT-rich kind these proteins silence, which does not name mvaT among the five. The scan's own credibility is high for an unrelated reason - all three lineages independently mutated the same sugar-uptake operon, which is what adaptive convergence looks like.
 
 **This was not pre-registered.** The hypothesis was read off the discovery data below. Discovery and test are separated as far as the data allow, but nothing here has the standing of T13's or T14's pre-registered rules.
 
@@ -269,7 +269,26 @@ This matters for how much weight the next finding can carry. If a lineage normal
 
 Three things in this repository bear on it, and they do not agree.
 
-**1. Against.** The HNS study's `turA` IS this gene: results/controls/NOTES.md records turA as PP_1366, mvaT, and the counts confirm it - 468 to 631 CPM in the four wild-type libraries against 0.22 to 9.01 in the four deletion libraries. So this project already contains a mvaT knockout. In H2, the clean deletion with no plasmid in either arm, K3 unit B moves -0.046 in median over 15 genes with 0 significant, and tssB3 itself is +0.656 at padj 0.65. **Deleting mvaT outright does not switch on K3 unit B.** Whatever the A6 allele does, it is not simply absence of MvaT.
+**1. Against - but much less than it looks, and I had this wrong.** The HNS study's `turA` IS this gene: results/controls/NOTES.md records turA as PP_1366, mvaT, and the counts confirm it - 468 to 631 CPM in the four wild-type libraries against 0.22 to 9.01 in the four deletion libraries. So this project already contains a mvaT knockout. In H2, the clean deletion with no plasmid in either arm, K3 unit B moves -0.046 in median over 15 genes with 0 significant, and tssB3 itself is +0.656 at padj 0.65. **Deleting mvaT outright does not switch on K3 unit B.**
+
+I first wrote that this settled the matter against the A6 allele. It does not, for a reason that is in this repository's own data and that I had not looked for: **KT2440 carries five MvaT/MvaU-family nucleoid proteins, not one** (PP_0017, PP_1366/mvaT, PP_2947, PP_3693, PP_3765, by the CDS product string in the annotation), and when turA is deleted the others surge:
+
+| contrast   | gene                |   baseMean |   log2FC |   padj |
+|:-----------|:--------------------|-----------:|---------:|-------:|
+| H2         | PP_0017             |        252 |     0.5  | 0.5    |
+| H2         | PP_1366 (mvaT/turA) |       1193 |   -10.05 | 8e-35  |
+| H2         | PP_2947             |       1332 |     2.41 | 3e-13  |
+| H2         | PP_3693             |       2289 |     2.57 | 2e-15  |
+| H2         | PP_3765             |        861 |     1.73 | 1e-05  |
+| H1         | PP_0017             |        237 |    -0.88 | 0.0003 |
+| H1         | PP_1366 (mvaT/turA) |       2009 |    -7.55 | 6e-08  |
+| H1         | PP_2947             |       1254 |     1.16 | 4e-08  |
+| H1         | PP_3693             |       1518 |     0.8  | 2e-06  |
+| H1         | PP_3765             |        734 |     1.06 | 1e-09  |
+
+Three paralogues rise 3.3 to 5.9-fold in the clean deletion, at padj 3e-13, 2e-15 and 1e-05, all of them well expressed, and all three rise again in H1. So H2 does not test 'K3 without MvaT-family silencing'. It tests 'K3 when one of five silencers is removed and three of the rest surge', and K3 staying shut is what you would expect either way.
+
+A missense is not a deletion. mvaT is still transcribed in A6 - more than in its sisters - so the altered protein is made. These proteins work as oligomers, so an altered subunit can in principle poison a complex, which an absent one cannot, and it would not trigger the compensation that losing the gene does. A6's own family levels fit that: PP_0017 1.95x, PP_1366 2.56x, PP_2947 1.89x, PP_3693 1.66x, PP_3765 1.06x against its sisters - mild, and nothing like the knockout's 3 to 6-fold surge. **This is a hypothesis built on a hypothesis and it is not a result.** What it does establish is that the knockout cannot be used to dismiss the A6 allele, which is what this file said an hour before this paragraph was written.
 
 **2. Not evidence, once the selection bias is removed.** A6's 46 gained genes do move up when mvaT is deleted, and move up more when the plasmid is present and mvaT is intact:
 

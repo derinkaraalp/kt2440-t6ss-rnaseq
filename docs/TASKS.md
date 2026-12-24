@@ -300,12 +300,16 @@ an expression-matched null; expression and GC correlate at only +0.066 here). Th
 genes are the kind of DNA an H-NS-family protein silences - it does not name mvaT, and KT2440
 has others, turB included.
 
-**Against it, decisively enough to stop: this repository already holds a mvaT knockout.** The
-HNS study's `turA` IS PP_1366 — `results/controls/NOTES.md` says so and the counts confirm it
+**Against it — but the knockout is a poor test, and I first read it too strongly.** The HNS
+study's `turA` IS PP_1366 — `results/controls/NOTES.md` says so and the counts confirm it
 (468-631 CPM in WT, 0.22-9.01 in the deletion). In H2, the clean deletion, K3 unit B moves
--0.046 with 0 of 15 genes significant. Deleting mvaT does not switch K3 unit B on. A6's gained
-set does rise in the deletion (+0.186, p = 0.0039) but rises more with the plasmid alone and
-mvaT intact (+0.660, p = 1.6e-11), so it is not a mvaT readout.
+-0.046 with 0 of 15 genes significant. But **KT2440 carries five MvaT/MvaU-family silencers**
+(PP_0017, PP_1366, PP_2947, PP_3693, PP_3765, by CDS product in the annotation), and deleting
+turA makes three of the others rise 3.3-5.9x (padj 3e-13, 2e-15, 1e-05), in both deletion
+contrasts. So H2 tests "one of five silencers removed, three of the rest surging", not "no
+MvaT-family silencing". A missense is not a deletion: mvaT is still transcribed in A6, these
+proteins act as oligomers, and A6's family levels (1.06-2.56x) show nothing like the knockout's
+compensation. That is a hypothesis on a hypothesis — but the knockout cannot dismiss the allele.
 
 **mutS V671G is a second lead and weak.** A6 carries 10 differences against 6 and 4; Poisson
 P(X>=10 | 5) = 0.032, a test chosen after seeing the number. Every lineage fixes a handful, so
@@ -316,6 +320,11 @@ with its kinase PP_2906 10.7x up). Neither was pursued.
 
 What would settle it is a clean experiment, not more of this data: the A6 mvaT allele moved
 into a wild-type background, or vice versa. `results/algu/REGULON.md`, `ale_variants.tsv`.
+
+Reachable without wet lab, and now worth doing (see T11): PRJNA602340's four log-phase `turB`
+runs. turB is the second MvaT/MvaU-family paralogue perturbed in that study, so a turA/turB
+comparison is the closest this data gets to asking whether removing more of the family does
+what removing one does not.
 
 ### T14 — is the toluene response of unit B a solvent response? (2026-12-23)
 
