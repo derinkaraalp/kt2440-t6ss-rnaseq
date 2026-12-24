@@ -409,6 +409,32 @@ def matched_null(target_vals, target_cov, pool_vals, pool_cov, n=10000, seed=7,
         med[k] = np.median(pv[rng.integers(lo, hi)])
     p = float((med >= obs).mean() if greater else (med <= obs).mean())
     return obs, float(np.median(med)), p
+
+
+def matched_null_blocks(block_vals, block_cov, block_sizes, pool_vals, pool_cov,
+                        n=10000, seed=7, greater=True):
+    """matched_null, but each null point is a median over as many genes as the real block.
+
+    The block version of the test used to compare a median over BLOCK MEDIANS against a
+    null of medians over SINGLE GENES. A median over k genes is less dispersed than one
+    gene, so the null was wider than the target statistic and the test was conservative.
+    Here each null draw rebuilds every block from `size` expression-matched pool genes and
+    takes their median, so target and null sit on the same footing.
+    """
+    rng = np.random.default_rng(seed)
+    o = np.argsort(pool_cov)
+    pc, pv = np.asarray(pool_cov)[o], np.asarray(pool_vals)[o]
+    obs = float(np.median(block_vals))
+    idx = np.searchsorted(pc, block_cov)
+    lo = np.maximum(0, idx - 25)
+    hi = np.minimum(len(pc), idx + 25)
+    med = np.empty(n)
+    for k in range(n):
+        draw = [float(np.median(pv[rng.integers(lo[j], hi[j], size=int(block_sizes[j]))]))
+                for j in range(len(block_vals))]
+        med[k] = np.median(draw)
+    p = float((med >= obs).mean() if greater else (med <= obs).mean())
+    return obs, float(np.median(med)), p
 A6_NAME = "galETKM_A6"
 
 
@@ -465,7 +491,14 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
     coincidence this convenient is exactly the kind a write-up smooths over."""
     f = OUT / "ale_variants.tsv"
     if not f.exists() or f.stat().st_size < 100:
-        return []
+        # Return the same shape as the success path. It used to return a bare [], which the
+        # caller's two-value unpack turned into a ValueError, caught by a blanket except -
+        # so a missing scan silently deleted this whole section while the headline above
+        # kept asserting what the scan had found.
+        return ([f"_The mutation scan has not been run: {f} is missing or empty. "
+                 "Run `/opt/t6ss-venv/bin/python pipeline/ale_variants.py` (it needs the six "
+                 "ALE BAMs). Everything about the variants below is therefore absent, not "
+                 "negative._", ""], None)
     v = pd.read_csv(f, sep="\t")
     for c in ("gene", "gene_name", "product", "effect"):
         if c in v.columns:
@@ -935,9 +968,12 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                       for m in mem if any(f"PP_{n:04d}" in lk for n in m)]
                 bb = [np.median([bk[f"PP_{n:04d}"] for n in m if f"PP_{n:04d}" in lk])
                       for m in mem if any(f"PP_{n:04d}" in lk for n in m)]
-                _, _, pm = matched_null(np.array(bl), np.log10(np.array(bb) + 1),
-                                        og["log2FoldChange"].values,
-                                        np.log10(og["baseMean"].values + 1), greater=True)
+                bs = [sum(1 for n in m if f"PP_{n:04d}" in lk)
+                      for m in mem if any(f"PP_{n:04d}" in lk for n in m)]
+                _, _, pm = matched_null_blocks(
+                    np.array(bl), np.log10(np.array(bb) + 1), np.array(bs),
+                    og["log2FoldChange"].values,
+                    np.log10(og["baseMean"].values + 1), greater=True)
                 row[f"blocks ({tag})"] = len(bl)
                 row[f"p blocks only ({tag})"] = round(
                     float(_mwu(bl, og["log2FoldChange"].values, alternative="greater")[1]), 4)
@@ -967,19 +1003,25 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
                "suit the argument:", "", pd.DataFrame(brows).to_markdown(index=False), "",
                f"**The run-collapse alone does not kill H2** - it holds at p = "
                f"{_bp('H2','only',0):.3f} and {_bp('H2','only',1):.3f} at the two thresholds "
-               "- so it would be wrong to say the non-independence is what sinks it. It is "
-               "the expression matching that does: apply both controls together and H2 lands "
-               f"at {min(_bp('H2','matched',0), _bp('H2','matched',1)):.2f} to "
-               f"{max(_bp('H2','matched',0), _bp('H2','matched',1)):.2f} while H1 "
-               f"({_bp('H1','matched',0):.4f} to {_bp('H1','matched',1):.4f}) and H3 "
-               f"({_bp('H3','matched',0):.4f} to {_bp('H3','matched',1):.4f}) survive both at "
-               "every threshold. That separation, not either control alone, is the result.",
-               "",
-               f"H2's looser-threshold value sits right at the line ("
-               f"{_bp('H2','matched',1):.4f}), and that is worth stating plainly rather than "
-               "rounding away: this control retires H2 as evidence, it does not refute it.",
-               "",
-               "**The mvaT deletion effect does not survive.** The plasmid effect does, "
+               "- so the non-independence is not what sinks it. Nor, it turns out, does the "
+               "expression matching sink it cleanly. Under both controls H1 "
+               f"({_bp('H1','matched',0):.4f} and {_bp('H1','matched',1):.4f}) and H3 "
+               f"({_bp('H3','matched',0):.4f} and {_bp('H3','matched',1):.4f}) survive at "
+               f"either threshold, but **H2 straddles 0.05**: {_bp('H2','matched',0):.3f} "
+               f"grouping only adjacent genes, {_bp('H2','matched',1):.4f} allowing a "
+               "one-gene gap. Nothing in the biology picks between those two groupings, so "
+               "the honest reading is that this test does not resolve H2 either way.", "",
+               "I have now been wrong about this row twice in opposite directions, so it is "
+               "worth saying what moved it. First I called it decisive evidence against; then "
+               "I said the expression matching retired it, quoting 0.16 to 0.21. Those "
+               "figures came from a null whose draws were single genes while the target was "
+               "a median over blocks - a median over k genes varies less than one gene, so "
+               "the null was too wide and the test too conservative. Rebuilding each null "
+               "block from as many expression-matched genes as the real one holds gives the "
+               "numbers above. The direction of that correction was predictable; its size "
+               "was not, and it is what moves the looser threshold under 0.05.", "",
+               "**The mvaT deletion effect is not established here either way.** The "
+               "plasmid effect is, "
                "comfortably - and the plasmid is not mvaT. T10 reached the same place from the "
                "other direction and its wording stands: fitted as the 2x2 it is, the plasmid "
                "dominates.", ""]
@@ -1245,7 +1287,8 @@ def main() -> None:
         var_md, _vt = variant_section(per, others, list(gain.index), ann)
     except Exception as exc:                                   # pragma: no cover
         print(f"[T12] variant section skipped: {exc}")
-        var_md = []
+        var_md = [f"_The mutation scan section could not be built: {exc}. "
+                  "Treat its absence as a failure, not as a negative result._", ""]
 
     # ---------- the double dissociation, which is what actually settles the question
     # Two independent experiments break the link in opposite directions, and between them they

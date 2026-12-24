@@ -310,9 +310,13 @@ silencer of horizontally acquired AT-rich DNA; K2 and K3 are that kind of locus.
 support were assembled and three failed their own controls. The 46 gained genes rise in the mvaT
 deletion (+0.186 against all genes) but NOT against an expression-matched null (p = 0.053) —
 the set was selected for being off in six lineages, i.e. for low expression. The 46 genes are
-also 23 runs of adjacent same-strand genes, not 46 independent points; **that collapse alone
-does NOT kill H2** (p = 0.016), so it is the expression matching that retires it. Under both
-controls H2 lands at 0.05-0.16 while H1 (0.0001-0.0002) and H3 (0.002-0.003) survive.
+also 23 runs of adjacent same-strand genes (20 allowing a one-gene gap), not 46 independent
+points; **that collapse alone does NOT kill H2** (p = 0.016). Nor does the expression matching
+resolve it: under both controls H1 (<1e-4) and H3 (0.0003-0.0006) survive at either threshold
+but **H2 straddles 0.05** — 0.119 on adjacent runs, 0.0215 allowing a gap, and nothing in the
+biology picks between the two groupings. I have been wrong on this row twice in opposite
+directions; the second time because the null drew single genes while the target was a median
+over blocks, making the test too conservative.
 mvaT's own transcript is ~2.6x up in A6, which looks like lost autorepression until you notice
 it is only the 92nd percentile of shifts in that lineage, with 786 genes moving further. What
 survives: the gained genes are genuinely AT-rich (median GC 59.9 % vs 62.6 %, p = 0.0030 against

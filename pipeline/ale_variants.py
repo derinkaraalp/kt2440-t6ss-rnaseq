@@ -20,8 +20,12 @@ carries, and it is the only way to test whether A6's mutS allele has made it a m
 A position is reported for a focal lineage when
 
   - every focal library agrees on one non-reference allele at >= MIN_ALT_FRAC of its reads, and
-  - every other library is reference at >= MIN_REF_FRAC AND carries that allele at
-    <= MAX_CTRL_ALT, and
+  - every other library is reference at >= MIN_REF_FRAC (counting a read that opens an
+    indel as non-reference). MAX_CTRL_ALT below is a belt-and-braces check on the same
+    quantity, not an independent third criterion: because the base buckets partition the
+    reads, >= 95 % reference already forces every single non-reference category under
+    5 %, so it has never rejected a position the reference test accepted. It is kept
+    because it would fire if the bucketing ever stopped partitioning, and
   - all six libraries are covered at >= MIN_DEPTH.
 
 Each lineage has two libraries, which are two sequencing runs of ONE isolate. Agreement between
@@ -91,7 +95,7 @@ MIN_ALT_FRAC = 0.90     # clonal: a fixed mutation is ~all the reads
 MIN_REF_FRAC = 0.95     # and the controls should be ~all reference
 CHROM = "NC_002947.4"
 GENOME = 6_181_873
-MAX_CTRL_ALT = 0.05     # ...AND must not themselves carry the allele; see below
+MAX_CTRL_ALT = 0.05     # ...and a redundant guard on the same reads; see the docstring
 MAPQ = 10               # drops the hcp2/hcp3-style multi-mappers CLAUDE.md warns about
 BASEQ = 20
 
@@ -233,7 +237,9 @@ def main() -> None:
     print(f"[T12] {' '.join(cmd[:6])} ... ({len(order)} BAMs)")
     hits, scanned = [], 0
     foot, reg = Counter(), Counter({k: 0 for k in REGIONS})
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    # stderr is kept rather than discarded: a scan that died half way through used to look
+    # exactly like a scan that found fewer differences.
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True, bufsize=1 << 20) as p:
         for ln in p.stdout:
             f = ln.rstrip("\n").split("\t")
@@ -279,6 +285,12 @@ def main() -> None:
                                  **{f"{lab}_depth": d for lab, d in zip(labels, depths)},
                                  **{f"{lab}_alt": c.get(alt, 0)
                                     for lab, c in zip(labels, cols)}))
+        err = p.stderr.read()
+    if p.returncode:
+        raise RuntimeError(f"samtools mpileup exited {p.returncode}: {err.strip()[:400]}")
+    if err.strip():
+        print(f"[T12] samtools mpileup wrote to stderr: {err.strip()[:400]}")
+
     print(f"[T12] positions with usable depth in all {len(order)} libraries: scanned {scanned:,}")
     fp = {"positions_scanned": scanned, "chromosome_bp": GENOME, "min_depth": MIN_DEPTH,
           "mapq": MAPQ, "baseq": BASEQ, "bin_size": BIN,
