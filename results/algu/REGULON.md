@@ -220,6 +220,8 @@ So 'two routes' is withdrawn as well. One isolate, sequenced twice, cannot carry
 
 `pipeline/ale_variants.py` re-aligned the three galETKM lineages and looked for positions where both A6 libraries carry one non-reference allele at >= 90 % of their reads while all four sister libraries are reference. Each lineage is made focal in turn, because 'A6 carries N differences' means nothing without knowing what a lineage normally carries.
 
+**It saw 4,014,392 positions - 65 % of the chromosome.** The rest had under ten reads in at least one of the six libraries, so a third of the genome is simply not in this experiment. Each lineage's two libraries are two sequencing runs of ONE isolate, so agreement between them rules out a sequencing error, not a mixed culture.
+
 | focal lineage   |   fixed differences |   transitions |   transversions |   non-synonymous |
 |:----------------|--------------------:|--------------:|----------------:|-----------------:|
 | A5              |                   6 |             2 |               2 |                4 |

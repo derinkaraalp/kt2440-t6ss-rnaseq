@@ -367,6 +367,7 @@ def coexpression_scan(M: pd.DataFrame, B: pd.DataFrame, ann: dict) -> tuple:
 
 
 MVAT = "PP_1366"          # = turA in the HNS study; the GFF calls it mvaT
+SCANNED = 4_014_392       # positions with >= 10 reads in all six ALE libraries (logs/t12_variants.log)
 
 
 def matched_null(target_vals, target_cov, pool_vals, pool_cov, n=10000, seed=7,
@@ -411,7 +412,12 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
           "positions where both A6 libraries carry one non-reference allele at >= 90 % of "
           "their reads while all four sister libraries are reference. Each lineage is made "
           "focal in turn, because 'A6 carries N differences' means nothing without knowing "
-          "what a lineage normally carries.", ""]
+          "what a lineage normally carries.", "",
+          f"**It saw {SCANNED:,} positions - {100 * SCANNED / 6_181_873:.0f} % of the "
+          "chromosome.** The rest had under ten reads in at least one of the six libraries, so "
+          "a third of the genome is simply not in this experiment. Each lineage's two "
+          "libraries are two sequencing runs of ONE isolate, so agreement between them rules "
+          "out a sequencing error, not a mixed culture.", ""]
     cnt = v.groupby("focal").size().to_dict()
     ti = {"AG", "GA", "CT", "TC"}
     rows = []

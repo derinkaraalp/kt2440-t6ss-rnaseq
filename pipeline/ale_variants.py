@@ -9,16 +9,23 @@ substitution or small indel inside an EXPRESSED gene is in the reads already. Th
 narrow opening, not a refutation of TASKS.md, and this script tries only that.
 
 The isolates are clonal and haploid, so a fixed mutation sits at ~100 % of the reads over it,
-not at 50 %. The comparison is A6 against its two sister lineages A5 and A8: same ancestor,
-same galETKM engineering, same selection regime (results/ALE/samples.tsv), so a difference
-between them is one the evolution produced.
+not at 50 %. The three galETKM lineages A5, A6 and A8 share an ancestor, the same engineering
+and the same selection regime (results/ALE/samples.tsv), so a difference between them is one
+the evolution produced.
 
-A position is reported when
+EACH LINEAGE IS MADE FOCAL IN TURN, in one pileup pass. That is not symmetry for its own sake:
+"A6 carries N fixed differences" is uninterpretable without knowing what a lineage normally
+carries, and it is the only way to test whether A6's mutS allele has made it a mutator.
 
-  - every A6 library agrees on one non-reference allele at >= MIN_ALT_FRAC of its reads, and
-  - every control library is reference at >= MIN_REF_FRAC AND carries that allele at
+A position is reported for a focal lineage when
+
+  - every focal library agrees on one non-reference allele at >= MIN_ALT_FRAC of its reads, and
+  - every other library is reference at >= MIN_REF_FRAC AND carries that allele at
     <= MAX_CTRL_ALT, and
-  - both sides are covered at >= MIN_DEPTH.
+  - all six libraries are covered at >= MIN_DEPTH.
+
+Each lineage has two libraries, which are two sequencing runs of ONE isolate. Agreement between
+them is not biological replication: it rules out a sequencing error, not a mixed culture.
 
 WHAT THIS CANNOT SEE, which is most of what could be responsible:
 
