@@ -509,16 +509,17 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
              for _ in range(NPERM))
     pv3 = n3 / NPERM
     md += ["### The scan works, and the evidence is not the T6SS", "",
-           f"Of the {len(v)} differences across all three lineages, **{len(w)} fall in one "
-           "20 kb band** (1,150,000-1,170,000) and **all three lineages are in it**. The five "
-           "themselves span 5.5 kb, from PP_1015 to the PP_1019/PP_1020 gap, inside the "
-           "contiguous plus-strand block PP_1013-PP_1020: an ABC transporter (substrate-"
-           "binding protein, two permeases, two ATP-binding proteins), a carbohydrate porin, "
-           "an AGE-family epimerase/isomerase and a hexose-6-phosphate mutarotase. Its "
-           "divergent neighbour PP_1021, on the minus strand, is **HexR**, and the band's "
-           "other residents are *edd*, *gltR*, *zwf* and *pgl* - this is the sugar uptake and "
-           "central carbon catabolism neighbourhood, which is where lineages selected on "
-           "sugars would be expected to adapt:",
+           f"Of the {len(v)} differences across all three lineages, **{len(w)} fall within "
+           "5.5 kb of each other** and **all three lineages are in them**. They sit in "
+           "PP_1015, PP_1017, PP_1019 and the PP_1019/PP_1020 gap - all inside "
+           "**PP_1015-PP_1019** (1,157,868-1,163,576, all plus strand, gaps of 133, -8, 3 and "
+           "40 bp), a carbohydrate ABC transporter and porin. The band they were counted in "
+           "is wider, 1,150,000-1,170,000, and holds *edd*, *gltR*, *zwf*, *pgl* and - "
+           "convergent with PP_1020 on the minus strand - the regulator **HexR**: the sugar "
+           "uptake and central carbon catabolism neighbourhood, which is where lineages "
+           "selected on sugars would be expected to adapt. The 20 kb band, not the 5.5 kb the "
+           "variants occupy, is what the test below prices, so the p-value is the "
+           "conservative one:",
            "", w[["focal", "pos", "gene", "effect", "product"]].to_markdown(index=False), "",
            f"Spread uniformly over the 6.18 Mb chromosome, {exp:.2f} variants would be "
            f"expected there. A Poisson tail on that number gives "
@@ -543,17 +544,28 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
     n6 = int((v["focal"] == "A6").sum())
     sis = [int((v["focal"] == x).sum()) for x in ("A5", "A8")]
     lam = float(np.mean(sis))
-    md += ["### Is A6 a mutator? Suggestive, and not more", "",
+    md += ["### Is A6 a mutator? Not on this evidence", "",
            f"A6 carries {n6} fixed differences against {sis[0]} and {sis[1]} in its sisters, "
            "and one of A6's is a missense in **mutS**, the mismatch-repair protein - which "
-           "would be a tidy explanation for carrying more. "
-           f"Poisson P(X >= {n6} | lambda = {lam:.1f}) = "
-           f"{_st.poisson.sf(n6 - 1, lam):.3f} - suggestive, and no more than that: the test "
-           "was chosen after seeing the number, it rests on counts of "
-           f"{n6}, {sis[0]} and {sis[1]}, and lambda is estimated from two sisters. A5 "
-           "carries a nonsense codon of its own, so a handful of fixed changes is what these "
-           "lineages do. Read it as a lead to check if anyone ever sequences these isolates, "
-           "not as an established mutator phenotype.", "",
+           "would be a tidy explanation for carrying more. It does not reach significance "
+           "on a test that is specified correctly.", "",
+           f"I first wrote Poisson P(X >= {n6} | lambda = {lam:.1f}) = "
+           f"{_st.poisson.sf(n6 - 1, lam):.3f}. That treats lambda, estimated from two "
+           "sisters, as a known constant, which throws away all the uncertainty in the null "
+           "and makes the p-value anti-conservative. It has a tell: correcting the "
+           "double-counted deletion made the data cleaner and the p-value *smaller* "
+           f"({_st.poisson.sf(n6 - 1, 5.0):.3f} to {_st.poisson.sf(n6 - 1, lam):.3f}), which "
+           "is not how a sound test behaves. Conditioning on the "
+           f"{n6 + sis[0] + sis[1]} differences the scan actually found and asking whether "
+           "A6's share beats a third - the exact test here - gives "
+           f"binomial({n6 + sis[0] + sis[1]}, 1/3), "
+           f"**P(X >= {n6}) = {_st.binom.sf(n6 - 1, n6 + sis[0] + sis[1], 1 / 3):.3f}**. "
+           "Not significant, and that is before charging for having picked the test after "
+           "seeing the number.", "",
+           "A5 carries a frameshift and a nonsense codon of its own, so a handful of fixed "
+           "changes is simply what these lineages do. If anyone ever sequences these isolates "
+           "the mutS allele is worth a look; nothing here establishes a mutator phenotype.",
+           "",
            "It matters for how much weight the next finding can carry. If a lineage normally "
            f"fixes about {lam:.1f} differences, then one of A6's {n6} landing in an "
            "interesting gene is not by itself surprising - which is the right prior to hold "
@@ -562,7 +574,7 @@ def variant_section(per: pd.DataFrame, others: list, gain_tags: list, ann: pd.Da
     mv = v[(v["focal"] == "A6") & (v["gene"] == MVAT)]
     if len(mv):
         eff = str(mv["effect"].iloc[0])
-        md += [f"### The one that matters, and the experiment that argues against it", "",
+        md += ["### The one that matters, and the experiment I first read backwards", "",
                f"**mvaT (PP_1366) carries a {eff} in A6 and in neither sister.** MvaT is an "
                "H-NS-family nucleoid protein - the GFF calls it "
                "'histone-like nucleoid-structuring protein MvaT' - and proteins of that family "

@@ -327,8 +327,11 @@ floor on what losing the family does. A6's family levels (1.06-2.56x) show no su
 which is what a still-transcribed missense able to join a complex would look like. Hypothesis,
 not result.
 
-**mutS V671G is a second lead and weak.** A6 carries 10 differences against 5 and 4; Poisson
-P(X>=10 | 4.5) = 0.017, a test chosen after seeing the number. Every lineage fixes a handful, so
+**mutS V671G is a second lead and it does not hold up.** A6 carries 10 differences against 5
+and 4. I first quoted Poisson P(X>=10 | lambda=4.5) = 0.017, which treats a lambda estimated
+from two sisters as known and is anti-conservative — its tell is that cleaning the data made
+the p-value smaller. The exact conditional test, binomial(19, 1/3), gives **P(X>=10) = 0.065**:
+not significant, before even charging for picking the test after seeing the number. Every lineage fixes a handful, so
 one of A6's ten landing in an interesting gene is not by itself surprising.
 
 Also in A6: gacA/uvrY M20K and PP_2907 G188R (the response regulator that is 8.9x up in A6

@@ -261,7 +261,7 @@ A6's differences, with the protein-level effect computed from the CDS:
 
 ### The scan works, and the evidence is not the T6SS
 
-Of the 19 differences across all three lineages, **5 fall in one 20 kb band** (1,150,000-1,170,000) and **all three lineages are in it**. The five themselves span 5.5 kb, from PP_1015 to the PP_1019/PP_1020 gap, inside the contiguous plus-strand block PP_1013-PP_1020: an ABC transporter (substrate-binding protein, two permeases, two ATP-binding proteins), a carbohydrate porin, an AGE-family epimerase/isomerase and a hexose-6-phosphate mutarotase. Its divergent neighbour PP_1021, on the minus strand, is **HexR**, and the band's other residents are *edd*, *gltR*, *zwf* and *pgl* - this is the sugar uptake and central carbon catabolism neighbourhood, which is where lineages selected on sugars would be expected to adapt:
+Of the 19 differences across all three lineages, **5 fall within 5.5 kb of each other** and **all three lineages are in them**. They sit in PP_1015, PP_1017, PP_1019 and the PP_1019/PP_1020 gap - all inside **PP_1015-PP_1019** (1,157,868-1,163,576, all plus strand, gaps of 133, -8, 3 and 40 bp), a carbohydrate ABC transporter and porin. The band they were counted in is wider, 1,150,000-1,170,000, and holds *edd*, *gltR*, *zwf*, *pgl* and - convergent with PP_1020 on the minus strand - the regulator **HexR**: the sugar uptake and central carbon catabolism neighbourhood, which is where lineages selected on sugars would be expected to adapt. The 20 kb band, not the 5.5 kb the variants occupy, is what the test below prices, so the p-value is the conservative one:
 
 | focal   |     pos | gene    | effect         | product                                   |
 |:--------|--------:|:--------|:---------------|:------------------------------------------|
@@ -273,13 +273,17 @@ Of the 19 differences across all three lineages, **5 fall in one 20 kb band** (1
 
 Spread uniformly over the 6.18 Mb chromosome, 0.06 variants would be expected there. A Poisson tail on that number gives p = 7e-09, and **that number is wrong**: the window was chosen after seeing where the variants fell, so it prices a single pre-specified window and this one was searched for. Permuting the positions and asking how often ANY 20 kb window collects five gives a fairer figure, **p = 5e-06** (1 of 200,000 permutations). The draws come from the scannable footprint, not the whole chromosome: a variant cannot be called where every position failed the depth filter, and this window is 99 % covered against 65 % genome-wide, so a uniform null would put mass where detection is impossible and flatter the clustering. Asking the biological question instead - how often all three lineages land in one window - gives **p = 0.007** (1499 of 200,000). The convergence is real at both, but far less extreme than the uncorrected tail suggests. These lineages were evolved on sugars - galETKM on galactose, xylD on xylose - so independent mutations in a sugar-uptake operon, one of them a nonsense codon, are what adaptive convergence looks like. That is the strongest evidence that this scan returns real mutations rather than mapping artefacts, and it arrived as a by-product rather than by design.
 
-### Is A6 a mutator? Suggestive, and not more
+### Is A6 a mutator? Not on this evidence
 
-A6 carries 10 fixed differences against 5 and 4 in its sisters, and one of A6's is a missense in **mutS**, the mismatch-repair protein - which would be a tidy explanation for carrying more. Poisson P(X >= 10 | lambda = 4.5) = 0.017 - suggestive, and no more than that: the test was chosen after seeing the number, it rests on counts of 10, 5 and 4, and lambda is estimated from two sisters. A5 carries a nonsense codon of its own, so a handful of fixed changes is what these lineages do. Read it as a lead to check if anyone ever sequences these isolates, not as an established mutator phenotype.
+A6 carries 10 fixed differences against 5 and 4 in its sisters, and one of A6's is a missense in **mutS**, the mismatch-repair protein - which would be a tidy explanation for carrying more. It does not reach significance on a test that is specified correctly.
+
+I first wrote Poisson P(X >= 10 | lambda = 4.5) = 0.017. That treats lambda, estimated from two sisters, as a known constant, which throws away all the uncertainty in the null and makes the p-value anti-conservative. It has a tell: correcting the double-counted deletion made the data cleaner and the p-value *smaller* (0.032 to 0.017), which is not how a sound test behaves. Conditioning on the 19 differences the scan actually found and asking whether A6's share beats a third - the exact test here - gives binomial(19, 1/3), **P(X >= 10) = 0.065**. Not significant, and that is before charging for having picked the test after seeing the number.
+
+A5 carries a frameshift and a nonsense codon of its own, so a handful of fixed changes is simply what these lineages do. If anyone ever sequences these isolates the mutS allele is worth a look; nothing here establishes a mutator phenotype.
 
 It matters for how much weight the next finding can carry. If a lineage normally fixes about 4.5 differences, then one of A6's 10 landing in an interesting gene is not by itself surprising - which is the right prior to hold while reading what follows.
 
-### The one that matters, and the experiment that argues against it
+### The one that matters, and the experiment I first read backwards
 
 **mvaT (PP_1366) carries a missense G99D in A6 and in neither sister.** MvaT is an H-NS-family nucleoid protein - the GFF calls it 'histone-like nucleoid-structuring protein MvaT' - and proteins of that family silence horizontally acquired, AT-rich DNA. K2 and K3 are exactly that kind of locus. The residue is 99 of 125; no domain assignment was retrieved (InterPro and the EBI Proteins API return nothing for this accession), so whether it falls in the DNA-binding region is NOT established here.
 
