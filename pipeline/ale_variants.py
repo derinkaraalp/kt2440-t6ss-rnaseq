@@ -46,6 +46,7 @@ more. A hit would be a lead to confirm by Sanger, not a finished answer.
 Usage: /opt/t6ss-venv/bin/python pipeline/ale_variants.py      (from the repository root)
 """
 import re
+import json
 import subprocess
 import sys
 from collections import Counter
@@ -70,10 +71,26 @@ LINEAGE = {"A5": ["SRX8894563", "SRX8894564"],
 # show as A6 carrying conspicuously more than its sisters.
 FOCAL = ["A6", "A5", "A8"]
 
+# What a null result here is worth depends entirely on WHERE the scan could look, and the
+# blind spots are not spread evenly: the filter needs >= 10 reads in all six libraries, and
+# K2/K3 are ~100x off in A5 and A8, so the loci this whole project is about are the ones most
+# likely to be missing. These are recorded exactly rather than left to a genome-wide average.
+REGIONS = {
+    "K3 cluster PP_2610-2627":        (2_982_000, 3_007_000),
+    "K3 unit B promoter gap":         (3_000_996, 3_001_321),
+    "tssB3 PP_2624":                  (3_000_492, 3_000_995),
+    "K2 cluster PP_4071-4085":        (4_597_000, 4_619_000),
+    "K2 unit B promoter gap":         (4_600_000, 4_600_274),
+    "mvaT PP_1366":                   (1_555_436, 1_555_813),
+    "convergence window":             (1_150_000, 1_170_000),
+}
+BIN = 10_000              # footprint resolution for the permutation null
+
 MIN_DEPTH = 10          # per library, on both sides
 MIN_ALT_FRAC = 0.90     # clonal: a fixed mutation is ~all the reads
 MIN_REF_FRAC = 0.95     # and the controls should be ~all reference
 CHROM = "NC_002947.4"
+GENOME = 6_181_873
 MAX_CTRL_ALT = 0.05     # ...AND must not themselves carry the allele; see below
 MAPQ = 10               # drops the hcp2/hcp3-style multi-mappers CLAUDE.md warns about
 BASEQ = 20
@@ -164,7 +181,18 @@ def consequence(pos: int, ref: str, alt: str, cds: list, fa) -> tuple:
     A silencer that keeps its sequence and a silencer with a charge change in its DNA-binding
     region are different findings, so the codon is computed rather than left to the reader."""
     if len(alt) != 1 or alt not in "ACGT":
-        return ("indel or complex - not translated", "", 0)
+        # An indel still has a reading-frame consequence, and in a cell-division gene that is
+        # the whole point - "not translated" threw away the most interpretable part of the call.
+        hit = [c for c in cds if c[0] <= pos <= c[1]]
+        if not hit:
+            return ("non-coding indel", "", 0)
+        if str(alt).startswith("indel"):
+            bases = str(alt)[6:]
+            sign = 1 if str(alt)[5] == "+" else -1
+            if len(bases) % 3:
+                return (f"FRAMESHIFT {sign * len(bases):+d} nt", str(alt), 0)
+            return (f"in-frame indel {sign * len(bases):+d} nt", str(alt), 0)
+        return ("complex - not translated", "", 0)
     hit = [c for c in cds if c[0] <= pos <= c[1]]
     if not hit:
         return ("non-coding", "", 0)
@@ -203,6 +231,7 @@ def main() -> None:
            "-d", "2000", "--no-output-ends", *[str(have[s]) for s in order]]
     print(f"[T12] {' '.join(cmd[:6])} ... ({len(order)} BAMs)")
     hits, scanned = [], 0
+    foot, reg = Counter(), Counter({k: 0 for k in REGIONS})
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                           text=True, bufsize=1 << 20) as p:
         for ln in p.stdout:
@@ -214,6 +243,10 @@ def main() -> None:
             if min(depths) < MIN_DEPTH:
                 continue
             scanned += 1          # positions USABLE in every library, not lines read
+            foot[pos // BIN] += 1
+            for nm, (lo, hi) in REGIONS.items():
+                if lo <= pos <= hi:
+                    reg[nm] += 1
             cols = [parse_bases(f[4 + 3 * i], ref) for i in range(len(order))]
             for focal in FOCAL:
                 ci, oi = idx[focal], [j for ln2, xs in idx.items() if ln2 != focal for j in xs]
@@ -240,7 +273,46 @@ def main() -> None:
                                  **{f"{lab}_alt": c.get(alt, 0)
                                     for lab, c in zip(labels, cols)}))
     print(f"[T12] positions with usable depth in all {len(order)} libraries: scanned {scanned:,}")
+    fp = {"positions_scanned": scanned, "chromosome_bp": GENOME, "min_depth": MIN_DEPTH,
+          "mapq": MAPQ, "baseq": BASEQ, "bin_size": BIN,
+          "note": ("Scannable footprint of pipeline/ale_variants.py. 'bins' gives the number "
+                   "of positions per BIN-bp window that had >= min_depth reads in ALL six "
+                   "libraries; it is the support a permutation null must draw from, because a "
+                   "variant cannot be called anywhere else. 'regions' records the same for "
+                   "the loci this project is about - they are the least covered, since K2/K3 "
+                   "are off in A5 and A8."),
+          "regions": {nm: {"bp": hi - lo + 1, "scannable": reg[nm],
+                           "fraction": round(reg[nm] / (hi - lo + 1), 4)}
+                      for nm, (lo, hi) in REGIONS.items()},
+          "bins": {str(k): int(x) for k, x in sorted(foot.items())}}
+    (OUT / "ale_scan_footprint.json").write_text(json.dumps(fp, indent=1) + "\n")
+    print(f"[T12] -> {OUT}/ale_scan_footprint.json")
+    for nm in REGIONS:
+        lo, hi = REGIONS[nm]
+        print(f"[T12]    {nm:32s} {reg[nm]:7,} / {hi - lo + 1:7,} bp "
+              f"= {100 * reg[nm] / (hi - lo + 1):5.1f} % scannable")
     print(f"[T12] fixed differences, A6 against A5+A8: {len(hits)}")
+
+    # ONE DELETION, TWO ROWS. mpileup writes a deletion twice: as "-1C" on the base BEFORE it
+    # (an indel opening) and as "*" on the deleted base itself. Both pass the thresholds
+    # independently, so a single 1 bp deletion was being counted as two fixed differences -
+    # which inflated A5's count from 5 to 6 and the three-lineage total from 19 to 20, and
+    # with it every count derived from them. Keep the indel-opening row, which names the
+    # allele, and drop the "*" row that reports the same event.
+    # A deletion of N bases opens at q and prints "*" at q+1 .. q+N, so the span is matched,
+    # not just the one base after the opening.
+    covered = set()
+    for h in hits:
+        if str(h["alt"]).startswith("indel-"):
+            for k in range(1, len(str(h["alt"])[6:]) + 1):
+                covered.add((h["focal"], h["pos"] + k))
+    dropped = [h for h in hits
+               if h["alt"] == "DEL" and (h["focal"], h["pos"]) in covered]
+    if dropped:
+        hits = [h for h in hits if h not in dropped]
+        for h in dropped:
+            print(f"[T12] collapsed {h['focal']} {h['pos']:,} '*' into the indel opening "
+                  f"at {h['pos'] - 1:,} (one deletion, two pileup representations)")
 
     g, cds, fa = genes(), cds_features(), pysam.FastaFile(str(REF))
     rows = []

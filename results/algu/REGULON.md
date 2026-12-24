@@ -6,7 +6,9 @@ A 7-minute salt shock fires K3 with no AlgU response at all, so AlgU is **not ne
 
 Until the T12 audit this headline said the opposite - "AlgU is sufficient for this state and not necessary for the early one" - directly contradicting the file's own conclusion further down, and the figure carried the same inverted title. Both are corrected; the error is recorded rather than quietly removed.
 
-**The DNA was then read, and it did not settle the question either.** `pipeline/ale_variants.py` recovered A6's fixed differences from the RNA-seq reads themselves. A6 carries ten, against six and four in its two sister lineages, and one of them is a missense in **mvaT** - an H-NS-family silencer of horizontally acquired AT-rich DNA, which is exactly what K2 and K3 are. It is the best lead this task has produced. It is also not established: this repository already contains a mvaT knockout, and deleting the gene outright does not switch K3 unit B on - though that knockout turns out to be a poor test, because KT2440 has five MvaT/MvaU-family silencers and deleting this one makes three of the others surge 3 to 6-fold. Of four strands of positive evidence assembled for it below, two fail their own controls; what survives is that A6's new genes are the AT-rich kind these proteins silence, which does not name mvaT among the five. The scan's own credibility is high for an unrelated reason - all three lineages independently mutated the same sugar-uptake operon, which is what adaptive convergence looks like.
+**The DNA was then read, and it moved the answer rather than settling it.** `pipeline/ale_variants.py` recovers each galETKM lineage's fixed differences from the RNA-seq reads. A6 carries ten against five and four in its sisters, and one is a missense in **mvaT** - a MvaT/MvaU-family xenogeneic silencer, the class of protein that keeps horizontally acquired AT-rich DNA switched off, which is what K2 and K3 are. This repository already contains a knockout of that gene, and **deleting it does raise tssB3**: +0.92 at padj 0.005 fitted over the full 2x2, +1.07 at padj 0.004 in the arm whose libraries clear this project's own antisense ceiling. I first drew the opposite conclusion from the one arm that is too underpowered to see it and in which antisense alone accounts for the whole signal; that paragraph is rewritten below and the mistake left in view.
+
+So the allele is a real lead at the wrong magnitude - about two-fold on K3 unit B where A6 shows twenty-seven - and it is not the only thing moving K3 in that experiment. Two hard limits stay: KT2440 has five of these silencers and deleting one makes three others surge, so no single knockout measures what losing the family does; and the scan could not look at the K2/K3 promoters at all - zero of the 326 bp unit-B gap - which is exactly where a cis lesion would sit.
 
 **This was not pre-registered.** The hypothesis was read off the discovery data below. Discovery and test are separated as far as the data allow, but nothing here has the standing of T13's or T14's pre-registered rules.
 
@@ -218,15 +220,29 @@ So 'two routes' is withdrawn as well. One isolate, sequenced twice, cannot carry
 
 ## The mutation scan, and what this repository already knew about mvaT
 
-`pipeline/ale_variants.py` re-aligned the three galETKM lineages and looked for positions where both A6 libraries carry one non-reference allele at >= 90 % of their reads while all four sister libraries are reference. Each lineage is made focal in turn, because 'A6 carries N differences' means nothing without knowing what a lineage normally carries.
+`pipeline/ale_variants.py` piles up the six galETKM libraries already in data/bam/ALE/ - it aligns nothing itself - and looks for positions where both libraries of one lineage carry the same non-reference allele at >= 90 % of their reads while every library of the other two is >= 95 % reference AND carries that allele in <= 5 % of its reads. Each lineage is made focal in turn, because 'A6 carries N differences' means nothing without knowing what a lineage normally carries.
 
-**It saw 4,014,392 positions - 65 % of the chromosome.** The rest had under ten reads in at least one of the six libraries, so a third of the genome is simply not in this experiment. Each lineage's two libraries are two sequencing runs of ONE isolate, so agreement between them rules out a sequencing error, not a mixed culture.
+**It saw 4,014,392 positions - 65 % of the chromosome.** Each lineage's two libraries are two sequencing runs of ONE isolate, so agreement between them rules out a sequencing error, not a mixed culture.
 
-| focal lineage   |   fixed differences |   transitions |   transversions |   non-synonymous |
-|:----------------|--------------------:|--------------:|----------------:|-----------------:|
-| A5              |                   6 |             2 |               2 |                4 |
-| A6              |                  10 |             6 |               4 |                6 |
-| A8              |                   4 |             2 |               2 |                3 |
+**And the missing third is not spread evenly - it sits on exactly the loci this task is about.** The filter needs ten reads in all six libraries, and K2/K3 are about a hundredfold off in A5 and A8, so the genes whose switch we are trying to explain are the ones least visible to the scan (`results/algu/ale_scan_footprint.json`):
+
+| region                  |     bp |   scannable bp |   % scannable |
+|:------------------------|-------:|---------------:|--------------:|
+| K3 cluster PP_2610-2627 | 25,001 |          3,310 |          13.2 |
+| K3 unit B promoter gap  |    326 |              0 |           0   |
+| tssB3 PP_2624           |    504 |              0 |           0   |
+| K2 cluster PP_4071-4085 | 22,001 |          5,135 |          23.3 |
+| K2 unit B promoter gap  |    275 |              0 |           0   |
+| mvaT PP_1366            |    378 |            378 |         100   |
+| convergence window      | 20,001 |         19,871 |          99.4 |
+
+Read the K3 unit-B promoter gap row before taking anything below as a null result. **A cis lesion in the promoter T13 located - the single most likely explanation for a promoter switching on - could not have been detected by this scan at all.** Nor could one inside tssB3. The convergence window, by contrast, is 99 % scannable, which is why the permutation null below draws from the footprint rather than from the chromosome.
+
+| focal lineage   |   fixed differences |   transitions |   transversions |   indels |   protein-changing |
+|:----------------|--------------------:|--------------:|----------------:|---------:|-------------------:|
+| A5              |                   5 |             2 |               2 |        1 |                  5 |
+| A6              |                  10 |             6 |               4 |        0 |                  6 |
+| A8              |                   4 |             2 |               2 |        0 |                  3 |
 
 A6's differences, with the protein-level effect computed from the CDS:
 
@@ -245,7 +261,7 @@ A6's differences, with the protein-level effect computed from the CDS:
 
 ### The scan works, and the evidence is not the T6SS
 
-Of the 20 differences across all three lineages, **5 fall in one 20 kb window**, PP_1013-PP_1021 - a single plus-strand operon encoding a carbohydrate ABC transporter and a porin - and **all three lineages are in it**:
+Of the 19 differences across all three lineages, **5 fall in one 20 kb band** (1,150,000-1,170,000) and **all three lineages are in it**. The five themselves span 5.5 kb, from PP_1015 to the PP_1019/PP_1020 gap, inside the contiguous plus-strand block PP_1013-PP_1020: an ABC transporter (substrate-binding protein, two permeases, two ATP-binding proteins), a carbohydrate porin, an AGE-family epimerase/isomerase and a hexose-6-phosphate mutarotase. Its divergent neighbour PP_1021, on the minus strand, is **HexR**, and the band's other residents are *edd*, *gltR*, *zwf* and *pgl* - this is the sugar uptake and central carbon catabolism neighbourhood, which is where lineages selected on sugars would be expected to adapt:
 
 | focal   |     pos | gene    | effect         | product                                   |
 |:--------|--------:|:--------|:---------------|:------------------------------------------|
@@ -255,13 +271,13 @@ Of the 20 differences across all three lineages, **5 fall in one 20 kb window**,
 | A8      | 1160585 | PP_1017 | missense L133F | carbohydrate ABC transporter permease     |
 | A8      | 1163641 |         | non-coding     | (intergenic)                              |
 
-Spread uniformly over the 6.18 Mb chromosome, 0.06 variants would be expected there. A Poisson tail on that number gives p = 9e-09, and **that number is wrong**: the window was chosen after seeing where the variants fell, so it prices a single pre-specified window and this one was searched for. Permuting the 20 positions uniformly over the chromosome and asking how often ANY 20 kb window collects five gives the honest figure, **p = 1e-05** (2 of 200,000 permutations). Asking the biological question instead - how often all three lineages land in one window - gives **p = 0.007** (1459 of 200,000). The convergence is real at both, but a thousand times less extreme than the uncorrected tail suggests. These lineages were evolved on sugars - galETKM on galactose, xylD on xylose - so independent mutations in a sugar-uptake operon, one of them a nonsense codon, are what adaptive convergence looks like. That is the strongest evidence that this scan returns real mutations rather than mapping artefacts, and it arrived as a by-product rather than by design.
+Spread uniformly over the 6.18 Mb chromosome, 0.06 variants would be expected there. A Poisson tail on that number gives p = 7e-09, and **that number is wrong**: the window was chosen after seeing where the variants fell, so it prices a single pre-specified window and this one was searched for. Permuting the positions and asking how often ANY 20 kb window collects five gives a fairer figure, **p = 5e-06** (1 of 200,000 permutations). The draws come from the scannable footprint, not the whole chromosome: a variant cannot be called where every position failed the depth filter, and this window is 99 % covered against 65 % genome-wide, so a uniform null would put mass where detection is impossible and flatter the clustering. Asking the biological question instead - how often all three lineages land in one window - gives **p = 0.007** (1499 of 200,000). The convergence is real at both, but far less extreme than the uncorrected tail suggests. These lineages were evolved on sugars - galETKM on galactose, xylD on xylose - so independent mutations in a sugar-uptake operon, one of them a nonsense codon, are what adaptive convergence looks like. That is the strongest evidence that this scan returns real mutations rather than mapping artefacts, and it arrived as a by-product rather than by design.
 
-### Is A6 a mutator? Probably not enough to matter
+### Is A6 a mutator? Suggestive, and not more
 
-A6 carries 10 fixed differences against 6 and 4 in its sisters, and one of A6's is a missense in **mutS**, the mismatch-repair protein - which would be a tidy explanation for carrying more. The arithmetic does not support much: Poisson P(X >= 10 | lambda = 5) = 0.032, and that is a test chosen after seeing the number. Two-fold on counts this small is weak, and A5 carries a nonsense mutation of its own. Every lineage here has picked up a handful of changes; A6 is not a different kind of thing.
+A6 carries 10 fixed differences against 5 and 4 in its sisters, and one of A6's is a missense in **mutS**, the mismatch-repair protein - which would be a tidy explanation for carrying more. Poisson P(X >= 10 | lambda = 4.5) = 0.017 - suggestive, and no more than that: the test was chosen after seeing the number, it rests on counts of 10, 5 and 4, and lambda is estimated from two sisters. A5 carries a nonsense codon of its own, so a handful of fixed changes is what these lineages do. Read it as a lead to check if anyone ever sequences these isolates, not as an established mutator phenotype.
 
-This matters for how much weight the next finding can carry. If a lineage normally fixes about five differences, then one of A6's ten landing in an interesting gene is not by itself surprising.
+It matters for how much weight the next finding can carry. If a lineage normally fixes about 4.5 differences, then one of A6's 10 landing in an interesting gene is not by itself surprising - which is the right prior to hold while reading what follows.
 
 ### The one that matters, and the experiment that argues against it
 
@@ -269,9 +285,24 @@ This matters for how much weight the next finding can carry. If a lineage normal
 
 Three things in this repository bear on it, and they do not agree.
 
-**1. Against - but much less than it looks, and I had this wrong.** The HNS study's `turA` IS this gene: results/controls/NOTES.md records turA as PP_1366, mvaT, and the counts confirm it - 468 to 631 CPM in the four wild-type libraries against 0.22 to 9.01 in the four deletion libraries. So this project already contains a mvaT knockout. In H2, the clean deletion with no plasmid in either arm, K3 unit B moves -0.046 in median over 15 genes with 0 significant, and tssB3 itself is +0.656 at padj 0.65. **Deleting mvaT outright does not switch on K3 unit B.**
+**1. For, in fact - and I had this backwards.** The HNS study's `turA` IS this gene: results/controls/NOTES.md records turA as PP_1366, mvaT, and the counts confirm it - 468 to 631 CPM in the four wild-type libraries against 0.22 to 9.01 in the four deletion libraries. So this project already contains a mvaT knockout, and it has four arms, not two.
 
-I first wrote that this settled the matter against the A6 allele. It does not, for a reason that is in this repository's own data and that I had not looked for: **KT2440 carries five MvaT/MvaU-family nucleoid proteins, not one** (PP_0017, PP_1366/mvaT, PP_2947, PP_3693, PP_3765, by the CDS product string in the annotation), and when turA is deleted the others surge:
+I drew a negative from H2 and called it decisive. That was wrong twice over. H1 is equally a single-variable turA contrast - the plasmid is present in BOTH its arms, so it cancels exactly as its absence does in H2 - and in H1 the deletion raises K3 unit B:
+
+| contrast                             |   unit B median log2FC | significant   | tssB3          |   tssB3 padj |
+|:-------------------------------------|-----------------------:|:--------------|:---------------|-------------:|
+| H1  turA deleted, pCAR1 in both arms |                  0.786 | 9/15          | +1.07 +/- 0.33 |       0.0042 |
+| H2  turA deleted, no plasmid         |                 -0.046 | 0/15          | +0.66 +/- 0.54 |       0.6522 |
+| turA main effect, all 8 libraries    |                  0.457 | 3/15          | +0.92 +/- 0.26 |       0.0047 |
+
+**Deleting mvaT raises tssB3, significantly, in both of the analyses that can see it.** H2's silence is not a result:
+
+- H2's unit-B genes sit at baseMean 29 against 105 in H1, with median lfcSE 0.52 against 0.28. Its tssB3 estimate is +0.66 +/- 0.54, a 95 % interval of 0.75x to 3.29x. It cannot exclude a three-fold rise, so 0 of 15 is this contrast's detection limit, not an absence.
+- Worse, the HNS study is unstranded, and by this repository's own K3 unit B antisense ceiling (0.1607, results/controls/ceiling/) **both H2 arms sit below it** - turA_noplasmid at [0.73, 0.89] and WT_noplasmid at [0.75, 0.8] times the ceiling. Antisense alone accounts for everything H2 measures on this unit. H1's arms clear it: WT_pCAR1 at [1.1, 1.3] and turA_pCAR1 at [2.1, 2.11]. The contrast I used for a negative is the one in which the signal is not measurable; the contrast I ignored is the one where it is - and there the deletion roughly doubles it.
+
+Two things still stand against reading this as the answer. The effect is a fraction of A6's: about 2x on unit B levels against A6's 27x. And the plasmid's own main effect on this unit is larger than turA's (+1.07 against +0.46), so mvaT is not the only thing in that experiment moving K3. But the knockout no longer argues against the A6 allele. It argues for it, weakly, and at the wrong magnitude.
+
+And KT2440 carries five MvaT/MvaU-family nucleoid proteins, not one (PP_0017, PP_1366/mvaT, PP_2947, PP_3693, PP_3765, by CDS product in the annotation). When turA is deleted the others surge:
 
 | contrast   | gene                |   baseMean |   log2FC |   padj |
 |:-----------|:--------------------|-----------:|---------:|-------:|
@@ -286,24 +317,16 @@ I first wrote that this settled the matter against the A6 allele. It does not, f
 | H1         | PP_3693             |       1518 |     0.8  | 2e-06  |
 | H1         | PP_3765             |        734 |     1.06 | 1e-09  |
 
-Three paralogues rise 3.3 to 5.9-fold in the clean deletion, at padj 3e-13, 2e-15 and 1e-05, all of them well expressed, and all three rise again in H1. So H2 does not test 'K3 without MvaT-family silencing'. It tests 'K3 when one of five silencers is removed and three of the rest surge', and K3 staying shut is what you would expect either way.
+Three paralogues rise 3.3 to 5.9-fold in H2, at padj 3e-13, 2e-15 and 1e-05, and all three rise again in H1. So even H1 measures 'one silencer gone, three others surging', which is a floor on what losing MvaT-family silencing does, not a measure of it. A6's own family levels - PP_0017 1.95x, PP_1366 2.56x, PP_2947 1.89x, PP_3693 1.66x, PP_3765 1.06x - show nothing like that compensation, which is what a missense that is still transcribed, and still able to join a complex, would look like. That last step is a hypothesis, not a result.
 
-A missense is not a deletion. mvaT is still transcribed in A6 - more than in its sisters - so the altered protein is made. These proteins work as oligomers, so an altered subunit can in principle poison a complex, which an absent one cannot, and it would not trigger the compensation that losing the gene does. A6's own family levels fit that: PP_0017 1.95x, PP_1366 2.56x, PP_2947 1.89x, PP_3693 1.66x, PP_3765 1.06x against its sisters - mild, and nothing like the knockout's 3 to 6-fold surge. **This is a hypothesis built on a hypothesis and it is not a result.** What it does establish is that the knockout cannot be used to dismiss the A6 allele, which is what this file said an hour before this paragraph was written.
-
-**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes do move up when mvaT is deleted, and move up more when the plasmid is present and mvaT is intact:
-
-| contrast                             |   n |   A6-gained median log2FC |   all other genes |   p (one-sided) |
-|:-------------------------------------|----:|--------------------------:|------------------:|----------------:|
-| H2  mvaT deleted, no plasmid         |  46 |                     0.186 |            -0.005 |         0.0039  |
-| H1  mvaT deleted, pCAR1 in both arms |  46 |                     0.703 |             0.01  |         5.9e-15 |
-| H3  pCAR1 alone, mvaT intact         |  46 |                     0.66  |            -0.016 |         1.6e-11 |
-
-But the set was selected for being OFF in six lineages, which is a selection on low expression, and the comparison above is against all other genes - most of which are expressed far higher (median baseMean 65 against 282). Replacing each gained gene with a non-gained gene of similar coverage, 10,000 times, prices that bias:
+**2. Not evidence, once the selection bias is removed.** A6's 46 gained genes do move up when mvaT is deleted - median log2FC +0.186 against -0.005 for every other gene, Mann-Whitney p = 0.004. That comparison is the wrong one. The set was selected for being OFF in six lineages, which is a selection on low expression, and it is being compared with genes expressed far higher (median baseMean 65 against 282). Replacing each gained gene with a non-gained gene of similar coverage, 10,000 times, prices that bias:
 
 | contrast                     |   observed median |   expression-matched null |   p (matched) | survives   |
 |:-----------------------------|------------------:|--------------------------:|--------------:|:-----------|
 | H2  mvaT deleted, no plasmid |             0.186 |                      0.02 |        0.0528 | no         |
 | H3  pCAR1 alone, mvaT intact |             0.66  |                      0.28 |        0.0002 | yes        |
+
+The 46 genes are also only 23 contiguous blocks, and operon members share a transcript, so the effective n is smaller than the test assumes - which cuts against the surviving row as much as the failing one.
 
 **The mvaT deletion effect does not survive.** The plasmid effect does, comfortably - and the plasmid is not mvaT. T10 reached the same place from the other direction and its wording stands: fitted as the 2x2 it is, the plasmid dominates.
 

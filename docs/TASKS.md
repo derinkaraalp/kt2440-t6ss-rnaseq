@@ -273,19 +273,27 @@ changed in substance:
 
 ### T12 — why does the A6 lineage switch K2 and K3 on? (2026-12-23)
 
-**Not answered, but narrowed, and one earlier claim in this file was wrong.** This entry said
-"no structural evidence is reachable from these BAMs" and "a variant is therefore a wet-lab
-question (or a request to the authors)". That was my own conclusion and it was mistaken: the
-RNA-seq reads cover the mutations themselves. `pipeline/ale_variants.py` pileups the six
+**Not answered, but narrowed, and one half of an earlier claim in this file was wrong.** This
+entry said "no structural evidence is reachable from these BAMs (bowtie2 ran end-to-end, so
+there are no soft clips)" and "a variant is therefore a wet-lab question (or a request to the
+authors)". The first half still stands and this scan does not overturn it: no rearrangement,
+insertion element, duplication or large deletion is visible here either. The second half was
+mistaken, and that was my own conclusion: the RNA-seq reads cover point mutations in expressed
+genes. `pipeline/ale_variants.py` pileups the six
 galETKM libraries and calls positions where one lineage is near-fixed for a non-reference
-allele and both others are reference. 4,014,392 positions had usable depth in all six.
+allele and both others are reference. 4,014,392 positions had usable depth in all six — 65 % of the chromosome, and **the missing
+third sits on the loci this task is about**: 13.2 % of K3 and 23.3 % of K2 were scannable, and
+ZERO bases of the K3 unit-B promoter gap (0/326), tssB3 (0/504) or the K2 gap (0/275). A cis
+lesion in the promoter T13 located could not have been seen by this scan at all. mvaT, by
+contrast, is 100 % scannable (`results/algu/ale_scan_footprint.json`).
 
-**The scan is credible, for a reason nobody designed.** 5 of the 20 differences across the
+**The scan is credible, for a reason nobody designed.** 5 of the 19 differences across the
 three lineages fall in one 20 kb window — PP_1013-PP_1021, a carbohydrate ABC transporter and
-porin operon — and all three lineages are in it, A5 with a nonsense codon. The window was found
+porin operon (PP_1013-PP_1020, with HexR divergent at PP_1021) — and all three lineages are
+in it, A5 with a nonsense codon. The window was found
 rather than predicted, so the Poisson tail on it (9e-09) is not a p-value; permuting the 20
-positions gives p = 1e-05 for "any 20 kb window collects five" and p = 0.007 for "all three
-lineages coincide". Lineages evolved on sugars converging on a sugar uptake operon is adaptive
+positions — drawn from the scannable footprint, not the chromosome — gives p = 5e-06 for "any
+20 kb window collects five" and p = 0.007 for "all three lineages coincide". Lineages evolved on sugars converging on a sugar uptake operon is adaptive
 evolution, not a mapping artefact.
 
 **The lead: mvaT (PP_1366) missense G99D in A6, in neither sister.** MvaT is an H-NS-family
@@ -300,19 +308,27 @@ an expression-matched null; expression and GC correlate at only +0.066 here). Th
 genes are the kind of DNA an H-NS-family protein silences - it does not name mvaT, and KT2440
 has others, turB included.
 
-**Against it — but the knockout is a poor test, and I first read it too strongly.** The HNS
-study's `turA` IS PP_1366 — `results/controls/NOTES.md` says so and the counts confirm it
-(468-631 CPM in WT, 0.22-9.01 in the deletion). In H2, the clean deletion, K3 unit B moves
--0.046 with 0 of 15 genes significant. But **KT2440 carries five MvaT/MvaU-family silencers**
-(PP_0017, PP_1366, PP_2947, PP_3693, PP_3765, by CDS product in the annotation), and deleting
-turA makes three of the others rise 3.3-5.9x (padj 3e-13, 2e-15, 1e-05), in both deletion
-contrasts. So H2 tests "one of five silencers removed, three of the rest surging", not "no
-MvaT-family silencing". A missense is not a deletion: mvaT is still transcribed in A6, these
-proteins act as oligomers, and A6's family levels (1.06-2.56x) show nothing like the knockout's
-compensation. That is a hypothesis on a hypothesis — but the knockout cannot dismiss the allele.
+**For it, once the right contrast is used — I first read this backwards.** The HNS study's
+`turA` IS PP_1366. I drew a negative from H2 (deletion, no plasmid) and called it decisive.
+H1 is equally a single-variable turA contrast (the plasmid is in BOTH arms, so it cancels), and
+there the deletion RAISES K3 unit B: +0.786 median, 9/15 significant, tssB3 +1.07 at padj 0.0042.
+The turA main effect over all eight libraries gives tssB3 +0.918 at padj 0.0047. H2's silence is
+not a result: its unit-B genes sit at baseMean 29 against 105, tssB3's 95 % CI is 0.75-3.29x
+(it cannot exclude a 3x rise), and — decisively — both H2 arms sit BELOW this repo's own K3
+unit B antisense ceiling (0.73-0.89x of 0.1607), so antisense alone accounts for everything it
+measures. H1's arms clear it (WT 1.10-1.30x, ΔturA 2.10-2.11x).
 
-**mutS V671G is a second lead and weak.** A6 carries 10 differences against 6 and 4; Poisson
-P(X>=10 | 5) = 0.032, a test chosen after seeing the number. Every lineage fixes a handful, so
+**But the magnitude is wrong and mvaT is not alone.** The deletion gives ~2x on K3 unit B
+against A6's 27x, the plasmid's own main effect on that unit is larger than turA's (+1.07 vs
++0.46), and **KT2440 carries five MvaT/MvaU-family silencers** (PP_0017, PP_1366, PP_2947,
+PP_3693, PP_3765). Deleting turA makes three of the others rise 3.3-5.9x (padj 3e-13, 2e-15,
+1e-05) in both deletion contrasts, so even H1 measures "one silencer gone, three surging" — a
+floor on what losing the family does. A6's family levels (1.06-2.56x) show no such compensation,
+which is what a still-transcribed missense able to join a complex would look like. Hypothesis,
+not result.
+
+**mutS V671G is a second lead and weak.** A6 carries 10 differences against 5 and 4; Poisson
+P(X>=10 | 4.5) = 0.017, a test chosen after seeing the number. Every lineage fixes a handful, so
 one of A6's ten landing in an interesting gene is not by itself surprising.
 
 Also in A6: gacA/uvrY M20K and PP_2907 G188R (the response regulator that is 8.9x up in A6
