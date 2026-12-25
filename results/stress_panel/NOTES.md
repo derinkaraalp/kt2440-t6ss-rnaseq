@@ -71,11 +71,60 @@ three positive arms in a way that matters more than the 3-of-3 headline.
 At 7 minutes unit B rises 28-fold while K1 and unit A do not move at all. By 60 minutes the
 whole T6SS locus is up - K1 6.6-fold, unit A 5.2-fold, and `unitA_moves` fires - so **S02
 cannot carry the promoter claim on its own**, whatever its tssB3 level. The claim rests on
-S01 and S11: two labs, two media, two different controls, both showing unit B moving alone.
+S01 and S11: two labs, two media, two different controls, both showing the locus moving
+while K1 and unit A do not. Note the wording: the measurement is **tssB3**, not unit B. The
+unit B body (PP_2610-22) rises only 1.90x in S01 - 1.10x once PP_2611 and PP_2612 are
+dropped - and 1.24x in S11.
 
 The polarity index says the same thing: 4.62 and 3.58 in the clean arms, where the signal
 concentrates at the promoter-proximal end, against 1.93 in the late arm where the whole operon
-is up and 0.70 in the control.
+is up and 0.70 in the control. The index is conservative rather than generous: its numerator is
+95 % tssB3 diluted by a flat tssC3, and the 1.90x rise in its denominator is almost entirely one
+gene, PP_2611 (1.32x without it, 1.10x without PP_2611 and PP_2612). Dropping PP_2611 raises
+S01's polarity from 4.62 to 6.52.
+
+### What the 7-minute signal actually is (added 2026-12-25)
+
+**At 7 minutes there is no tssB3 mRNA.** Strand-split, MAPQ >= 10 sense base-coverage over
+3,000,300-3,001,200, per library:
+
+| group | total | above 3,000,850 | in 3,000,950-3,001,110 (161 bp) | in tssB3's body (below 3,000,850) |
+|---|---|---|---|---|
+| control x3 | 76-442 | - | - | (too little to shape) |
+| **NaCl 7 min** x3 | 7,913-14,975 | **98-99 %** | **92-94 %** | **0-1 %** |
+| NaCl 60 min x3 | 14,113-26,166 | 49-57 % | 32-34 % | **42-50 %** |
+
+So what the panel scores as "tssB3 +4.865, rank 2 of 5,615" at 7 minutes is a discrete ~161 bp
+RNA lying in the intergenic gap and overlapping only the top ~145 bp of tssB3's annotated span.
+featureCounts credits it to tssB3 because the reads clip the gene's 5' end. By 60 minutes the
+gene body is genuinely covered - but that is the arm in which K1 is also up 6.6x, so it cannot
+carry the promoter claim either. This extends the read-geometry correction already recorded
+below (60-69 % of 7-minute reads have their midpoint outside the gene): the right statement is
+not that most reads clip the gene, it is that **essentially none of them are in it**.
+
+This does not overturn the osmotic-specificity verdict, which is about whether this signal is
+salt-specific, and it is. It changes what the signal is called. "The K3 unit B promoter fires
+under salt" should be read as "a short RNA appears in the K3 intergenic gap under salt"; whether
+that RNA is a primary transcript, the 5' end of a transcript that is degraded beyond ~161 bp, or
+a processing product, is not decidable here and is the subject of docs/T15_wetlab_request.md.
+
+### PP_2611, the only other gene that moves (added 2026-12-25)
+
+In S01, the only two unit B genes at padj < 0.05 are tssB3 (+4.865) and **PP_2611** (+3.899,
+padj 9e-10), 15.7 kb away, with everything between them flat - including tssC3 immediately
+downstream of tssB3 (-0.151). S11's two are tssB3 (+4.492) and tssC3 (+1.752); PP_2611 is flat
+there (+0.216, padj 0.783). The two clean arms do not have the same per-gene shape.
+
+PP_2611 (PP_RS13615, 2,984,510-2,985,403, DUF6708 domain protein, in the tki5 slot) is not one
+of the 59 genes in `config/t6ss_targets.tsv`. Its signal is sense, survives MAPQ >= 10
+(92 of 96 reads at MAPQ 42), and is **not gene-body transcription**: 82-89 % of its 7-minute
+sense reads fall in a ~220 bp window inside the 894 bp CDS, and that window carries reads in
+unstressed GSE322955 and ALE libraries too. Roughly 2.2 of its 3.9 log2 units are shared with
+the non-osmotic 7-minute arms against GSE85475's single shared time-0 control, which sits at
+the 2nd-5th percentile of its own transcriptome for this gene; a salt-specific component does
+survive removing that control (NaCl_7min vs IP_7min+H2O2_7min: +1.699, padj 0.011). Unlike the
+tssM3 antisense RNA, the peak has no reproducible ends. Treat it as an unexplained internal
+feature, not as evidence that the distal operon transcribes.
 
 ## The promoter itself
 

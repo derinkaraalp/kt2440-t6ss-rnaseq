@@ -12,11 +12,14 @@ several places; §10 lists what changed and why, so the bench can see which way 
 
 ## 1. The one-paragraph version
 
-Public RNA-seq shows one gene — **tssB3 (PP_2624)** — rising sharply and specifically under
-salt, from the promoter in the K3 intergenic gap. Everything weaker than that headline matters:
-even tssB3's immediate neighbour does not move; 60–69 % of the reads credited to tssB3 are
-actually the gap transcript overlapping its 5′ end; the libraries carry no UMIs, so PCR
-duplicates cannot be excluded; and 9 of the 15 unit B genes carry too few reads to test at all.
+Public RNA-seq shows a sharp, salt-specific signal at the K3 intergenic gap — reported by the
+counting software as "tssB3 (PP_2624) up 4.9 log2, rank 2 of 5,615". **It is not tssB3 mRNA.**
+At 7 minutes, 92–94 % of the stranded, MAPQ ≥ 10 sense coverage over this kilobase sits in a
+**161 bp window in the gap**, and **0–1 % lies in tssB3's body**. The gene is credited only
+because the reads clip its 5′ end. By 60 minutes the gene body is genuinely covered (42–50 %) —
+but that is the arm in which the functional cluster K1 is also up 6.6×, so it cannot carry a
+promoter claim either. The libraries carry no UMIs, so PCR duplicates cannot be excluded, and
+9 of the 15 unit B genes carry too few reads to test at all.
 **We are asking for one experiment that settles three things the public data cannot: whether
 this is a real transcript rather than amplification artefact, whether the gap position is a
 transcription start or a processing site, and whether anything downstream of tssB3 is ever
@@ -50,8 +53,16 @@ good to roughly fifty bases, not ten.
 
 ## 3. What is much weaker than it looks
 
-**It is tssB3, not the operon.** Per gene in the 7-minute arm
-(`results/stress_panel/de/de_S01.tsv`):
+**It is a 161 bp block, not the operon — and not tssB3 either.** Strand-split, MAPQ ≥ 10 sense
+base-coverage over 3,000,300–3,001,200, per library, straight from the BAMs:
+
+| group | total | above 3,000,850 | in the 161 bp window | **in tssB3's body** |
+|---|---|---|---|---|
+| control ×3 | 76–442 | — | — | (too little to shape) |
+| **NaCl 7 min** ×3 | 7,913–14,975 | **98–99 %** | **92–94 %** | **0–1 %** |
+| NaCl 60 min ×3 | 14,113–26,166 | 49–57 % | 32–34 % | **42–50 %** |
+
+Per gene in the 7-minute arm (`results/stress_panel/de/de_S01.tsv`), for what the counts say:
 
 | gene | log2FC | padj | baseMean | distance from the 5′ end |
 |---|---|---|---|---|
@@ -60,8 +71,10 @@ good to roughly fifty bases, not ten.
 | PP_2621 | +0.204 | — | 2.2 | 2.5 kb |
 | PP_2615 hcp3 | +0.545 | 0.44 | 15.7 | 9.0 kb |
 
-**The gene immediately downstream of tssB3 does not move at all**, and **9 of the 15 unit B
-genes have no padj** — too few reads to test. An earlier draft of this request described a
+**In this arm the gene immediately downstream of tssB3 does not move at all**, and **9 of the
+15 unit B genes have no padj** — too few reads to test. (In the other clean arm, S11, tssC3 does
+move: +1.752 at padj 0.0014, consistent across both replicates and flat in all ten other arms of
+that study. The two clean arms do not have the same per-gene shape.) An earlier draft of this request described a
 "promoter-proximal end up 13×" gradient; that figure was a two-gene bin average in which tssB3
 was diluted by a flat neighbour, and it is not a gradient.
 
@@ -75,6 +88,15 @@ a stricter midpoint-plus-deduplication rule the 7-minute level falls from 1.044 
 7-minute reads sit on unusually few distinct 5′ positions — the 0th–3rd percentile of
 count-matched peers — which is what a single sharp transcript looks like and equally what
 amplification of a few molecules looks like. Under deduplication alone the level is 0.655.
+
+**One other gene moves, and it is not the operon either.** In the 7-minute arm the only other
+unit B gene at padj < 0.05 is **PP_2611** (+3.899), 15.7 kb from the gap with everything between
+it flat. It is not operon transcription: 82–89 % of its reads fall in a ~220 bp window inside
+its own 894 bp CDS, that window carries reads in unstressed libraries from other studies, and
+about 2.2 of its 3.9 log2 units are shared with the non-osmotic arms against the same time-0
+control. A salt-specific component does survive (+1.699 against the imipenem and H₂O₂ arms,
+padj 0.011), and it is flat in the second laboratory. It is an unexplained internal feature,
+flagged here so the bench is not surprised by it, not a reason to do anything differently.
 
 **Three time points exist, not two, and the third already points somewhere.** GSE322955's
 0.35 M NaCl arm is a 30-minute shock in which **K1 is flat (0.90×) and the distal genes are
@@ -100,9 +122,15 @@ A coverage transition and a read-end cluster look identical for the two. A proce
 mean the gap signal is a fragment of something longer, which changes what "the unit B promoter"
 means — the repository already flags that the word "promoter" is shorthand here.
 
-**Q3. Does anything downstream of tssB3 ever get transcribed under salt?**
-Currently unanswerable: 9 of 15 genes are below the depth at which DESeq2 will return a
-statistic. This is a depth problem before it is a biology problem.
+**Q3. What is the relationship between the 161 bp gap RNA and tssB3 mRNA?**
+The public data has the two states but nothing between them: at 7 minutes a short gap RNA and
+no gene body; at 60 minutes a covered gene body, confounded by a locus-wide rise. Three readings
+fit — the short RNA is a precursor that is later extended; it is a stable product of a transcript
+that is degraded beyond ~161 nt; or it is a separate species and the 60-minute body coverage has
+another cause. A time course with intermediate points, read as coverage *shape* rather than as
+per-gene counts, separates them. Downstream transcription is part of the same question: 9 of 15
+genes are currently below the depth at which DESeq2 returns a statistic, which is a depth problem
+before it is a biology problem.
 
 An earlier draft framed the request around distinguishing an elongation wave from a short
 terminated transcript. That dichotomy is no longer the right one: at 40 nt/s a wave crosses
@@ -132,9 +160,10 @@ replicates; stranded; **18 libraries**.
   salt from culture ageing. GSE85475 had only a single shared time-0 control, which is exactly
   why its 60-minute arm cannot be read cleanly.
 
-**Depth is the binding constraint, not replicate number.** GSE85475 is **single-end at 11–16 M
-reads** (not, as an earlier draft said, 5–7 M read pairs), and at that depth 9 of 15 unit B
-genes were still untestable. To answer Q3, ask for **≥ 30 M reads per library**, and prefer
+**Depth is the binding constraint, not replicate number.** GSE85475 is **single-end**; its
+salt-relevant libraries run **9.95–16.44 M reads** and the study as a whole 6.40–21.65 M (not,
+as an earlier draft said, 5–7 M read pairs), and at that depth 9 of 15 unit B genes were still
+untestable. To answer Q3, ask for **≥ 30 M reads per library**, and prefer
 depth over the sixth time point if a trade is needed. A per-gene plot along unit B at 10 M
 reads would be Poisson noise.
 
@@ -154,6 +183,16 @@ pyrophosphatase was discontinued by its supplier around 2016–17. Use RppH or a
 5′-polyphosphatase in its place, or template-switching RACE, and check the enzyme is available
 before planning around it. Run it on the **7-minute and 20-minute** samples — both are in the
 Arm 1 grid.
+
+**Measure the transcript's length and 3′ end — this is the cheapest high-value addition.**
+Nothing in the public data bounds the RNA from below, and the coverage says it is short: 93 % of
+the 7-minute signal sits in 161 bp, so expect a band of roughly **110–180 nt**, possibly a smear
+if it is a degradation intermediate. A **Northern blot** with a probe over 3,000,900–3,001,100 is
+the single most informative assay available here: a discrete band says a stable short RNA, a
+ladder or smear says a decay product of something longer, and a long band says the short
+footprint is a coverage artefact of degradation during handling. **Term-seq** or **3′ RACE** on
+the same RNA would place the 3′ end precisely. Taken with the 5′ mapping, that is the whole
+molecule — and it answers Q3 more directly than any count-based comparison can.
 
 **A second target on the same RNA, if cheap to add.** T7 found a discrete ~185–225 nt antisense
 RNA inside tssM3 at 3,005,230–3,005,455, with reproducible ends (5′ at 3,005,438 and
@@ -198,8 +237,10 @@ GC) rather than relying on the nominal dose.
 
 ## 8. Practical points
 
-- **Stranded libraries are essential.** K3 unit B is antisense-dominated in most unstranded data
-  we have, and this project's conclusions have turned on that more than once. The public
+- **Stranded libraries are essential.** **11 of the 15 unit B genes carry more antisense than
+  sense in the unchallenged control** of the study this request is built on, so unstranded
+  counting over this locus largely measures the wrong strand. This project's conclusions have
+  turned on that more than once. The public
   datasets we trust are empirically reverse-stranded; we have not verified which kit they used,
   so choose a standard dUTP-based protocol rather than copying a kit name from us.
 - **rRNA depletion, not poly(A) selection.**
@@ -247,6 +288,24 @@ Recorded because the errors all ran the same way — they made the case look str
 - "Nitrogen starvation" is a nitrogen-*source* shift (M9 without NH₄Cl, plus eighteen amino
   acids), not starvation.
 - Sealing the toluene flask would have oxygen-limited an obligate aerobe.
+
+**A second pass on 2026-12-25, after a per-gene and per-base audit, changed the request again:**
+
+- The central object was still wrong. Both earlier drafts treated the signal as tssB3
+  transcription. It is not: at 7 minutes **0–1 %** of the sense coverage lies in tssB3's body and
+  **92–94 %** lies in a 161 bp window in the gap. The repository had recorded that 60–69 % of
+  reads "clip the gene's 5′ end"; the truth is that essentially none of them are in the gene.
+- Q3 was "does anything past tssB3 transcribe". It is now the relationship between the short gap
+  RNA and tssB3 mRNA, because the 60-minute arm shows the gene body genuinely covered (42–50 %)
+  while the 7-minute arm shows none of it.
+- A **3′-end and length measurement** was missing and is now in §6 — on this evidence it is the
+  highest-value assay in the whole request, and the cheapest.
+- "The gene immediately downstream of tssB3 does not move at all" was stated generally but holds
+  only for the 7-minute arm; in the 30-minute arm tssC3 moves (+1.752, padj 0.0014).
+- The depth figure "11–16 M reads" was right in the middle and wrong at the edges: the
+  salt-relevant libraries run 9.95–16.44 M and the study 6.40–21.65 M.
+- PP_2611 is now named in §3 rather than left for the bench to discover.
+- The antisense point in §8 was an assertion; it is now the count: 11 of 15 unit B genes.
 
 ---
 
