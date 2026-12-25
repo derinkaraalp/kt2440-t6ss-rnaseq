@@ -1,210 +1,269 @@
-# Wet-lab request: a salt time course, 5′ mapping, and a toluene shock
+# Wet-lab request: is the salt-induced K3 signal a real transcript, and does anything past tssB3 come up?
 
 **For:** the Sevilla bench (via João)
 **From:** the KT2440 T6SS reanalysis, `derinkaraalp/kt2440-t6ss-rnaseq`
 **Date:** 2026-12-25
 
 Every number below is from a file in this repository, with its path. Nothing is quoted from a
-paper we have not recounted ourselves.
+paper we have not recounted ourselves. An earlier draft of this request overstated the case in
+several places; §10 lists what changed and why, so the bench can see which way the errors ran.
 
 ---
 
 ## 1. The one-paragraph version
 
-Public RNA-seq shows the K3 unit B promoter firing hard and specifically under salt — but only
-at **two** time points, 7 and 60 minutes, which say qualitatively different things. At 7 minutes
-only the first genes of the operon are up. At 60 minutes the whole T6SS locus is up, K1
-included, so the late point cannot be read as a unit B promoter effect at all. Everything in
-between is unmeasured, and an ENA sweep on 2026-12-22 found no third independent osmotic study
-of KT2440 to fill it. **We are asking for a six-point time course under salt, stranded, plus 5′
-end mapping on the same RNA, and an acute toluene arm alongside it.** Roughly 20 libraries.
+Public RNA-seq shows one gene — **tssB3 (PP_2624)** — rising sharply and specifically under
+salt, from the promoter in the K3 intergenic gap. Everything weaker than that headline matters:
+even tssB3's immediate neighbour does not move; 60–69 % of the reads credited to tssB3 are
+actually the gap transcript overlapping its 5′ end; the libraries carry no UMIs, so PCR
+duplicates cannot be excluded; and 9 of the 15 unit B genes carry too few reads to test at all.
+**We are asking for one experiment that settles three things the public data cannot: whether
+this is a real transcript rather than amplification artefact, whether the gap position is a
+transcription start or a processing site, and whether anything downstream of tssB3 is ever
+transcribed.** A salt time course, 5′ end mapping on the same RNA, and an acute toluene arm:
+**36 libraries** as specified, 12 in the minimum version (§9).
 
 ---
 
-## 2. What the public data already establishes
+## 2. What the public data does establish
 
-K3 unit B's promoter is **osmotic-specific**, confirmed against a pre-registered rule
-(`docs/T13_prereg.md`, scored in `results/stress_panel/NOTES.md`). Sixteen arms from two
-independent laboratories: three osmotic arms fire, eleven non-osmotic stresses do not —
-H₂O₂, imipenem, copper, zinc, iron starvation, nitrogen starvation, ceftazidime, rich medium
-and others, all sitting at tssB3 levels 0.007–0.152 against an induction cut of 0.30.
+The K3 unit B promoter is **osmotic-specific**, confirmed against a rule fixed in advance
+(`docs/T13_prereg.md`, scored in `results/stress_panel/NOTES.md`). Sixteen arms, two independent
+laboratories: three osmotic arms fire; **eleven non-osmotic stress arms do not** — H₂O₂,
+imipenem, copper, zinc, iron starvation, a nitrogen-source shift, ceftazidime and others, at
+tssB3 levels **0.007–0.125** against an induction cut of 0.30, every one with a Poisson 95 %
+upper bound below the cut. Two further arms are classed as media rather than stresses (CAMHB
+0.0499; mixed carbon/toluene 0.1522) and scored separately.
 
-In the cleanest arm — 3 % NaCl, 7 minutes, `results/stress_panel/de/de_S01.tsv` — **tssB3 is
-the second most up-regulated gene in the entire transcriptome**, +4.865 log2, rank 2 of 5,615,
-padj 6×10⁻¹⁶.
+In the cleanest arm — 3 % NaCl, 7 minutes, `results/stress_panel/de/de_S01.tsv` — tssB3 is the
+second most up-regulated gene in the transcriptome, +4.865 log2, padj 6×10⁻¹⁶.
 
----
-
-## 3. The gap, and why it is the interesting part
-
-This is the table that drives the request (`results/stress_panel/per_arm.tsv`, levels are reads
-per kb over the set, divided by that sample's median detected gene):
-
-| | tssB3 (PP_2624) | proximal PP_2623–24 | distal PP_2610–22 | unit A PP_2625–26 | K1 PP_3088–3110 |
-|---|---|---|---|---|---|
-| **S01** 3 % NaCl, 7 min | **27.8×** | 12.6× | **1.9×** | 0.96× | 0.98× |
-| **S11** 0.35 M NaCl, 30 min *(other lab)* | **22.7×** | 5.3× | **1.2×** | 2.0× | 0.90× |
-| **S02** 3 % NaCl, 60 min | 52.2× | 54.7× | **19.7×** | 5.2× | **6.6×** |
-
-Read the bold column. **At 7 and 30 minutes the promoter-proximal end of unit B is up 13–28×
-while the distal two-thirds of the same operon has barely moved** (1.2–1.9×). By 60 minutes the
-distal genes are up 19.7× — but so is K1, 6.6×, and K1 is a different cluster with its own
-promoter. So the late point cannot separate "unit B finished transcribing" from "the whole T6SS
-locus came up for some other reason".
-
-**Two readings fit everything we have, and they are not the same biology:**
-
-- **(a) An elongation wave.** The promoter fires at once; RNA polymerase takes time to run the
-  ~13 kb to the distal genes; the 60-minute distal signal is the same transcript arriving.
-- **(b) A short, prematurely terminated transcript.** The promoter makes a stable proximal RNA
-  that *stops* — attenuation, a terminator, or processing — and the distal rise at 60 minutes
-  comes from something else entirely, plausibly whatever also lifts K1 6.6×.
-
-Under (a) the K3 unit B operon is being expressed as an operon and might make a functional
-system. Under (b) salt induces a short RNA over the first gene or two and the rest of the
-operon stays off, which would be a regulatory curiosity rather than a system being switched on.
-**No arrangement of the public data decides between them**, because there is no time point
-between 7 and 60 minutes at which K1 is still flat.
+A transcript 5′ end sits about 100 bp inside the 326 bp intergenic gap (3,000,996–3,001,321),
+upstream of tssB3's start at 3,000,995, found by two independent methods across two
+laboratories: read 5′ ends cluster at **3,001,096–3,001,105** in the NaCl 7-minute replicates
+(14, 14, 19 reads; the time-0 control has one read in that whole kilobase), and per-base
+coverage turnover (`pipeline/gap_promoter.py`) puts it at **3,001,084**, **3,001,044** and
+**3,001,074** in three different arms. Those four positions span 56 bases, so the location is
+good to roughly fifty bases, not ten.
 
 ---
 
-## 4. Arm 1 — the salt time course
+## 3. What is much weaker than it looks
 
-**Design.** KT2440, the medium the lab normally uses, grown to OD₆₀₀ ≈ 0.5, then NaCl added to
-3 % (≈ 513 mM, matching GSE85475). Harvest at **0, 5, 10, 20, 40, 60 min**. Three biological
-replicates. **Stranded libraries** (see §7). 18 libraries.
+**It is tssB3, not the operon.** Per gene in the 7-minute arm
+(`results/stress_panel/de/de_S01.tsv`):
 
-**What it settles.** Plot the per-gene level along unit B at each time point, promoter-proximal
-to distal, against K1 on the same axes:
+| gene | log2FC | padj | baseMean | distance from the 5′ end |
+|---|---|---|---|---|
+| **PP_2624 tssB3** | **+4.865** | 6×10⁻¹⁶ | 34.1 | 105 bp |
+| PP_2623 tssC3 | **−0.151** | — | 3.1 | 626 bp |
+| PP_2621 | +0.204 | — | 2.2 | 2.5 kb |
+| PP_2615 hcp3 | +0.545 | 0.44 | 15.7 | 9.0 kb |
 
-- **(a) elongation** → the distal genes rise progressively at 10–20–40 min, *while K1 is still
-  flat*. The rise travels down the operon.
-- **(b) short transcript** → the proximal signal is up by 5 min and stays confined; the distal
-  genes do not move until K1 does, and then both move together.
+**The gene immediately downstream of tssB3 does not move at all**, and **9 of the 15 unit B
+genes have no padj** — too few reads to test. An earlier draft of this request described a
+"promoter-proximal end up 13×" gradient; that figure was a two-gene bin average in which tssB3
+was diluted by a flat neighbour, and it is not a gradient.
 
-The 0-minute sample matters as much as the rest: GSE85475's only control was taken at time 0
-before compound addition and shared across all three of its treatments, so culture age and
-handling are not separable there. A matched vehicle control at each time point would be better
-still if the extra six libraries are affordable; if not, time 0 plus a 60-minute no-salt control
-is the minimum that distinguishes salt from simply getting older.
+**Most of tssB3's own signal is the gap transcript, not tssB3.** The repository's own
+verification pass found that **60–69 % of the reads featureCounts credits to tssB3 at 7 minutes
+have their midpoint outside the gene** — they are the gap transcript clipping its 5′ end. Under
+a stricter midpoint-plus-deduplication rule the 7-minute level falls from 1.044 to about
+**0.39**, still above the 0.30 cut but at 1.3× the cut rather than 3.5×.
 
-**One prediction worth recording in advance.** If (a) holds, the time at which a gene rises
-should increase roughly linearly with its distance from the promoter. At ~40 nt/s that is about
-5 minutes end to end for 13 kb, so an elongation wave should be *finished* well before 20
-minutes. If the distal genes instead come up at 40–60 minutes, that is too slow for elongation
-and argues for (b) plus a separate late effect — which would be the more interesting result.
+**PCR duplicates are not excluded.** These libraries carry no UMIs and no duplicate marks. The
+7-minute reads sit on unusually few distinct 5′ positions — the 0th–3rd percentile of
+count-matched peers — which is what a single sharp transcript looks like and equally what
+amplification of a few molecules looks like. Under deduplication alone the level is 0.655.
 
----
+**Three time points exist, not two, and the third already points somewhere.** GSE322955's
+0.35 M NaCl arm is a 30-minute shock in which **K1 is flat (0.90×) and the distal genes are
+flat (1.2×)**. So there is already an intermediate point with the functional cluster unmoved,
+and it says the operon has not come up. It is a different laboratory, medium, dose and n = 2,
+so it cannot be placed on the same curve as the 7- and 60-minute points — but it is evidence,
+and it argues that the 60-minute distal rise is not the arrival of a wave from the promoter.
 
-## 5. Arm 2 — 5′ end mapping, on the same RNA
-
-**Why.** We can locate the transcript's 5′ end to about ten bases but cannot say what it *is*.
-Two independent methods on the public data agree:
-
-- Counting 5′ ends of sense reads directly from the BAMs: the three NaCl 7-minute replicates
-  put their most common 5′ end at **3,001,100** (14, 14 and 19 reads), in a cluster spanning
-  3,001,096–3,001,105. The time-0 control has a single read in that whole kilobase.
-- Per-base coverage turnover (`pipeline/gap_promoter.py`): **3,001,084** (NaCl 7 min),
-  **3,001,044** (NaCl 60 min), **3,001,074** (0.35 M NaCl, the other lab).
-
-That is ~100 bp inside the 326 bp intergenic gap (3,000,996–3,001,321), upstream of tssB3's
-start at 3,000,995, reproducible across replicates, laboratories and methods.
-
-**But a coverage transition is not a transcription start site.** A processing site — an
-endonuclease cut in a longer transcript — looks identical in RNA-seq. The distinction matters
-directly for §3: a processing site would favour reading (b).
-
-**What to run.** Anything that separates primary 5′ ends (5′-triphosphate) from processed ones
-(5′-monophosphate): **dRNA-seq** (±TEX), **Cappable-seq**, or **5′ RACE** with and without TAP.
-5′ RACE on the 7-minute and 20-minute samples alone would answer it at the lowest cost, since
-we already know within ten bases where to put the primers.
-
-**A second target on the same RNA, if it is cheap to add.** T7 found a distinct ~185–225 nt
-antisense RNA inside tssM3, at 3,005,230–3,005,455, present in all six stranded datasets we
-have, with reproducible ends (5′ at 3,005,438 and 3,005,451–456; 3′ at 3,005,229–233 and
-3,005,270–273) and independent of the convergent gene PP_2628. We could not tell a transcript
-from a processing product there either, and the same experiment answers both.
+At 60 minutes everything is up — distal unit B 19.7×, but also K1 **6.6×** and unit A 5.2× — so
+the late point cannot distinguish "unit B finished transcribing" from "the whole T6SS locus came
+up for another reason".
 
 ---
 
-## 6. Arm 3 — an acute toluene shock
+## 4. The three questions worth bench time
 
-**Why.** T13's panel threw up one arm that fired without being osmotic: GSE322955's
-"mixed carbon source", which the submitters' protocol reveals to be succinate + fructose +
-**toluene**, 2 g/L each. tssB3 reached level 1.467, the same order as the salt arms.
+**Q1. Is the gap signal a real transcript, or amplification of a few molecules?**
+Settled by UMIs, or simply by seeing it again in fresh RNA with independent libraries. This is
+first because every other question is downstream of it.
 
-T14 asked whether this is a solvent response and concluded **not** — the toluene efflux pump
-operon ttgABC (PP_1384–1386, annotated "toluene efflux RND transporter") does not move, mean
-log2FC **+0.183** (`results/solvent/NOTES.md`). But that negative is bounded by how the
-experiment was done, in the submitters' own words:
+**Q2. Is the gap position a transcription start or a processing site?**
+A coverage transition and a read-end cluster look identical for the two. A processing site would
+mean the gap signal is a fragment of something longer, which changes what "the unit B promoter"
+means — the repository already flags that the word "promoter" is shorthand here.
 
-- The toluene arm is in the **growth** protocol — cells were *grown through* toluene from
-  inoculation and harvested at mid-log, OD₆₀₀ ≈ 0.5.
-- The salt arm is in the **treatment** protocol — a 30-minute shock on an established culture.
+**Q3. Does anything downstream of tssB3 ever get transcribed under salt?**
+Currently unanswerable: 9 of 15 genes are below the depth at which DESeq2 will return a
+statistic. This is a depth problem before it is a biology problem.
 
-So T14 tested whether a culture at steady state in toluene is *still* mounting a solvent
-response, not whether toluene provokes one on contact. An acute response that had resolved by
-harvest is invisible there, and the two arms are not compared at the same exposure geometry.
-Independently, only 3.2 % of genes are significant in the toluene arm against 18.7 % in the
-7-minute salt arm, so whatever state those cells were in, it was a mild one.
-
-**Design.** Same time points as Arm 1 — **0, 5, 10, 20, 40, 60 min** — toluene added to an
-established culture at OD₆₀₀ ≈ 0.5, matching the salt arm's geometry exactly. Two biological
-replicates would do here; this arm is a question, not a claim. 12 libraries, or 6 if only
-0/10/60 are run.
-
-**Dose: below 0.5 g/L.** Toluene's aqueous solubility is about 0.5 g/L, so the published 2 g/L
-is roughly four times saturation — the cells were exposed to an undefined mixture of dissolved
-toluene and a separate phase, and the effective dose is unknown. Dosing at, say, 0.2 g/L in a
-sealed vessel keeps the exposure defined and reproducible. **Please seal the vessels**: toluene
-is volatile, and in shaken flasks a nominal dose falls quickly.
-
-**What it settles.** Whether K3 unit B answers toluene on contact, which is the one reading
-T14's rules could not reach. If it does, the promoter responds to more than osmolarity and
-"osmotic-specific" needs narrowing to "osmotic plus at least one solvent". If it does not, the
-grow-through signal was something about sustained growth on that carbon mixture, not an acute
-chemical response.
+An earlier draft framed the request around distinguishing an elongation wave from a short
+terminated transcript. That dichotomy is no longer the right one: at 40 nt/s a wave crosses
+unit B's **16.7 kb** (PP_2624's 5′ end at 3,000,995 to PP_2610's far end at 2,984,256) in about
+**7 minutes**, and reaches the first distal gene in about a minute — so by the earliest
+practical sampling time a wave would already have passed, and the flat neighbour at 7 minutes
+rules it out anyway. The open question is not when the operon comes up but **whether it ever
+does**.
 
 ---
 
-## 7. Practical points
+## 5. Arm 1 — the salt time course
 
-- **Stranded libraries are essential, not a preference.** K3 unit B is antisense-dominated in
-  most unstranded data we have, and the whole T6SS question in this project has turned on it
-  more than once. dUTP / Illumina Stranded Total RNA is what the public datasets we trust used
-  (reverse-stranded, RF).
-- **rRNA depletion, not poly(A) selection**, as for any bacterial total RNA.
-- **Depth.** The public libraries are 5–7 M read pairs and were enough: 62 raw tssB3 reads at
-  7 minutes against 3 in the control. 10 M pairs per library would give comfortable margin on
-  the distal genes, which are the weak signal here.
-- **Stop transcription at harvest** — RNAprotect, or phenol/ethanol directly into the culture.
-  A 5-minute time point is meaningless if the pellet spends five minutes warming up.
+**Design.** KT2440 in **M9 + glucose at 37 °C**, grown to OD₆₀₀ ≈ 0.5, then NaCl to 3 %
+(≈ 513 mM), matching GSE85475. Harvest at **0, 5, 7, 20, 40, 60 min**; three biological
+replicates; stranded; **18 libraries**.
+
+- **The medium is specified on purpose.** Do not substitute LB. Standard LB already carries
+  roughly 170 mM NaCl, and the repository's own cut was calibrated on an LB control sitting at
+  0.2897 — 5.8× the CAMHB control and close to the induction band with no salt added at all
+  (`results/stress_panel/NOTES.md`). In LB, "3 % added" is a different experiment and the
+  baseline may already be partly induced.
+- **7 minutes is in the grid deliberately**, so at least one new point sits exactly where the
+  entire public signal was measured and can be compared directly with GSE85475's arm.
+- **Controls.** A vehicle (no-salt) sample at each time point is the right design; if that is
+  too many libraries, time 0 plus a 60-minute no-salt control is the minimum that separates
+  salt from culture ageing. GSE85475 had only a single shared time-0 control, which is exactly
+  why its 60-minute arm cannot be read cleanly.
+
+**Depth is the binding constraint, not replicate number.** GSE85475 is **single-end at 11–16 M
+reads** (not, as an earlier draft said, 5–7 M read pairs), and at that depth 9 of 15 unit B
+genes were still untestable. To answer Q3, ask for **≥ 30 M reads per library**, and prefer
+depth over the sixth time point if a trade is needed. A per-gene plot along unit B at 10 M
+reads would be Poisson noise.
+
+**Please use UMIs if the kit allows it.** That alone settles Q1.
+
+---
+
+## 6. Arm 2 — 5′ end mapping, on the same RNA
+
+We know within about fifty bases where to look, which is close enough to design primers.
+
+**What to run:** anything separating primary 5′ ends (5′-triphosphate) from processed ones
+(5′-monophosphate) — **dRNA-seq (±TEX)** or **Cappable-seq**. Both are current and orderable.
+
+**A note on 5′ RACE.** The classic ±TAP protocol works in principle, but tobacco acid
+pyrophosphatase was discontinued by its supplier around 2016–17. Use RppH or a
+5′-polyphosphatase in its place, or template-switching RACE, and check the enzyme is available
+before planning around it. Run it on the **7-minute and 20-minute** samples — both are in the
+Arm 1 grid.
+
+**A second target on the same RNA, if cheap to add.** T7 found a discrete ~185–225 nt antisense
+RNA inside tssM3 at 3,005,230–3,005,455, with reproducible ends (5′ at 3,005,438 and
+3,005,451–456; 3′ at 3,005,229–233 and 3,005,270–273), in the six stranded datasets examined at
+the time. The same ambiguity applies — transcript or processing product — and the same
+experiment answers both.
+
+---
+
+## 7. Arm 3 — an acute toluene shock
+
+**Why.** GSE322955's "mixed carbon source" arm is, per the submitters' protocol, succinate +
+fructose + **toluene** at 2 g/L each. Its tssB3 level is **0.1522** — half the induction cut and
+*below* the salt arms (0.477, 1.044, 1.959), so it did **not** fire on level. What makes it
+interesting is different: its tssB3 fold change ranks **2 of 5,707** in its own contrast, and
+the gap transition appears at **3,001,084**, the same position as in salt.
+
+T14 asked whether this is a solvent response and found none — ttgABC (PP_1384–1386, the toluene
+efflux pump) mean log2FC **+0.183**. But that negative is bounded by exposure geometry, in the
+submitters' own words: the toluene arm is in the **growth** protocol (cells grown *through*
+toluene from inoculation, harvested at mid-log), while the salt arm is a 30-minute **shock**. An
+acute response that had resolved by harvest is invisible there.
+
+**Design.** Toluene added to an established culture at OD₆₀₀ ≈ 0.5, same time points as Arm 1,
+matching the salt arm's geometry. **Three replicates, not two** — this arm is likely to produce
+a negative, and n = 2 cannot bound one: in GSE322955 (n = 2) DESeq2 could not estimate tssB3's
+log2FC at all in five of eleven arms. **18 libraries**, or 9 at 0/7/60 min.
+
+**Dose.** Toluene's aqueous solubility is about 0.5 g/L, so the published 2 g/L is roughly four
+times saturation and the effective exposure was undefined. Dose at **0.2 g/L nominal**.
+
+**Do not seal the flask.** An earlier draft suggested sealing to control volatility. That is
+wrong twice over: KT2440 is an obligate aerobe with no fermentative or denitrifying route, so a
+sealed culture at OD₆₀₀ 0.5 becomes oxygen-limited within the hour and mounts a large
+transcriptional response of its own — which would hit this arm and not the salt arm. And
+sealing does not define the dose anyway: toluene's air/water partition coefficient is about
+0.27, so with a typical headspace a large fraction sits in the gas phase. **Keep normal aerobic
+culture, use a loosely capped vessel, and measure the aqueous toluene at harvest** (headspace
+GC) rather than relying on the nominal dose.
+
+---
+
+## 8. Practical points
+
+- **Stranded libraries are essential.** K3 unit B is antisense-dominated in most unstranded data
+  we have, and this project's conclusions have turned on that more than once. The public
+  datasets we trust are empirically reverse-stranded; we have not verified which kit they used,
+  so choose a standard dUTP-based protocol rather than copying a kit name from us.
+- **rRNA depletion, not poly(A) selection.**
+- **Stop transcription at harvest** — RNAprotect, or phenol/ethanol straight into the culture. A
+  5-minute point is meaningless if the pellet spends five minutes warming up.
 - **What to send back.** Raw FASTQ plus a sample sheet naming time, treatment and replicate. We
-  run the same pipeline on it as on everything else in this repository
-  (`pipeline/run_all.sh`), so the new data is scored exactly like the public data it is meant
-  to extend.
+  run the same pipeline on it as on everything else here (`pipeline/run_all.sh`), so new data is
+  scored exactly like the public data it extends.
 
 ---
 
-## 8. If only one thing can be run
+## 9. If only part can be run
 
-**The salt time course, with the intermediate points.** 0, 10, 20, 40 minutes, stranded, three
-replicates — 12 libraries — resolves the elongation-versus-short-transcript question, which is
-the one that changes what we think K3 unit B *is*. The 5′ mapping and the toluene arm are both
-worth doing and neither changes that interpretation on its own.
+**12 libraries: 0, 7, 20, 60 min under salt, three replicates, ≥ 30 M reads, with UMIs.** That
+answers Q1 (real transcript or artefact) and Q3 (does anything past tssB3 come up), which are
+the two that change what we think this locus is doing. The 5′ mapping and the toluene arm are
+each worth doing and neither changes that interpretation on its own.
 
 ---
 
-## 9. What none of this would settle
+## 10. What changed from the first draft of this request
 
-- **Protein.** Every statement in this project is about transcription. Nothing here shows a
-  Hcp3 or VgrG3 protein is made, let alone a working secretion system. A western blot or a
-  secretion assay on the same cultures would be worth more than any additional RNA-seq.
+Recorded because the errors all ran the same way — they made the case look stronger than it is.
+
+- The toluene arm's tssB3 level was given as **1.467**. That number is the contrast's standard
+  error, not a level; the level is **0.1522**, about ten times smaller, and below the induction
+  cut. The arm is still worth running, but for its fold-change rank and gap position, not its
+  level.
+- "No time point between 7 and 60 minutes at which K1 is still flat" — false; the 30-minute arm
+  in the draft's own table is exactly that, and it points away from the hypothesis the draft was
+  built on.
+- "The promoter-proximal end is up 13–28×" — a bin average hiding a flat neighbour.
+- Unit B's length was given as 13 kb; it is **16.7 kb**, so the elongation timing was ~29 % out.
+- The public libraries were called 5–7 M read pairs; GSE85475 is **single-end at 11–16 M reads**,
+  and the depth advice built on that figure was too low to answer Q3.
+- The eleven negative arms' range was given as 0.007–**0.152**; 0.152 is the toluene arm, which
+  the same draft then presented as having fired. The eleven run **0.007–0.125**.
+- The 5′ position was called accurate "to about ten bases"; the four published positions span
+  **56**.
+- The library total was called "roughly 20"; as specified it is now **36**, because
+  Arm 3 was also raised from two replicates to three (see §7). Arm 1 is 18 and Arm 3 is
+  18; the reduced versions are 12 and 9.
+- Dropped caveats now restored: the 60–69 % read-clipping correction, the absence of UMIs, and
+  that "promoter" is shorthand for "where the transcript starts on the unit B side".
+- "Nitrogen starvation" is a nitrogen-*source* shift (M9 without NH₄Cl, plus eighteen amino
+  acids), not starvation.
+- Sealing the toluene flask would have oxygen-limited an obligate aerobe.
+
+---
+
+## 11. What none of this would settle
+
+- **Protein.** Every statement in this project is about transcription. Nothing here shows a Hcp3
+  or VgrG3 protein is made, let alone a working secretion system. A western blot or secretion
+  assay on these same cultures would be worth more than any additional RNA-seq — and if Q3 comes
+  back negative, RNA-seq has gone as far as it usefully can.
 - **Whether K3 ever does anything.** K3 is reported silent and non-functional under laboratory
-  conditions. Finding its promoter responds to salt does not contradict that; a promoter can
-  fire on an operon whose product is never assembled.
-- **The evolved lineage.** `galETKM_A6` from the ALE study reaches a higher unit B level
-  (1.5641) than any salt arm here, with no osmotic challenge at all, and carries a missense in
-  mvaT (`results/algu/REGULON.md`). That is a separate thread and this experiment does not
-  touch it — though if any of these cultures could be plated and evolved, that is the cheapest
-  route to a second A6-like isolate we know of.
+  conditions. A promoter firing does not contradict that; a promoter can fire on an operon whose
+  product is never assembled — which is precisely what Q3 is testing.
+- **Why the LB control sits so high.** It is 0.2897, 5.8× CAMHB's, and unresolved. An osmotic
+  reading is available (LB carries far more NaCl) but untestable in the data we have. If the lab
+  ran one extra pair — LB versus LB with the salt removed — it would settle a loose end this
+  project has carried since T13.
+- **The evolved lineage.** `galETKM_A6` reaches tssB3 level **1.5641** with no osmotic challenge
+  — second only to the 60-minute salt arm's 1.9588, and on the unit-B aggregate (0.851 against
+  0.6892) higher than it — and carries a missense in mvaT (`results/algu/REGULON.md`). Separate
+  thread; this experiment does not touch it.
