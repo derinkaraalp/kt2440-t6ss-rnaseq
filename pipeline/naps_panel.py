@@ -449,6 +449,26 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
           "unit, whatever its p-value says. T12's central correction was exactly this: its "
           "decisive negative came from a contrast whose arms both sat below the ceiling.", "",
           _md(arm), ""]
+    # The gap T10 and T12 could not close: H2, the only plasmid-free turA contrast, had both
+    # arms under the ceiling, so nothing about K3 in a plasmid-free cell could be measured at
+    # all. galETKM_A6 - the lineage this project is about - carries no plasmid. Whether any
+    # plasmid-free arm here clears the ceiling decides whether T11 closes that gap or inherits
+    # it, and it is a property of the data, not of the hypothesis.
+    free = arm[arm["group"].str.contains("_noplasmid_")]
+    free_ok = free[free["clears strict ceiling"] == "yes"]["group"].tolist()
+    L += ["### Can any plasmid-free arm measure K3 at all?", ""]
+    if free_ok:
+        L += [f"**Yes: {', '.join(free_ok)}.** T10's H2 - its only plasmid-free turA contrast - "
+              "had both arms under the ceiling, so it could say nothing about K3 in a cell "
+              "without the plasmid, and that is the gap T12's conclusion was left resting "
+              "over. A6, the lineage this project is about, carries no plasmid. These arms can "
+              "speak to it; the contrasts built on them are the ones to read first.", ""]
+    else:
+        L += ["**No.** Every plasmid-free arm sits under the ceiling, exactly as T10's H2 did. "
+              "T11 inherits that gap rather than closing it: nothing here measures K3 "
+              "transcription in a cell without the plasmid, which is the state galETKM_A6 is "
+              "in. Any turB or turA result from a plasmid-free contrast is a statement about "
+              "antisense, or about nothing.", ""]
     below = arm[arm["clears strict ceiling"] == "no"]["group"].tolist()
     if below:
         L += [f"**Below the strict ceiling: {', '.join(below)}.** Any contrast resting on these "

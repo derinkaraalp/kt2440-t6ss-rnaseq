@@ -1,0 +1,49 @@
+Detecting adapter sequence for read1...
+>Illumina TruSeq Adapter Read 1
+AGATCGGAAGAGCACACGTCTGAACTCCAGTCA
+
+Detecting adapter sequence for read2...
+>Illumina TruSeq Adapter Read 2
+AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT
+
+Read1 before filtering:
+total reads: 6400729
+total bases: 640072900
+Q20 bases: 629054008(98.2785%)
+Q30 bases: 601212213(93.9287%)
+
+Read2 before filtering:
+total reads: 6400729
+total bases: 640072900
+Q20 bases: 624169908(97.5154%)
+Q30 bases: 594846082(92.9341%)
+
+Read1 after filtering:
+total reads: 6309031
+total bases: 619975515
+Q20 bases: 611964035(98.7078%)
+Q30 bases: 586486816(94.5984%)
+
+Read2 after filtering:
+total reads: 6309031
+total bases: 619973373
+Q20 bases: 610781505(98.5174%)
+Q30 bases: 584282791(94.2432%)
+
+Filtering result:
+reads passed filter: 12618062
+reads failed due to low quality: 172628
+reads failed due to too many N: 546
+reads failed due to too short: 10222
+reads with adapter trimmed: 815158
+bases trimmed due to adapters: 23331541
+
+Duplication rate: 15.0809%
+
+Insert size peak (evaluated by paired-end reads): 158
+
+JSON report: data/qc_tmp/NAPs/SRX7584765.fastp.json
+HTML report: data/qc_tmp/NAPs/SRX7584765.fastp.html
+
+fastp -i data/fastq/SRR10917479_1.fastq.gz -I data/fastq/SRR10917479_2.fastq.gz -o data/fastq/SRR10917479_1.trim.fastq.gz -O data/fastq/SRR10917479_2.trim.fastq.gz --detect_adapter_for_pe --thread 4 --json data/qc_tmp/NAPs/SRX7584765.fastp.json --html data/qc_tmp/NAPs/SRX7584765.fastp.html 
+fastp v0.23.4, time used: 37 seconds
