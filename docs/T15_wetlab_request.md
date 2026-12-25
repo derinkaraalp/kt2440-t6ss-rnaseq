@@ -24,7 +24,9 @@ promoter claim either. The libraries carry no UMIs, so PCR duplicates cannot be 
 this is a real transcript rather than amplification artefact, whether the gap position is a
 transcription start or a processing site, and whether anything downstream of tssB3 is ever
 transcribed.** A salt time course, 5′ end mapping on the same RNA, and an acute toluene arm:
-**36 libraries** as specified, 12 in the minimum version (§9).
+**39 libraries** as specified — 18 salt, 18 toluene and 3 untreated — rising to 51 if the
+untreated series runs at every time point. 15 in the minimum version (§9). The 5′ and 3′
+mapping of §6 runs on RNA from those same cultures and costs no extra libraries.
 
 ---
 
@@ -146,7 +148,7 @@ does**.
 
 **Design.** KT2440 in **M9 + glucose at 37 °C**, grown to OD₆₀₀ ≈ 0.5, then NaCl to 3 %
 (≈ 513 mM), matching GSE85475. Harvest at **0, 5, 7, 20, 40, 60 min**; three biological
-replicates; stranded; **18 libraries**.
+replicates; stranded; **18 salt libraries, plus controls (below)**.
 
 - **The medium is specified on purpose.** Do not substitute LB. Standard LB already carries
   roughly 170 mM NaCl, and the repository's own cut was calibrated on an LB control sitting at
@@ -155,10 +157,14 @@ replicates; stranded; **18 libraries**.
   baseline may already be partly induced.
 - **7 minutes is in the grid deliberately**, so at least one new point sits exactly where the
   entire public signal was measured and can be compared directly with GSE85475's arm.
-- **Controls.** A vehicle (no-salt) sample at each time point is the right design; if that is
-  too many libraries, time 0 plus a 60-minute no-salt control is the minimum that separates
-  salt from culture ageing. GSE85475 had only a single shared time-0 control, which is exactly
-  why its 60-minute arm cannot be read cleanly.
+- **Controls, counted separately.** The 18 above are salt samples only; time 0 is the one
+  untreated point among them. A no-salt sample at each later time point is the right design and
+  costs **15 more libraries** (5, 7, 20, 40, 60 min × 3), giving 33 for this arm. If that is too
+  many, **3 more** — untreated at 60 min — is the minimum that separates salt from culture
+  ageing, giving 21. GSE85475 had only a single shared time-0 control, which is exactly why its
+  60-minute arm cannot be read cleanly, and an earlier version of this request repeated that
+  mistake: it called the per-time-point vehicle "the right design" and then specified 18
+  libraries that contained no vehicle at all.
 
 **Depth is the binding constraint, not replicate number.** GSE85475 is **single-end**; its
 salt-relevant libraries run **9.95–16.44 M reads** and the study as a whole 6.40–21.65 M (not,
@@ -219,7 +225,12 @@ acute response that had resolved by harvest is invisible there.
 **Design.** Toluene added to an established culture at OD₆₀₀ ≈ 0.5, same time points as Arm 1,
 matching the salt arm's geometry. **Three replicates, not two** — this arm is likely to produce
 a negative, and n = 2 cannot bound one: in GSE322955 (n = 2) DESeq2 could not estimate tssB3's
-log2FC at all in five of eleven arms. **18 libraries**, or 9 at 0/7/60 min.
+log2FC at all in five of eleven arms. **18 toluene libraries**, or 9 at 0/7/60 min.
+
+**Run it alongside Arm 1 and it needs no controls of its own.** Same medium, same OD, same time
+grid: one untreated series then serves both arms, which is why the totals in §1 count the
+untreated libraries once. Run standalone, it carries the same control cost as Arm 1 (+3 minimum,
++15 for a vehicle at each point).
 
 **Dose.** Toluene's aqueous solubility is about 0.5 g/L, so the published 2 g/L is roughly four
 times saturation and the effective exposure was undefined. Dose at **0.2 g/L nominal**.
@@ -254,10 +265,22 @@ GC) rather than relying on the nominal dose.
 
 ## 9. If only part can be run
 
-**12 libraries: 0, 7, 20, 60 min under salt, three replicates, ≥ 30 M reads, with UMIs.** That
-answers Q1 (real transcript or artefact) and Q3 (does anything past tssB3 come up), which are
-the two that change what we think this locus is doing. The 5′ mapping and the toluene arm are
-each worth doing and neither changes that interpretation on its own.
+**First, the assay that costs no libraries at all.** A Northern blot over 3,000,900–3,001,100
+(§6) on RNA from a single 7-minute salt culture says whether this is a discrete short RNA or a
+degradation product. It is the cheapest item in this request and the one that most changes what
+we would call the signal. If nothing else can be run, run that.
+
+**Then 15 libraries: 0, 7, 20, 60 min under salt plus untreated at 60 min, three replicates,
+≥ 30 M reads, with UMIs.** That answers Q1 (real transcript or artefact) and Q3 (does anything
+past tssB3 come up), which are the two that change what we think this locus is doing. The
+untreated 60-minute point is not optional padding — without it the 60-minute comparison has the
+same defect as GSE85475's, and an earlier version of this section listed 12 libraries that
+omitted it.
+
+The 5′ mapping and the toluene arm are each worth doing and neither changes that interpretation
+on its own. Of the two, the 5′/3′ mapping is the better buy: it runs on RNA already collected,
+while the toluene arm spends 18 libraries on a question §7 itself expects to come back
+negative.
 
 ---
 
@@ -306,6 +329,20 @@ Recorded because the errors all ran the same way — they made the case look str
   salt-relevant libraries run 9.95–16.44 M and the study 6.40–21.65 M.
 - PP_2611 is now named in §3 rather than left for the bench to discover.
 - The antisense point in §8 was an assertion; it is now the count: 11 of 15 unit B genes.
+
+**A third pass the same day fixed the request's own arithmetic**, which had drifted as sections
+were rewritten independently:
+
+- §5 called a no-salt sample at each time point "the right design" and named a 60-minute no-salt
+  control as the minimum, then specified 18 libraries containing neither. The 18 are salt
+  samples; the controls are now counted separately (+3 minimum, +15 for the full vehicle series),
+  and §1's total moves from 36 to **39** (51 with the full series).
+- §9's "12 libraries" had the same gap — no untreated 60-minute point, which is exactly the
+  defect §5 faults GSE85475 for. It is now **15**.
+- §9 listed only the three sequencing arms and omitted the Northern blot, although §6 had just
+  called it the most informative assay here and it costs no libraries. It is now the first item.
+- Arm 3's control cost was never stated. Run alongside Arm 1 it shares the untreated series and
+  adds none; standalone it carries the same +3/+15 as Arm 1.
 
 ---
 
