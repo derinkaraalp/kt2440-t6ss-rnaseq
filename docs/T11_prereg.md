@@ -100,3 +100,31 @@ pre-registered one, and will be reported as exactly that rather than as whicheve
 To make the first comparison possible in this matrix at all, T11 also fits the same factorial
 as T10 — `~turA + plasmid` over the four log-phase 2×2 groups — so a like-for-like main effect
 exists here too.
+
+---
+
+## Second addendum, 2026-12-25, still before any T11 count existed
+
+An exploratory check on T10's committed tables alone, recorded here so the expectation is
+fixed before P1 is computed rather than after. **It is not part of the pre-registered rule and
+does not change it.**
+
+Under M1 the cell carrying pCAR1 experiences a functional TurA deficit. This dataset already
+shows what such a deficit looks like, because it contains the turA deletion: three other
+MvaT-family paralogues rise sharply (PP_2947 +1.16/+2.41, PP_3693 +0.80/+2.57, PP_3765
++1.06/+1.73, every one significant in both turA arms).
+
+**Carrying the plasmid produces none of that.** PP_2947 +0.29, PP_3693 +0.16, PP_3765 −0.33,
+all padj > 0.3, and turA itself does not move (+0.16, padj 0.585). Genome-wide, the plasmid's
+log2FC barely tracks either turA deletion (Pearson +0.003 and +0.083) while the two turA
+deletions track each other at +0.330.
+
+**So the prior going into P1 favours M2**, and the result should be read in that light: an M2
+reading is the expected one and carries less weight; an M1 reading would contradict this check
+and needs the stronger scrutiny of the two.
+
+**Why this is not decisive, stated now rather than as an excuse later.** Sequestration is
+post-translational. Pmr binding TurA protein need not change turA mRNA, and Pmr–TurA heteromers
+may still silence the paralogue promoters, so the surge can be absent while M1 holds. The
+paralogue response is a readout of TurA *gene dosage*, not necessarily of TurA *activity*.
+P1 remains the test.

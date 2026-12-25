@@ -18,6 +18,7 @@ Run from the repository root:  /opt/t6ss-venv/bin/python pipeline/naps_panel.py
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from scipy.stats import binom, mannwhitneyu
 
@@ -224,6 +225,55 @@ def factorial_rows(sam: pd.DataFrame, cpath: Path, have: set) -> tuple[pd.DataFr
     return pd.DataFrame(rows), notes
 
 
+def plasmid_signature() -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+    """Exploratory, NOT pre-registered: does carrying pCAR1 look like losing TurA?
+
+    Uses T10's committed tables only, so it runs before any T11 count exists. Under M1 - Pmr
+    sequestering host TurA into heteromers - the cell experiences a functional TurA deficit,
+    and this dataset shows exactly what that looks like: deleting turA makes three other
+    MvaT-family paralogues rise sharply. If the plasmid produced the same deficit, it should
+    leave a related signature.
+
+    This is suggestive at best. Sequestration is post-translational: Pmr binding TurA protein
+    need not move turA mRNA, and Pmr-TurA heteromers may still silence the paralogue promoters,
+    so the surge could be absent while M1 still holds. The pmr arm remains the test."""
+    D = Path("results/controls/de")
+    if not (D / "de_H1_s0.tsv").exists():
+        return pd.DataFrame(), pd.DataFrame(), ["no T10 tables; signature test skipped."]
+
+    def load(stem):
+        d = pd.read_csv(D / f"de_{stem}.tsv", sep="\t")
+        return d.dropna(subset=["log2FoldChange", "padj"]).set_index("locus_tag")
+
+    H1, H2, H3 = load("H1_s0"), load("H2_s0"), load("H3_s0")
+
+    def corr(a, b, minbase=50):
+        i = a.index.intersection(b.index)
+        x, y = a.loc[i], b.loc[i]
+        k = (x["baseMean"].values >= minbase) & (y["baseMean"].values >= minbase)
+        xv, yv = x["log2FoldChange"].values[k], y["log2FoldChange"].values[k]
+        return (int(k.sum()), round(float(np.corrcoef(xv, yv)[0, 1]), 3),
+                round(float(pd.Series(xv).corr(pd.Series(yv), method="spearman")), 3))
+
+    pairs = [("H3 plasmid alone", "H1 turA deleted, plasmid both", H3, H1),
+             ("H3 plasmid alone", "H2 turA deleted, no plasmid", H3, H2),
+             ("H1 turA deleted, plasmid both", "H2 turA deleted, no plasmid", H1, H2)]
+    cg = pd.DataFrame([{"a": a, "b": b, "n": n, "Pearson": pe, "Spearman": sp}
+                       for a, b, da, db in pairs for n, pe, sp in [corr(da, db)]])
+
+    def row(tag):
+        r = {"gene": tag + (" (turA/mvaT)" if tag == TURA else "")}
+        for n, d in (("turA del, plasmid", H1), ("turA del, no plasmid", H2),
+                     ("plasmid alone", H3)):
+            h = d[d["old_locus_tag"].astype(str).str.split(",").apply(
+                lambda L: tag in [t.strip() for t in L])]
+            r[n] = (f"{float(h['log2FoldChange'].iloc[0]):+.2f} (padj "
+                    f"{float(h['padj'].iloc[0]):.3g})") if len(h) else "n/a"
+        return r
+    fam = pd.DataFrame([row(t) for t in MVAT_FAMILY])
+    return cg, fam, []
+
+
 def genotype_table(cpm: pd.DataFrame) -> tuple[pd.DataFrame, str | None, list[str]]:
     """Confirm each deletion from the counts, and identify turB without using the literature.
 
@@ -327,6 +377,10 @@ def main() -> None:
     print(f"[T11] {len(rows)} contrasts scored, {len(skipped)} skipped")
     for s in skipped:
         print("   skipped:", s)
+    cg, fam, signotes = plasmid_signature()
+    if len(cg):
+        cg.to_csv(OUT / "plasmid_signature_corr.tsv", sep="\t", index=False)
+        fam.to_csv(OUT / "mvat_family.tsv", sep="\t", index=False)
     fac, fnotes = factorial_rows(sam, cpath, have)
     if len(fac):
         fac.drop(columns=[c for c in fac.columns if c.startswith("_")]).to_csv(
@@ -336,7 +390,7 @@ def main() -> None:
         rep.drop(columns=[c for c in rep.columns if c.startswith("_")]).to_csv(
             OUT / "replication.tsv", sep="\t", index=False)
     write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam, rep, rnotes,
-                fac, fnotes)
+                fac, fnotes, cg, fam, signotes)
     print(f"[T11] wrote {OUT / 'NOTES.md'}")
     return per, arm, gt, turb, gnotes, skipped, (strict, p95)
 
@@ -350,7 +404,8 @@ def _md(df: pd.DataFrame) -> str:
 
 
 def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
-                rep=None, rnotes=None, fac=None, fnotes=None) -> None:
+                rep=None, rnotes=None, fac=None, fnotes=None,
+                cg=None, fam=None, signotes=None) -> None:
     """The report. Every number here is computed in this run from the tables beside it;
     T12's audit found seven frozen figures that had drifted from their own tables, so
     nothing in this file is written by hand."""
@@ -407,6 +462,24 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
         columns={"index": "old_locus_tag"})), ""]
     L += [f"- {n}" for n in gnotes] + [""]
 
+    if cg is not None and len(cg):
+        L += ["## Exploratory: does the plasmid look like losing TurA?", "",
+              "**Not pre-registered**, and computed from T10's committed tables alone, so it "
+              "was fixed before any T11 count existed. Under M1 the cell carrying pCAR1 should "
+              "experience a functional TurA deficit, and this dataset shows what that looks "
+              "like: deleting turA raises three other MvaT-family paralogues sharply.", "",
+              _md(cg), "", _md(fam), "",
+              "The plasmid moves none of the paralogues and does not move turA itself, while "
+              "the two turA deletions agree with each other far better than either agrees with "
+              "the plasmid. On its face that points away from M1.", "",
+              "**It is not decisive, and the reason matters.** Sequestration is "
+              "post-translational: Pmr binding TurA protein need not move turA mRNA, and "
+              "Pmr-TurA heteromers may still silence the paralogue promoters. The surge could "
+              "be absent while M1 still holds. P1 remains the test; this only says what to "
+              "expect of it.", ""]
+        for n in (signotes or []):
+            L += [f"- {n}"]
+        L += [""]
     if fac is not None and len(fac):
         L += ["## The crossed fit, for a like-for-like plasmid effect", "",
               "The pre-registered threshold was set at half of T10's +1.07, which is a "
