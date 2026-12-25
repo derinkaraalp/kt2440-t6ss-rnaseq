@@ -22,3 +22,7 @@ LOCAL_FASTQ_DIR="$T/fastq_se" REF_DIR="$T/reference" PY="$PY" \
 echo "== single-end checks"
 "$PY" tests/check_test.py "$T/out/TEST_SE"
 rm -rf data/bam/TEST_SE data/qc_tmp/TEST data/qc_tmp/TEST_SE
+
+# T11's level scale must stay identical to the committed antisense ceiling's; see the script.
+echo "== level scale"
+"$PY" tests/check_level_scale.py

@@ -23,7 +23,7 @@ from scipy.stats import binom, mannwhitneyu
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from remaining_patterns import counts_path, fc_read, locus_map, qc_row, run_deseq, study_call
-from antisense_ceiling import ref_scale
+from antisense_ceiling import SETS, ref_scale, rel_levels
 
 STUDY = "NAPs"
 OUT = Path("results/naps")
@@ -35,6 +35,11 @@ K3_UNIT_A = [f"PP_{n}" for n in range(2625, 2628)]      # vasI3 .. tssM3, plus s
 K2_UNIT_B = [f"PP_{n}" for n in range(4074, 4086)]
 K1        = [f"PP_{n}" for n in range(3088, 3111)]
 TSSB3, TSSB2 = "PP_2624", "PP_4074"
+# set names exactly as antisense_ceiling.SETS spells them, so the ceiling table
+# and this file are indexing the same object
+SET_K3B = "K3 unit B (PP_2610-2624)"
+SET_K3A = "K3 unit A (PP_2625-2627)"
+SET_K2B = "K2 unit B (PP_4074-4085)"
 # The five MvaT/MvaU-family nucleoid proteins of KT2440. turA is PP_1366 (confirmed in T10 from
 # the deletion itself, not from the literature); turB is identified the same way, below.
 MVAT_FAMILY = ["PP_0017", "PP_1366", "PP_2947", "PP_3693", "PP_3765"]
@@ -52,16 +57,19 @@ def ceiling() -> tuple[float, float]:
 
 
 def levels_by_group(annot: pd.DataFrame, m0: pd.DataFrame, groups: pd.Series) -> pd.DataFrame:
-    """Per-group level of every gene: RPKM / that sample's median detected gene's RPKM,
-    the same scale the ceiling is quoted on, then averaged within a group."""
+    """Per-group level of each SET, on exactly the scale the ceiling is quoted on.
+
+    This calls `antisense_ceiling.rel_levels` rather than recomputing it. An earlier version of
+    this function averaged the per-gene levels instead, which is a different statistic: a set's
+    level is its total reads over its total length, so averaging per-gene RPKMs overweights the
+    short genes. Validated against the committed per-sample ceiling table before the real counts
+    existed - it overstated every ALE sample by 20-30 %, and would have declared arms clear of a
+    ceiling they do not clear."""
     lib, med = ref_scale(m0, annot["Length"])
-    rpkm = m0.div(annot["Length"], axis=0).div(lib, axis=1) * 1e9
-    lv = rpkm.div(med, axis=1)
-    lm = locus_map(annot)
-    lv = lv.loc[[g for g in lv.index if g in set(lm.values())]]
-    inv = {v: k for k, v in lm.items()}
-    lv.index = [inv.get(g, g) for g in lv.index]
-    return lv.T.groupby(groups.reindex(lv.columns)).mean().T
+    tags = pd.to_numeric(annot["old_locus_tag"].astype(str).str.extract(r"PP_(\d{4})")[0],
+                         errors="coerce")
+    lv = rel_levels(m0, annot["Length"], tags, lib, med)      # samples x sets
+    return lv.groupby(groups.reindex(lv.index)).mean().T      # sets x groups
 
 
 def cpm_by_group(m0: pd.DataFrame, annot: pd.DataFrame, groups: pd.Series) -> pd.DataFrame:
@@ -191,9 +199,9 @@ def main() -> None:
     gt, turb, gnotes = genotype_table(cpm)
     arms = []
     for g in sorted(lv.columns):
-        ub = lv.loc[[t for t in K3_UNIT_B if t in lv.index], g].mean()
-        ua = lv.loc[[t for t in K3_UNIT_A if t in lv.index], g].mean()
-        k2 = lv.loc[[t for t in K2_UNIT_B if t in lv.index], g].mean()
+        ub = lv.loc[SET_K3B, g]
+        ua = lv.loc[SET_K3A, g]
+        k2 = lv.loc[SET_K2B, g]
         arms.append({"group": g, "n": int((groups == g).sum()),
                      "K3 unit B level": round(float(ub), 4),
                      "K3 unit A level": round(float(ua), 4),
