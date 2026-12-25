@@ -1,0 +1,76 @@
+# T11 pre-registration — does pCAR1 raise K3 through its own silencer, or through its mass?
+
+Written 2026-12-25, **before any of the 20 runs was downloaded**. The eight log-phase runs of
+PRJNA602340 that T10 already processed are the only data from this study seen so far.
+
+## The question T10 and T12 end on
+
+Carrying the 199 kb plasmid pCAR1 raises K3 unit B by **+1.07 log2, 12 of 15 genes significant**
+(`results/controls/de/de_HNS_protein_plasmid_main.tsv`), and that effect is larger than the
+turA deletion's. T12 could not say what the plasmid does, and it matters, because the lineage
+the whole project is about (galETKM_A6) carries no plasmid: if the plasmid works through
+something A6 cannot have, the knockout's relevance to A6 weakens.
+
+Two mechanisms predict the same sign and are separated by one arm this study already contains:
+
+- **M1, the regulator.** pCAR1 encodes **Pmr**, its own MvaT/H-NS-family protein. Pmr is
+  reported to form heteromers with the host's TurA/TurB. Sequestering host silencer into
+  plasmid-protein heteromers would de-repress host AT-rich loci, K3 among them. Under M1 the
+  effect is carried by one gene.
+- **M2, the mass.** 199 kb of foreign AT-rich DNA presents a large number of new binding sites
+  and titrates the host silencers by sheer quantity. Under M2 the effect is carried by the
+  replicon, and no single gene deletion touches it.
+
+## The decisive contrast
+
+**Δpmr(pCAR1) vs WT(pCAR1), log phase, n = 2 vs 2.** Both arms carry the plasmid; only pmr
+differs. T10's plasmid effect on K3 unit B is +1.07, so:
+
+| rule | reading |
+|---|---|
+| unit B median **≤ −0.50** AND beats both controls below | **M1**: Pmr carries at least half of the plasmid effect |
+| unit B median **> −0.30** AND fails the background control | **M2**: the effect is not Pmr's to carry |
+| anything in between, or controls disagree | unresolved; say so |
+
+Controls, as fixed by T12 and applied to every arm:
+1. **Background.** The share of genes significant in the same direction within unit B's own
+   baseMean band in that contrast. `significant` must beat it on a binomial tail at p < 0.05.
+2. **K1 (PP_3088-PP_3110).** The functional cluster A6 does not switch on, as the internal
+   control for T6SS-wide drift. Unit B must separate from K1 (Mann-Whitney p < 0.05).
+3. **Antisense ceiling.** The study is unstranded. Each arm's K3 unit B level is reported
+   against `results/controls/ceiling/` (both the 95th percentile and the strict maximum). An
+   arm below the ceiling cannot measure sense transcription of this unit and no conclusion is
+   drawn from it, however its p-value reads.
+
+## The second test, which is independent
+
+**ΔturB vs WT, in both backgrounds, log phase.** TurB is a second host MvaT-family paralogue.
+T12 found that deleting turA makes three other family members surge, and could not say whether
+K3's de-repression is turA-specific or a property of the family. If ΔturB also raises unit B
+(positive median, beating both controls), the family reading gains; if only turA does, it does
+not.
+
+**turB's locus tag is NOT taken from the literature.** It is identified from these counts: the
+MvaT-family gene (PP_0017, PP_1366, PP_2947, PP_3693, PP_3765) that falls to near zero in the
+ΔturB arms and is normal elsewhere. If no family gene does, the arms are not what the metadata
+says and nothing is concluded from them.
+
+## The third, which is replication not discovery
+
+The 14 stationary-phase runs repeat the whole design in a different growth phase. They are
+**not** used to decide M1 vs M2 — that is the log-phase contrast above, matched to T10's own
+log-phase measurement. They are reported as a separate section: does the same arm give the same
+sign in stationary phase?
+
+## Stated in advance, because they limit what any answer is worth
+
+- **The pmr deletion cannot be confirmed from our counts.** pmr is pCAR1's own gene and our
+  reference is the chromosome only (`grep -c 'gene=pmr' data/reference/annotation.gff` = 0), so
+  unlike turA and turB, whose deletions T10 and this task verify in the counts, pmr's deletion
+  is taken on the submitters' word. If the arm is mislabelled, M1 and M2 cannot be told apart.
+- **n = 2 per arm**, and the two are replicate cultures, not independent constructions.
+- **Unstranded**, hence control 3.
+- M1 and M2 are not exclusive. A result consistent with M2 does not exclude a smaller Pmr
+  contribution; a result consistent with M1 does not exclude the mass also mattering.
+- The 2×2 that this adds is **not** a clean factorial: there is no Δpmr-without-plasmid arm,
+  because pmr only exists on the plasmid.
