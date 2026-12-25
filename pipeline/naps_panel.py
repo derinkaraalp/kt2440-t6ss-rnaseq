@@ -81,9 +81,18 @@ def cpm_by_group(m0: pd.DataFrame, annot: pd.DataFrame, groups: pd.Series) -> pd
     return cpm.T.groupby(groups.reindex(cpm.columns)).mean().T
 
 
-def contrast_row(label: str, path: Path, unit: list[str], target: str) -> dict:
+def contrast_row(label: str, path: Path, unit: list[str], target: str,
+                 expect: str = "up") -> dict:
     """One contrast against controls 1 and 2. Identical arithmetic to T12's _crow, so the
-    replication rows A1/A2/L1 are comparable with results/controls/ by construction."""
+    replication rows A1/A2/L1 are comparable with results/controls/ by construction.
+
+    `expect` is the direction the PRE-REGISTRATION tests, read from config/t11_contrasts.tsv -
+    never the direction the data happened to move. An earlier version of this function took
+    the direction from the sign of the observed median, which looked like a neutral
+    generalisation of T12's hard-coded "up" and is not: where the median is near zero the sign
+    is noise, and the one-sided test then reports whichever tail that noise chose. On T10's H2
+    (median -0.046) it returned p = 0.0001 against K1, which says only that K1 moved up while
+    the unit did not."""
     d = pd.read_csv(path, sep="\t")
     d["old"] = d["old_locus_tag"].astype(str)
     d = d.dropna(subset=["log2FoldChange", "padj"])
@@ -93,7 +102,7 @@ def contrast_row(label: str, path: Path, unit: list[str], target: str) -> dict:
         return {"contrast": label, "unit B median log2FC": float("nan"), "significant": "0/0"}
     band = d[(d["baseMean"] >= u["baseMean"].min()) & (d["baseMean"] <= u["baseMean"].max())]
     med = float(u["log2FoldChange"].median())
-    up = med >= 0
+    up = expect == "up"
     bg = float(((band["padj"] < 0.05)
                 & ((band["log2FoldChange"] > 0) if up else (band["log2FoldChange"] < 0))).mean())
     sig = int(((u["padj"] < 0.05)
@@ -106,7 +115,8 @@ def contrast_row(label: str, path: Path, unit: list[str], target: str) -> dict:
     t = t.iloc[0] if len(t) else None
     return {"contrast": label,
             "unit B median log2FC": round(med, 3),
-            "direction": "up" if up else "down",
+            "tested direction": expect,
+            "observed direction": "up" if med >= 0 else "down",
             "significant": f"{sig}/{len(u)}",
             "background": f"{100 * bg:.0f}%",
             "p vs background": round(p_bg, 4),
@@ -133,6 +143,40 @@ def score_p1(row: dict) -> tuple[str, str]:
                       f"the effect is not Pmr's to carry")
     return ("unresolved", f"unit B median {med:+.3f} with p_bg={pbg:.4f}, p_K1={pk1:.4f} - "
                           f"neither pre-registered rule is met")
+
+
+# T10's three log-phase contrasts, and the T11 contrast that re-derives each inside the
+# 28-sample matrix. T12's conclusion rests on H1, so this is the row that matters most.
+REPLICATES = {"A1": ("H1_s0", "turA deleted, pCAR1 in both arms"),
+              "A2": ("H2_s0", "turA deleted, no plasmid in either arm"),
+              "L1": ("H3_s0", "plasmid alone, turA intact")}
+
+
+def replication_table(per: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    """T10's numbers beside T11's, computed by the SAME function on both.
+
+    results/controls/de/ holds T10's 8-sample fits; results/naps/de/ holds this task's fits in
+    the 28-sample matrix. Only the input matrix differs - the arithmetic is contrast_row either
+    way - so a disagreement here is a disagreement about the data, not about the method."""
+    rows, notes = [], []
+    for pid, (stem, what) in REPLICATES.items():
+        old_p = Path("results/controls/de") / f"de_{stem}.tsv"
+        new = per[per["pair_id"] == pid]
+        if not old_p.exists() or not len(new):
+            notes.append(f"{pid}: no T10 table or no T11 row; not compared.")
+            continue
+        o = contrast_row(f"T10 {stem}", old_p, K3_UNIT_B, TSSB3,
+                         expect=str(new.iloc[0].get("tested direction", "up")))
+        n = new.iloc[0].to_dict()
+        rows.append({"contrast": f"{pid} / {stem}", "what": what,
+                     "T10 unit B median": o["unit B median log2FC"],
+                     "T11 unit B median": n["unit B median log2FC"],
+                     "T10 significant": o["significant"], "T11 significant": n["significant"],
+                     "T10 p vs background": o["p vs background"],
+                     "T11 p vs background": n["p vs background"],
+                     "T10 p vs K1": o["p vs K1"], "T11 p vs K1": n["p vs K1"],
+                     "_do": o["_med"], "_dn": n["_med"]})
+    return pd.DataFrame(rows), notes
 
 
 def genotype_table(cpm: pd.DataFrame) -> tuple[pd.DataFrame, str | None, list[str]]:
@@ -228,7 +272,7 @@ def main() -> None:
                      ).to_csv(sheet, sep="\t", index=False)
         run_deseq(cpath, sheet, f"{pid}_s0", x["ctrl_group"], x["cond_group"], out=OUT)
         r = contrast_row(f"{pid}  {x['question']}", OUT / "de" / f"de_{pid}_s0.tsv",
-                         K3_UNIT_B, TSSB3)
+                         K3_UNIT_B, TSSB3, expect=str(x.get("expect", "up")))
         r["pair_id"] = pid
         rows.append(r)
     per = pd.DataFrame(rows)
@@ -238,7 +282,11 @@ def main() -> None:
     print(f"[T11] {len(rows)} contrasts scored, {len(skipped)} skipped")
     for s in skipped:
         print("   skipped:", s)
-    write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam)
+    rep, rnotes = replication_table(per) if len(per) else (pd.DataFrame(), [])
+    if len(rep):
+        rep.drop(columns=[c for c in rep.columns if c.startswith("_")]).to_csv(
+            OUT / "replication.tsv", sep="\t", index=False)
+    write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam, rep, rnotes)
     print(f"[T11] wrote {OUT / 'NOTES.md'}")
     return per, arm, gt, turb, gnotes, skipped, (strict, p95)
 
@@ -251,7 +299,8 @@ def _md(df: pd.DataFrame) -> str:
     return df.to_markdown(index=False)
 
 
-def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam) -> None:
+def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
+                rep=None, rnotes=None) -> None:
     """The report. Every number here is computed in this run from the tables beside it;
     T12's audit found seven frozen figures that had drifted from their own tables, so
     nothing in this file is written by hand."""
@@ -308,6 +357,23 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam) -> None:
         columns={"index": "old_locus_tag"})), ""]
     L += [f"- {n}" for n in gnotes] + [""]
 
+    if rep is not None and len(rep):
+        worst = float((rep["_do"] - rep["_dn"]).abs().max())
+        L += ["## Does T10 replicate in the 28-sample matrix?", "",
+              "T10 fitted these three contrasts in an 8-sample matrix; here they are refitted "
+              "with all 28 samples estimating dispersion. The arithmetic either side is the "
+              "same function, so any disagreement is about the data, not the method. **T12's "
+              "conclusion rests on H1/A1.**", "",
+              _md(rep.drop(columns=[c for c in rep.columns if c.startswith("_")])), "",
+              f"Largest shift in unit B median: **{worst:.3f} log2**.", ""]
+        if worst > 0.5:
+            L += ["That is large enough to matter. The larger matrix is the better estimate of "
+                  "dispersion, but it is not automatically the better estimate of this "
+                  "contrast: it pools variance across genotypes and growth phases that may not "
+                  "share it. Both are reported; neither is silently preferred.", ""]
+        for n in (rnotes or []):
+            L += [f"- {n}"]
+        L += [""]
     L += ["## What this cannot settle", "",
           "- **The pmr deletion is unverifiable here.** Recorded in the pre-registration before "
           "the data were seen, and it is the single largest limit on any reading of P1: if that "

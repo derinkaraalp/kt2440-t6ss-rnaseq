@@ -74,3 +74,29 @@ sign in stationary phase?
   contribution; a result consistent with M1 does not exclude the mass also mattering.
 - The 2×2 that this adds is **not** a clean factorial: there is no Δpmr-without-plasmid arm,
   because pmr only exists on the plasmid.
+
+---
+
+## Addendum, 2026-12-25, before the counts existed
+
+Found while validating the scoring code against T10's committed tables, with no T11 count yet
+written. **The rule above is not changed** — it is pre-registered and stands as written. This
+records a miscalibration in how it was derived, so the result is read with it in view.
+
+The decisive rule was set at "recovers at least half of T10's +1.07". But **+1.07 is the
+plasmid MAIN EFFECT of T10's factorial fit** (`de_HNS_protein_plasmid_main.tsv`), pooling all
+four groups of the 2×2. P1 is a simple two-group contrast, and T10's simple-contrast analogue
+is H3 — plasmid alone, turA intact — which gives **+0.689**, re-derived here with T11's own
+`contrast_row` on T10's committed table.
+
+So the pre-registered −0.50 is a **stricter** bar than "half the plasmid effect" measured
+like for like, which would be −0.345. Both readings are reported:
+
+- **−0.50**, as pre-registered, against the factorial main effect.
+- **−0.345**, half of the simple-contrast effect P1 is actually commensurate with.
+
+A result between those two is M1 on the like-for-like reading and unresolved on the
+pre-registered one, and will be reported as exactly that rather than as whichever is tidier.
+To make the first comparison possible in this matrix at all, T11 also fits the same factorial
+as T10 — `~turA + plasmid` over the four log-phase 2×2 groups — so a like-for-like main effect
+exists here too.
