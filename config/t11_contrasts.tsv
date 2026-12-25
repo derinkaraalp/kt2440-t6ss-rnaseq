@@ -1,0 +1,13 @@
+pair_id	study	contrast	question	cond_group	ctrl_group	note
+P1	NAPs	pmr_pCAR1 vs WT_pCAR1	THE decisive arm: pmr deleted, plasmid still present in both arms	pmr_pCAR1_log	WT_pCAR1_log	log; separates M1 (Pmr carries the plasmid effect) from M2 (199 kb of DNA does)
+B1	NAPs	turB_pCAR1 vs WT_pCAR1	turB deletion, plasmid in both arms	turB_pCAR1_log	WT_pCAR1_log	log; second host MvaT-family paralogue
+B2	NAPs	turB_noplasmid vs WT_noplasmid	turB deletion, no plasmid either arm	turB_noplasmid_log	WT_noplasmid_log	log; turB effect without the plasmid
+A1	NAPs	turA_pCAR1 vs WT_pCAR1	turA deletion, plasmid in both arms	turA_pCAR1_log	WT_pCAR1_log	log; REPLICATES T10's H1 inside the 28-sample matrix
+A2	NAPs	turA_noplasmid vs WT_noplasmid	turA deletion, no plasmid either arm	turA_noplasmid_log	WT_noplasmid_log	log; replicates T10's H2
+L1	NAPs	WT_pCAR1 vs WT_noplasmid	plasmid alone, turA intact	WT_pCAR1_log	WT_noplasmid_log	log; replicates T10's H3, the +1.07 this task is about
+P1s	NAPs	pmr_pCAR1 vs WT_pCAR1 (stationary)	THE decisive arm: pmr deleted, plasmid still present in both arms, stationary phase	pmr_pCAR1_stat	WT_pCAR1_stat	stationary; replication not discovery - the prereg decides M1/M2 on the log row
+B1s	NAPs	turB_pCAR1 vs WT_pCAR1 (stationary)	turB deletion, plasmid in both arms, stationary phase	turB_pCAR1_stat	WT_pCAR1_stat	stationary; replication not discovery - the prereg decides M1/M2 on the log row
+B2s	NAPs	turB_noplasmid vs WT_noplasmid (stationary)	turB deletion, no plasmid either arm, stationary phase	turB_noplasmid_stat	WT_noplasmid_stat	stationary; replication not discovery - the prereg decides M1/M2 on the log row
+A1s	NAPs	turA_pCAR1 vs WT_pCAR1 (stationary)	turA deletion, plasmid in both arms, stationary phase	turA_pCAR1_stat	WT_pCAR1_stat	stationary; replication not discovery - the prereg decides M1/M2 on the log row
+A2s	NAPs	turA_noplasmid vs WT_noplasmid (stationary)	turA deletion, no plasmid either arm, stationary phase	turA_noplasmid_stat	WT_noplasmid_stat	stationary; replication not discovery - the prereg decides M1/M2 on the log row
+L1s	NAPs	WT_pCAR1 vs WT_noplasmid (stationary)	plasmid alone, turA intact, stationary phase	WT_pCAR1_stat	WT_noplasmid_stat	stationary; replication not discovery - the prereg decides M1/M2 on the log row
