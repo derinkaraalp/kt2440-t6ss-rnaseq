@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""T11 - does pCAR1 raise K3 through its own silencer Pmr, or through its mass?
+
+Scores the contrasts of `config/t11_contrasts.tsv` against the rules fixed in
+`docs/T11_prereg.md` BEFORE any of these runs was downloaded. The decisive one is P1,
+Delta-pmr(pCAR1) vs WT(pCAR1): both arms carry the plasmid, only pmr differs.
+
+Every arm is priced against the three controls the pre-registration names:
+  1. background - the share of genes significant in the same direction within K3 unit B's own
+     baseMean band in that contrast, tested with a binomial tail;
+  2. K1 (PP_3088-PP_3110), the functional cluster A6 does not switch on;
+  3. the antisense ceiling of `results/controls/ceiling/per_set.tsv` - this study is unstranded,
+     so an arm below the ceiling cannot measure sense transcription of the unit at all.
+
+Writes results/naps/{NOTES.md, per_contrast.tsv, per_arm.tsv, genotype.tsv} and de/.
+Run from the repository root:  /opt/t6ss-venv/bin/python pipeline/naps_panel.py
+"""
+import sys
+from pathlib import Path
+
+import pandas as pd
+from scipy.stats import binom, mannwhitneyu
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from remaining_patterns import counts_path, fc_read, locus_map, qc_row, run_deseq, study_call
+from antisense_ceiling import ref_scale
+
+STUDY = "NAPs"
+OUT = Path("results/naps")
+SAMPLES = Path("config/t11_samples.tsv")
+CONTRASTS = Path("config/t11_contrasts.tsv")
+
+K3_UNIT_B = [f"PP_{n}" for n in range(2610, 2625)]      # tssB3 .. tsp5, minus strand
+K3_UNIT_A = [f"PP_{n}" for n in range(2625, 2628)]      # vasI3 .. tssM3, plus strand
+K2_UNIT_B = [f"PP_{n}" for n in range(4074, 4086)]
+K1        = [f"PP_{n}" for n in range(3088, 3111)]
+TSSB3, TSSB2 = "PP_2624", "PP_4074"
+# The five MvaT/MvaU-family nucleoid proteins of KT2440. turA is PP_1366 (confirmed in T10 from
+# the deletion itself, not from the literature); turB is identified the same way, below.
+MVAT_FAMILY = ["PP_0017", "PP_1366", "PP_2947", "PP_3693", "PP_3765"]
+TURA = "PP_1366"
+
+# T10's measured plasmid effect on K3 unit B, the quantity this task is trying to attribute.
+PLASMID_EFFECT = 1.07
+
+
+def ceiling() -> tuple[float, float]:
+    """(strict ceiling, 95th percentile) for K3 unit B, from the committed table."""
+    t = pd.read_csv("results/controls/ceiling/per_set.tsv", sep="\t")
+    r = t[t["set"].str.startswith("K3 unit B (")].iloc[0]
+    return float(r["antisense_ceiling"]), float(r["ceiling_p95"])
+
+
+def levels_by_group(annot: pd.DataFrame, m0: pd.DataFrame, groups: pd.Series) -> pd.DataFrame:
+    """Per-group level of every gene: RPKM / that sample's median detected gene's RPKM,
+    the same scale the ceiling is quoted on, then averaged within a group."""
+    lib, med = ref_scale(m0, annot["Length"])
+    rpkm = m0.div(annot["Length"], axis=0).div(lib, axis=1) * 1e9
+    lv = rpkm.div(med, axis=1)
+    lm = locus_map(annot)
+    lv = lv.loc[[g for g in lv.index if g in set(lm.values())]]
+    inv = {v: k for k, v in lm.items()}
+    lv.index = [inv.get(g, g) for g in lv.index]
+    return lv.T.groupby(groups.reindex(lv.columns)).mean().T
+
+
+def cpm_by_group(m0: pd.DataFrame, annot: pd.DataFrame, groups: pd.Series) -> pd.DataFrame:
+    cpm = m0.div(m0.sum(axis=0), axis=1) * 1e6
+    lm = locus_map(annot)
+    inv = {v: k for k, v in lm.items()}
+    cpm = cpm.loc[[g for g in cpm.index if g in inv]]
+    cpm.index = [inv[g] for g in cpm.index]
+    return cpm.T.groupby(groups.reindex(cpm.columns)).mean().T
+
+
+def contrast_row(label: str, path: Path, unit: list[str], target: str) -> dict:
+    """One contrast against controls 1 and 2. Identical arithmetic to T12's _crow, so the
+    replication rows A1/A2/L1 are comparable with results/controls/ by construction."""
+    d = pd.read_csv(path, sep="\t")
+    d["old"] = d["old_locus_tag"].astype(str)
+    d = d.dropna(subset=["log2FoldChange", "padj"])
+    u = d[d["old"].isin(unit)]
+    k = d[d["old"].isin(K1)]
+    if not len(u):
+        return {"contrast": label, "unit B median log2FC": float("nan"), "significant": "0/0"}
+    band = d[(d["baseMean"] >= u["baseMean"].min()) & (d["baseMean"] <= u["baseMean"].max())]
+    med = float(u["log2FoldChange"].median())
+    up = med >= 0
+    bg = float(((band["padj"] < 0.05)
+                & ((band["log2FoldChange"] > 0) if up else (band["log2FoldChange"] < 0))).mean())
+    sig = int(((u["padj"] < 0.05)
+               & ((u["log2FoldChange"] > 0) if up else (u["log2FoldChange"] < 0))).sum())
+    p_bg = float(binom.sf(sig - 1, len(u), bg)) if bg > 0 else float("nan")
+    p_k1 = (float(mannwhitneyu(u["log2FoldChange"], k["log2FoldChange"],
+                               alternative="greater" if up else "less")[1])
+            if len(k) else float("nan"))
+    t = d[d["old"] == target]
+    t = t.iloc[0] if len(t) else None
+    return {"contrast": label,
+            "unit B median log2FC": round(med, 3),
+            "direction": "up" if up else "down",
+            "significant": f"{sig}/{len(u)}",
+            "background": f"{100 * bg:.0f}%",
+            "p vs background": round(p_bg, 4),
+            "K1 median": round(float(k["log2FoldChange"].median()), 3) if len(k) else float("nan"),
+            "p vs K1": round(p_k1, 4),
+            "target": target,
+            "target log2FC": "n/a" if t is None else f"{float(t['log2FoldChange']):+.2f}",
+            "target lfcSE": "n/a" if t is None else f"{float(t['lfcSE']):.2f}",
+            "target padj": "n/a" if t is None else f"{float(t['padj']):.4f}",
+            "_med": med, "_sig": sig, "_n": len(u), "_pbg": p_bg, "_pk1": p_k1}
+
+
+def score_p1(row: dict) -> tuple[str, str]:
+    """The pre-registered reading of the decisive contrast. Returns (verdict, why)."""
+    med, pbg, pk1 = row["_med"], row["_pbg"], row["_pk1"]
+    passes = (pbg < 0.05) and (pk1 < 0.05)
+    if med <= -0.50 and passes:
+        return ("M1", f"unit B median {med:+.3f} <= -0.50 and both controls pass "
+                      f"(p_bg={pbg:.4f}, p_K1={pk1:.4f}): Pmr carries at least half of the "
+                      f"plasmid's +{PLASMID_EFFECT} effect")
+    if med > -0.30 and not (pbg < 0.05):
+        return ("M2", f"unit B median {med:+.3f} > -0.30 and the background control fails "
+                      f"(p_bg={pbg:.4f}): deleting pmr does not undo the plasmid effect, so "
+                      f"the effect is not Pmr's to carry")
+    return ("unresolved", f"unit B median {med:+.3f} with p_bg={pbg:.4f}, p_K1={pk1:.4f} - "
+                          f"neither pre-registered rule is met")
+
+
+def genotype_table(cpm: pd.DataFrame) -> tuple[pd.DataFrame, str | None, list[str]]:
+    """Confirm each deletion from the counts, and identify turB without using the literature.
+
+    turA is PP_1366 (T10 established this from its own deletion). turB is whichever
+    MvaT-family gene collapses in the arms the metadata calls turB-deleted and is normal
+    elsewhere. Returns (table, turB tag or None, notes)."""
+    fam = [g for g in MVAT_FAMILY if g in cpm.index]
+    t = cpm.loc[fam].round(2)
+    notes = []
+    turb_arms = [c for c in cpm.columns if c.startswith("turB_")]
+    other_arms = [c for c in cpm.columns if not c.startswith("turB_")]
+    cand = []
+    for g in fam:
+        if not len(turb_arms) or not len(other_arms):
+            continue
+        hi, lo = float(t.loc[g, other_arms].median()), float(t.loc[g, turb_arms].max())
+        if hi >= 20 and lo <= 0.05 * hi:
+            cand.append((g, hi, lo))
+    turb = None
+    if len(cand) == 1:
+        turb = cand[0][0]
+        notes.append(f"turB identified from the counts as **{turb}**: "
+                     f"{cand[0][1]:.1f} CPM across the other arms, at most {cand[0][2]:.2f} in "
+                     f"the turB-deleted arms. Not taken from the literature.")
+    elif not cand:
+        notes.append("**No MvaT-family gene collapses in the turB arms.** The arms are not "
+                     "what the metadata says, or turB is not in this family as listed. "
+                     "Nothing is concluded from B1/B2.")
+    else:
+        notes.append("More than one family gene collapses in the turB arms "
+                     f"({', '.join(c[0] for c in cand)}); turB is not identified and nothing "
+                     "is concluded from B1/B2.")
+    # turA, the same way
+    ta_arms = [c for c in cpm.columns if c.startswith("turA_")]
+    if ta_arms and TURA in cpm.index:
+        hi = float(t.loc[TURA, [c for c in cpm.columns if not c.startswith("turA_")]].median())
+        lo_ = t.loc[TURA, ta_arms]
+        notes.append(f"turA ({TURA}) confirmed deleted: {hi:.1f} CPM elsewhere, "
+                     f"{lo_.min():.2f}-{lo_.max():.2f} in the turA arms.")
+    notes.append("**pmr cannot be checked.** It is pCAR1's own gene and this reference is the "
+                 "chromosome only, so its deletion is taken on the submitters' word - stated "
+                 "in the pre-registration before the data were seen.")
+    return t, turb, notes
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    sam = pd.read_csv(SAMPLES, sep="\t").set_index("sample")
+    con = pd.read_csv(CONTRASTS, sep="\t")
+    call = study_call(STUDY)
+    if call is None:
+        print(f"{STUDY} is not counted yet; nothing to do."); return
+    cpath = counts_path(STUDY, "0")
+    annot, m0 = fc_read(cpath)
+    have = set(m0.columns)
+    groups = sam["group"]
+    strict, p95 = ceiling()
+
+    # ---- arms: level of K3 unit B against the ceiling, and the genotype checks
+    lv = levels_by_group(annot, m0, groups)
+    cpm = cpm_by_group(m0, annot, groups)
+    gt, turb, gnotes = genotype_table(cpm)
+    arms = []
+    for g in sorted(lv.columns):
+        ub = lv.loc[[t for t in K3_UNIT_B if t in lv.index], g].mean()
+        ua = lv.loc[[t for t in K3_UNIT_A if t in lv.index], g].mean()
+        k2 = lv.loc[[t for t in K2_UNIT_B if t in lv.index], g].mean()
+        arms.append({"group": g, "n": int((groups == g).sum()),
+                     "K3 unit B level": round(float(ub), 4),
+                     "K3 unit A level": round(float(ua), 4),
+                     "K2 unit B level": round(float(k2), 4),
+                     "clears strict ceiling": "yes" if ub > strict else "no",
+                     "clears p95 ceiling": "yes" if ub > p95 else "no"})
+    arm = pd.DataFrame(arms)
+    arm.to_csv(OUT / "per_arm.tsv", sep="\t", index=False)
+    gt.to_csv(OUT / "genotype.tsv", sep="\t")
+
+    # ---- contrasts
+    rows, skipped = [], []
+    for _, x in con.iterrows():
+        pid = x["pair_id"]
+        cond = [s for s in sam.index[groups == x["cond_group"]]]
+        ctrl = [s for s in sam.index[groups == x["ctrl_group"]]]
+        if not cond or not ctrl or any(s not in have for s in cond + ctrl):
+            skipped.append(f"{pid} ({x['cond_group']} vs {x['ctrl_group']}): not counted yet")
+            continue
+        sheet = OUT / "contrasts" / f"{pid}.tsv"
+        sheet.parent.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({"sample": ctrl + cond,
+                      "group": [x["ctrl_group"]] * len(ctrl) + [x["cond_group"]] * len(cond)}
+                     ).to_csv(sheet, sep="\t", index=False)
+        run_deseq(cpath, sheet, f"{pid}_s0", x["ctrl_group"], x["cond_group"], out=OUT)
+        r = contrast_row(f"{pid}  {x['question']}", OUT / "de" / f"de_{pid}_s0.tsv",
+                         K3_UNIT_B, TSSB3)
+        r["pair_id"] = pid
+        rows.append(r)
+    per = pd.DataFrame(rows)
+    if len(per):
+        per.drop(columns=[c for c in per.columns if c.startswith("_")]).to_csv(
+            OUT / "per_contrast.tsv", sep="\t", index=False)
+    print(f"[T11] {len(rows)} contrasts scored, {len(skipped)} skipped")
+    for s in skipped:
+        print("   skipped:", s)
+    return per, arm, gt, turb, gnotes, skipped, (strict, p95)
+
+
+if __name__ == "__main__":
+    main()
