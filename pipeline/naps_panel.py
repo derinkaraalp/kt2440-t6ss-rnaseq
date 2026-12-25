@@ -107,7 +107,10 @@ def contrast_row(label: str, path: Path, unit: list[str], target: str,
                 & ((band["log2FoldChange"] > 0) if up else (band["log2FoldChange"] < 0))).mean())
     sig = int(((u["padj"] < 0.05)
                & ((u["log2FoldChange"] > 0) if up else (u["log2FoldChange"] < 0))).sum())
-    p_bg = float(binom.sf(sig - 1, len(u), bg)) if bg > 0 else float("nan")
+    # bg == 0 is not "cannot be assessed": with no background at all, one significant gene is
+    # already decisive and binom.sf gives exactly that. Only sig == 0 against bg == 0 is
+    # genuinely uninformative, and p = 1 says so.
+    p_bg = 1.0 if (bg == 0 and sig == 0) else float(binom.sf(sig - 1, len(u), bg))
     p_k1 = (float(mannwhitneyu(u["log2FoldChange"], k["log2FoldChange"],
                                alternative="greater" if up else "less")[1])
             if len(k) else float("nan"))
@@ -132,6 +135,9 @@ def contrast_row(label: str, path: Path, unit: list[str], target: str,
 def score_p1(row: dict) -> tuple[str, str]:
     """The pre-registered reading of the decisive contrast. Returns (verdict, why)."""
     med, pbg, pk1 = row["_med"], row["_pbg"], row["_pk1"]
+    if any(v != v for v in (med, pbg, pk1)):       # NaN anywhere
+        return ("unresolved", f"a control could not be computed "
+                              f"(median={med}, p_bg={pbg}, p_K1={pk1}); nothing is concluded")
     passes = (pbg < 0.05) and (pk1 < 0.05)
     if med <= -0.50 and passes:
         return ("M1", f"unit B median {med:+.3f} <= -0.50 and both controls pass "
