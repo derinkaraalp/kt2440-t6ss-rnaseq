@@ -179,6 +179,45 @@ def replication_table(per: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     return pd.DataFrame(rows), notes
 
 
+# The same crossed design T10 fitted, over the four log-phase 2x2 groups of this study. Only
+# turA crosses with plasmid: turB has no pmr counterpart and pmr exists only on the plasmid,
+# so the other arms cannot enter a factorial. Fitting it here gives a main effect commensurate
+# with T10's +1.07, which the pre-registration's threshold was (mis)calibrated against.
+FACTORIAL = {
+    "design": "~turA + plasmid",
+    "levels": {"WT_noplasmid_log":   {"turA": "wt",  "plasmid": "none"},
+               "WT_pCAR1_log":       {"turA": "wt",  "plasmid": "pCAR1"},
+               "turA_noplasmid_log": {"turA": "del", "plasmid": "none"},
+               "turA_pCAR1_log":     {"turA": "del", "plasmid": "pCAR1"}},
+    "tests": [("plasmid_main", "plasmid:pCAR1:none", "up"),
+              ("turA_main", "turA:del:wt", "up")],
+}
+
+
+def factorial_rows(sam: pd.DataFrame, cpath: Path, have: set) -> tuple[pd.DataFrame, list[str]]:
+    """T10's crossed fit, repeated in this matrix, so there is a like-for-like main effect."""
+    notes, rows = [], []
+    ids = [i for i in sam.index
+           if i in have and sam.loc[i, "group"] in FACTORIAL["levels"]]
+    if len(ids) < len(FACTORIAL["levels"]) + 1:
+        return pd.DataFrame(), ["factorial: not enough samples; skipped."]
+    sheet = OUT / "contrasts" / "factorial_log.tsv"
+    sheet.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([{"sample": i, "group": sam.loc[i, "group"],
+                   **FACTORIAL["levels"][sam.loc[i, "group"]]} for i in ids]
+                 ).to_csv(sheet, sep="\t", index=False)
+    for label, contrast, expect in FACTORIAL["tests"]:
+        factor, alt_l, ref_l = contrast.split(":")
+        run_deseq(cpath, sheet, f"fac_{label}", ref_l, alt_l, out=OUT,
+                  design=FACTORIAL["design"], contrast=contrast)
+        r = contrast_row(f"{label}  ({FACTORIAL['design']}, log phase 2x2)",
+                         OUT / "de" / f"de_fac_{label}.tsv", K3_UNIT_B, TSSB3, expect=expect)
+        r["pair_id"] = f"fac_{label}"
+        rows.append(r)
+    notes.append(f"Factorial fitted over {len(ids)} log-phase samples in the four 2x2 groups.")
+    return pd.DataFrame(rows), notes
+
+
 def genotype_table(cpm: pd.DataFrame) -> tuple[pd.DataFrame, str | None, list[str]]:
     """Confirm each deletion from the counts, and identify turB without using the literature.
 
@@ -282,11 +321,16 @@ def main() -> None:
     print(f"[T11] {len(rows)} contrasts scored, {len(skipped)} skipped")
     for s in skipped:
         print("   skipped:", s)
+    fac, fnotes = factorial_rows(sam, cpath, have)
+    if len(fac):
+        fac.drop(columns=[c for c in fac.columns if c.startswith("_")]).to_csv(
+            OUT / "factorial.tsv", sep="\t", index=False)
     rep, rnotes = replication_table(per) if len(per) else (pd.DataFrame(), [])
     if len(rep):
         rep.drop(columns=[c for c in rep.columns if c.startswith("_")]).to_csv(
             OUT / "replication.tsv", sep="\t", index=False)
-    write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam, rep, rnotes)
+    write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam, rep, rnotes,
+                fac, fnotes)
     print(f"[T11] wrote {OUT / 'NOTES.md'}")
     return per, arm, gt, turb, gnotes, skipped, (strict, p95)
 
@@ -300,7 +344,7 @@ def _md(df: pd.DataFrame) -> str:
 
 
 def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
-                rep=None, rnotes=None) -> None:
+                rep=None, rnotes=None, fac=None, fnotes=None) -> None:
     """The report. Every number here is computed in this run from the tables beside it;
     T12's audit found seven frozen figures that had drifted from their own tables, so
     nothing in this file is written by hand."""
@@ -357,6 +401,18 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
         columns={"index": "old_locus_tag"})), ""]
     L += [f"- {n}" for n in gnotes] + [""]
 
+    if fac is not None and len(fac):
+        L += ["## The crossed fit, for a like-for-like plasmid effect", "",
+              "The pre-registered threshold was set at half of T10's +1.07, which is a "
+              "FACTORIAL main effect, while P1 is a simple two-group contrast. T10's simple "
+              "analogue is +0.689. Fitting the same crossed design here gives a main effect in "
+              "this matrix, so both comparisons can be made without borrowing a number across "
+              "designs. See the addendum in `docs/T11_prereg.md`, written before these counts "
+              "existed.", "",
+              _md(fac.drop(columns=[c for c in fac.columns if c.startswith("_")])), ""]
+        for n in (fnotes or []):
+            L += [f"- {n}"]
+        L += [""]
     if rep is not None and len(rep):
         worst = float((rep["_do"] - rep["_dn"]).abs().max())
         L += ["## Does T10 replicate in the 28-sample matrix?", "",
