@@ -26,3 +26,6 @@ rm -rf data/bam/TEST_SE data/qc_tmp/TEST data/qc_tmp/TEST_SE
 # T11's level scale must stay identical to the committed antisense ceiling's; see the script.
 echo "== level scale"
 "$PY" tests/check_level_scale.py
+
+echo "== t11 config"
+"$PY" tests/check_t11_config.py
