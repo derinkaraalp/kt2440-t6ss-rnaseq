@@ -1,0 +1,13 @@
+contrast	unit B median log2FC	tested direction	observed direction	significant	background	p vs background	K1 median	p vs K1	target	target log2FC	target lfcSE	target padj	pair_id
+P1  THE decisive arm: pmr deleted, plasmid still present in both arms	0.636	down	up	0/9	4%	1.0	-0.002	0.9999	PP_2624	n/a	n/a	n/a	P1
+B1  turB deletion, plasmid in both arms	0.432	up	up	0/1	0%	1.0	0.016	0.0556	PP_2624	n/a	n/a	n/a	B1
+B2  turB deletion, no plasmid either arm	-0.149	up	down	0/11	0%	1.0	0.966	1.0	PP_2624	n/a	n/a	n/a	B2
+A1  turA deletion, plasmid in both arms	0.786	up	up	9/15	23%	0.0022	0.36	0.0004	PP_2624	+1.07	0.33	0.0042	A1
+A2  turA deletion, no plasmid either arm	-0.046	up	down	0/15	4%	1.0	0.517	0.9999	PP_2624	+0.66	0.54	0.6522	A2
+L1  plasmid alone, turA intact	0.691	up	up	2/13	12%	0.4821	0.409	0.0072	PP_2624	+0.69	0.50	0.3524	L1
+P1s  THE decisive arm: pmr deleted, plasmid still present in both arms, stationary phase	0.216	down	up	0/13	1%	1.0	0.068	0.9051	PP_2624	+0.22	0.33	0.8627	P1s
+B1s  turB deletion, plasmid in both arms, stationary phase	0.191	up	up	0/1	0%	1.0	0.464	0.9231	PP_2624	n/a	n/a	n/a	B1s
+B2s  turB deletion, no plasmid either arm, stationary phase	-0.065	up	down	0/5	0%	1.0	0.382	0.997	PP_2624	n/a	n/a	n/a	B2s
+A1s  turA deletion, plasmid in both arms, stationary phase	-0.091	up	down	0/14	1%	1.0	0.438	1.0	PP_2624	+0.25	0.34	0.9922	A1s
+A2s  turA deletion, no plasmid either arm, stationary phase	0.283	up	up	0/12	0%	1.0	0.05	0.1281	PP_2624	+0.96	0.69	0.9998	A2s
+L1s  plasmid alone, turA intact, stationary phase	1.371	up	up	8/15	25%	0.0182	-0.647	0.0	PP_2624	+1.55	0.54	0.0195	L1s

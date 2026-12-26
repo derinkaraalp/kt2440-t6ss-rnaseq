@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.24 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.25 seconds.
+
+Fitting LFCs...
+... done in 0.71 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.33 seconds.
+
+Log2 fold change & Wald test p-value: group turA_noplasmid_stat vs WT_noplasmid_stat
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   647.211204       -0.093464  0.591678 -0.157964  0.874485  0.999783
+PP_RS00010   639.212759        0.248757  0.554630  0.448509  0.653786  0.999783
+PP_RS00015   340.818236        0.457969  0.585952  0.781581  0.434461  0.999783
+PP_RS00020  2316.009716        0.234877  0.522324  0.449677  0.652943  0.999783
+PP_RS00025   623.111589        0.010782  0.509502  0.021162  0.983116  0.999783
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  1857.104091        0.895514  0.743221  1.204909  0.228238  0.999783
+PP_RS28230  2099.589053        0.908050  0.728160  1.247047  0.212380  0.999783
+PP_RS28235  1841.861022        0.862791  0.757666  1.138747  0.254809  0.999783
+PP_RS28240   934.720483        0.450376  0.620496  0.725834  0.467941  0.999783
+PP_RS28245   190.277117        0.621257  0.604100  1.028400  0.303762  0.999783
+
+[5703 rows x 6 columns]
+[deseq2:A2s_s0] design ~group; turA_noplasmid_stat_vs_WT_noplasmid_stat; genes tested 5703 of 5719; padj<0.05: 29; size factors {'SRX7584766': 0.8759, 'SRX7584788': 0.9529, 'SRX7584790': 1.4124, 'SRX7584792': 0.8485}
+[deseq2:A2s_s0] wrote results/naps/de/de_A2s_s0.tsv

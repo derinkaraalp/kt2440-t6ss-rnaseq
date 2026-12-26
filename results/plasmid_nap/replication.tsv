@@ -1,0 +1,4 @@
+contrast	what	T10 unit B median	T11 unit B median	T10 significant	T11 significant	T10 p vs background	T11 p vs background	T10 p vs K1	T11 p vs K1
+A1 / H1_s0	turA deleted, pCAR1 in both arms	0.786	0.786	9/15	9/15	0.0022	0.0022	0.0004	0.0004
+A2 / H2_s0	turA deleted, no plasmid in either arm	-0.046	-0.046	0/15	0/15	1.0	1.0	0.9999	0.9999
+L1 / H3_s0	plasmid alone, turA intact	0.689	0.691	2/15	2/13	0.5457	0.4821	0.0352	0.0072

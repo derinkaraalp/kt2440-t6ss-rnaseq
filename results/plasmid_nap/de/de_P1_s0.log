@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.78 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 0.88 seconds.
+
+Fitting LFCs...
+... done in 0.53 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.25 seconds.
+
+Log2 fold change & Wald test p-value: group pmr_pCAR1_log vs WT_pCAR1_log
+               baseMean  log2FoldChange  ...        pvalue      padj
+Geneid                                   ...                        
+PP_RS00005  1400.508814       -0.819120  ...  1.837479e-04  0.002272
+PP_RS00010  1624.591629       -0.983080  ...  1.488856e-05  0.000329
+PP_RS00015   828.061753       -0.975368  ...  6.396936e-05  0.000998
+PP_RS00020  3707.440203       -0.931878  ...  2.499179e-05  0.000501
+PP_RS00025  1707.293433       -0.041097  ...  8.591236e-01  0.918508
+...                 ...             ...  ...           ...       ...
+PP_RS28225  7237.540878       -1.097654  ...  1.182694e-06  0.000042
+PP_RS28230  8225.065361       -1.072470  ...  1.976735e-06  0.000064
+PP_RS28235  5954.829341       -1.207566  ...  8.654582e-07  0.000032
+PP_RS28240  3532.416903       -1.129622  ...  1.417661e-08  0.000001
+PP_RS28245  1001.203175       -0.828484  ...  1.570818e-04  0.002008
+
+[5709 rows x 6 columns]
+[deseq2:P1_s0] design ~group; pmr_pCAR1_log_vs_WT_pCAR1_log; genes tested 5709 of 5719; padj<0.05: 1099; size factors {'SRX7584777': 0.8899, 'SRX7584771': 0.8354, 'SRX7584781': 0.9334, 'SRX7584783': 1.4516}
+[deseq2:P1_s0] wrote results/naps/de/de_P1_s0.tsv

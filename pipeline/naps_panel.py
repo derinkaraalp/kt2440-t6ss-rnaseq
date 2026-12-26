@@ -12,7 +12,7 @@ Every arm is priced against the three controls the pre-registration names:
   3. the antisense ceiling of `results/controls/ceiling/per_set.tsv` - this study is unstranded,
      so an arm below the ceiling cannot measure sense transcription of the unit at all.
 
-Writes results/naps/{NOTES.md, per_contrast.tsv, per_arm.tsv, genotype.tsv} and de/.
+Writes results/plasmid_nap/{NOTES.md, per_contrast.tsv, per_arm.tsv, genotype.tsv} and de/.
 Run from the repository root:  /opt/t6ss-venv/bin/python pipeline/naps_panel.py
 """
 import sys
@@ -27,7 +27,7 @@ from remaining_patterns import counts_path, fc_read, locus_map, qc_row, run_dese
 from antisense_ceiling import SETS, ref_scale, rel_levels
 
 STUDY = "NAPs"
-OUT = Path("results/naps")
+OUT = Path("results/plasmid_nap")
 SAMPLES = Path("config/t11_samples.tsv")
 CONTRASTS = Path("config/t11_contrasts.tsv")
 
@@ -162,7 +162,7 @@ REPLICATES = {"A1": ("H1_s0", "turA deleted, pCAR1 in both arms"),
 def replication_table(per: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
     """T10's numbers beside T11's, computed by the SAME function on both.
 
-    results/controls/de/ holds T10's 8-sample fits; results/naps/de/ holds this task's fits in
+    results/controls/de/ holds T10's 8-sample fits; results/plasmid_nap/de/ holds this task's fits in
     the 28-sample matrix. Only the input matrix differs - the arithmetic is contrast_row either
     way - so a disagreement here is a disagreement about the data, not about the method."""
     rows, notes = [], []
@@ -395,10 +395,6 @@ def main() -> None:
     return per, arm, gt, turb, gnotes, skipped, (strict, p95)
 
 
-if __name__ == "__main__":
-    main()
-
-
 def _md(df: pd.DataFrame) -> str:
     return df.to_markdown(index=False)
 
@@ -541,3 +537,7 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
           "gene, so this is not a clean factorial and P1 is the only contrast that can separate "
           "the two mechanisms.", ""]
     (OUT / "NOTES.md").write_text("\n".join(L) + "\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.96 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+Fitting MAP dispersions...
+... done in 1.33 seconds.
+
+Fitting LFCs...
+... done in 0.75 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.31 seconds.
+
+Log2 fold change & Wald test p-value: turA del vs wt
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005  1347.589458       -0.575556  0.206894 -2.781885  0.005404  0.030713
+PP_RS00010  1571.426961       -0.610356  0.216120 -2.824153  0.004741  0.027883
+PP_RS00015   766.016764       -0.695103  0.212818 -3.266184  0.001090  0.009288
+PP_RS00020  3607.574339       -0.627737  0.237402 -2.644192  0.008189  0.041491
+PP_RS00025  1099.003550       -0.200373  0.188186 -1.064759  0.286985  0.469575
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  7346.111210       -0.477437  0.295100 -1.617881  0.105688  0.244624
+PP_RS28230  7973.480066       -0.532566  0.309683 -1.719717  0.085484  0.211563
+PP_RS28235  6539.144519       -0.452943  0.316765 -1.429902  0.152745  0.311317
+PP_RS28240  3305.039886       -0.576571  0.331426 -1.739667  0.081917  0.204955
+PP_RS28245   912.950893       -0.362191  0.344754 -1.050577  0.293453  0.475935
+
+[5717 rows x 6 columns]
+[deseq2:fac_turA_main] design ~turA + plasmid; del_vs_wt; genes tested 5717 of 5719; padj<0.05: 1212; size factors {'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584777': 1.1082, 'SRX7584771': 1.0275, 'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
+[deseq2:fac_turA_main] wrote results/naps/de/de_fac_turA_main.tsv

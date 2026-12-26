@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.74 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 0.96 seconds.
+
+Fitting LFCs...
+... done in 0.54 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.31 seconds.
+
+Log2 fold change & Wald test p-value: group turA_pCAR1_log vs WT_pCAR1_log
+               baseMean  log2FoldChange  ...        pvalue          padj
+Geneid                                   ...                            
+PP_RS00005  1347.593885       -1.022046  ...  4.236151e-10  6.253523e-09
+PP_RS00010  1600.515376       -1.091546  ...  2.646329e-12  6.047391e-11
+PP_RS00015   800.016082       -1.170973  ...  1.617407e-12  3.834127e-11
+PP_RS00020  3545.722242       -1.173792  ...  1.641230e-14  5.823817e-13
+PP_RS00025  1466.795818       -0.559880  ...  1.198157e-04  5.707336e-04
+...                 ...             ...  ...           ...           ...
+PP_RS28225  7149.973986       -1.200069  ...  3.199852e-16  1.617766e-14
+PP_RS28230  7912.893050       -1.303554  ...  2.062985e-17  1.419980e-15
+PP_RS28235  5922.571249       -1.283411  ...  4.106867e-16  1.988350e-14
+PP_RS28240  3541.810229       -1.160625  ...  6.932699e-15  2.676115e-13
+PP_RS28245  1025.549773       -0.768339  ...  3.896972e-07  3.269222e-06
+
+[5713 rows x 6 columns]
+[deseq2:A1_s0] design ~group; turA_pCAR1_log_vs_WT_pCAR1_log; genes tested 5713 of 5719; padj<0.05: 2460; size factors {'SRX7584777': 0.8722, 'SRX7584771': 0.8371, 'SRX7584773': 1.1423, 'SRX7584775': 1.2212}
+[deseq2:A1_s0] wrote results/naps/de/de_A1_s0.tsv

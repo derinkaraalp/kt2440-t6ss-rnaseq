@@ -1,0 +1,46 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.16 seconds.
+
+Fitting dispersion trend curve...
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:807: UserWarning: The dispersion trend curve fitting did not converge. Switching to a mean-based dispersion trend.
+  self._fit_parametric_dispersion_trend(vst)
+... done in 0.06 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.41 seconds.
+
+Fitting LFCs...
+... done in 0.71 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.38 seconds.
+
+Log2 fold change & Wald test p-value: group turB_noplasmid_stat vs WT_noplasmid_stat
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   675.546334        0.071989  0.752429  0.095675  0.923779  0.999904
+PP_RS00010   740.039377        0.649717  0.700690  0.927253  0.353795  0.999904
+PP_RS00015   376.246447        0.726169  0.727850  0.997691  0.318429  0.999904
+PP_RS00020  2445.643228        0.411050  0.678612  0.605722  0.544700  0.999904
+PP_RS00025   608.281620       -0.021448  0.608431 -0.035251  0.971879  0.999904
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  1562.357579        0.528768  0.847008  0.624277  0.532445  0.999904
+PP_RS28230  1802.517798        0.591282  0.854537  0.691933  0.488980  0.999904
+PP_RS28235  1478.403054        0.374833  0.855990  0.437894  0.661463  0.999904
+PP_RS28240  1114.224900        0.894694  0.847866  1.055230  0.291320  0.999904
+PP_RS28245   224.246857        1.014337  0.839893  1.207697  0.227164  0.999904
+
+[5686 rows x 6 columns]
+[deseq2:B2s_s0] design ~group; turB_noplasmid_stat_vs_WT_noplasmid_stat; genes tested 5686 of 5719; padj<0.05: 18; size factors {'SRX7584766': 0.8915, 'SRX7584788': 0.9597, 'SRX7584768': 1.1228, 'SRX7584770': 1.0373}
+[deseq2:B2s_s0] wrote results/naps/de/de_B2s_s0.tsv

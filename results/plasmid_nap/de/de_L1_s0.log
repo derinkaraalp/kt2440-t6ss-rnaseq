@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 0.85 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.07 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 0.90 seconds.
+
+Fitting LFCs...
+... done in 0.51 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.29 seconds.
+
+Log2 fold change & Wald test p-value: group WT_pCAR1_log vs WT_noplasmid_log
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005  1558.411805       -0.212534  0.187745 -1.132037  0.257619  0.458318
+PP_RS00010  1834.345978       -0.144007  0.183605 -0.784331  0.432846  0.630429
+PP_RS00015   917.899417       -0.098557  0.190426 -0.517560  0.604766  0.763329
+PP_RS00020  4194.932867       -0.182636  0.186098 -0.981397  0.326397  0.531180
+PP_RS00025  1175.344568        0.562476  0.182898  3.075350  0.002103  0.013623
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  8058.503590       -0.031465  0.194731 -0.161583  0.871634  0.930481
+PP_RS28230  8880.010274        0.040369  0.210713  0.191585  0.848067  0.920893
+PP_RS28235  6963.714462       -0.104488  0.187977 -0.555856  0.578309  0.744493
+PP_RS28240  3820.868852        0.076057  0.237268  0.320553  0.748549  0.856779
+PP_RS28245  1005.473070        0.087350  0.264358  0.330422  0.741081  0.852096
+
+[5710 rows x 6 columns]
+[deseq2:L1_s0] design ~group; WT_pCAR1_log_vs_WT_noplasmid_log; genes tested 5710 of 5719; padj<0.05: 1179; size factors {'SRX7584765': 0.9257, 'SRX7584787': 0.9507, 'SRX7584777': 1.118, 'SRX7584771': 1.016}
+[deseq2:L1_s0] wrote results/naps/de/de_L1_s0.tsv

@@ -1,0 +1,42 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.23 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.08 seconds.
+
+Fitting MAP dispersions...
+... done in 1.25 seconds.
+
+Fitting LFCs...
+... done in 0.79 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.29 seconds.
+
+Log2 fold change & Wald test p-value: plasmid pCAR1 vs none
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005  1347.589458       -0.637422  0.206893 -3.080924  0.002064  0.006450
+PP_RS00010  1571.426961       -0.604882  0.216119 -2.798837  0.005129  0.013785
+PP_RS00015   766.016764       -0.552658  0.212813 -2.596916  0.009406  0.022463
+PP_RS00020  3607.574339       -0.708979  0.237402 -2.986405  0.002823  0.008344
+PP_RS00025  1099.003550        0.217242  0.188191  1.154369  0.248349  0.336050
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225  7346.111210       -0.735718  0.295100 -2.493110  0.012663  0.028751
+PP_RS28230  7973.480066       -0.711683  0.309683 -2.298106  0.021556  0.044044
+PP_RS28235  6539.144519       -0.914690  0.316765 -2.887596  0.003882  0.010911
+PP_RS28240  3305.039886       -0.492920  0.331426 -1.487271  0.136943  0.205595
+PP_RS28245   912.950893       -0.305392  0.344754 -0.885825  0.375712  0.470319
+
+[5717 rows x 6 columns]
+[deseq2:fac_plasmid_main] design ~turA + plasmid; pCAR1_vs_none; genes tested 5717 of 5719; padj<0.05: 2871; size factors {'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584777': 1.1082, 'SRX7584771': 1.0275, 'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
+[deseq2:fac_plasmid_main] wrote results/naps/de/de_fac_plasmid_main.tsv

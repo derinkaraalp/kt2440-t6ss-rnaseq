@@ -1,0 +1,46 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.00 seconds.
+
+Fitting dispersion trend curve...
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:807: UserWarning: The dispersion trend curve fitting did not converge. Switching to a mean-based dispersion trend.
+  self._fit_parametric_dispersion_trend(vst)
+... done in 0.06 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.20 seconds.
+
+Fitting LFCs...
+... done in 0.71 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.28 seconds.
+
+Log2 fold change & Wald test p-value: group WT_pCAR1_stat vs WT_noplasmid_stat
+               baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
+Geneid                                                                         
+PP_RS00005   560.297695       -0.918556  0.516924 -1.776963  0.075574  0.161661
+PP_RS00010   503.912622       -0.804959  0.488851 -1.646633  0.099634  0.199582
+PP_RS00015   243.181377       -0.878405  0.477099 -1.841138  0.065601  0.146308
+PP_RS00020  1636.804858       -1.313612  0.451010 -2.912602  0.003584  0.017704
+PP_RS00025   889.653499        0.689231  0.438918  1.570297  0.116346  0.224090
+...                 ...             ...       ...       ...       ...       ...
+PP_RS28225   969.917078       -1.465474  0.564976 -2.593869  0.009490  0.035832
+PP_RS28230  1103.365306       -1.401822  0.552862 -2.535572  0.011226  0.040440
+PP_RS28235   837.746461       -2.566458  0.574535 -4.467014  0.000008  0.000155
+PP_RS28240   635.412052       -1.100264  0.477115 -2.306076  0.021106  0.063981
+PP_RS28245   142.190760       -0.456854  0.500372 -0.913029  0.361227  0.498725
+
+[5705 rows x 6 columns]
+[deseq2:L1s_s0] design ~group; WT_pCAR1_stat_vs_WT_noplasmid_stat; genes tested 5705 of 5719; padj<0.05: 1711; size factors {'SRX7584766': 0.7995, 'SRX7584788': 0.8669, 'SRX7584786': 0.6952, 'SRX7584772': 1.931}
+[deseq2:L1s_s0] wrote results/naps/de/de_L1s_s0.tsv

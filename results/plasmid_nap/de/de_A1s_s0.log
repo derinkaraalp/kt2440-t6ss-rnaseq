@@ -1,0 +1,44 @@
+Fitting size factors...
+Using None as control genes, passed at DeseqDataSet initialization
+... done in 0.00 seconds.
+
+Fitting dispersions...
+... done in 1.22 seconds.
+
+Fitting dispersion trend curve...
+... done in 0.09 seconds.
+
+/opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
+  self.fit_dispersion_prior()
+Fitting MAP dispersions...
+... done in 1.35 seconds.
+
+Fitting LFCs...
+... done in 0.70 seconds.
+
+Calculating cook's distance...
+... done in 0.00 seconds.
+
+Replacing 0 outlier genes.
+
+Running Wald tests...
+... done in 0.37 seconds.
+
+Log2 fold change & Wald test p-value: group turA_pCAR1_stat vs WT_pCAR1_stat
+               baseMean  log2FoldChange  ...        pvalue      padj
+Geneid                                   ...                        
+PP_RS00005   611.582848        0.105310  ...  6.589059e-01  0.997509
+PP_RS00010   606.316879        0.234154  ...  3.264232e-01  0.962686
+PP_RS00015   286.819825        0.261446  ...  3.201187e-01  0.955012
+PP_RS00020  1594.588302        0.304162  ...  1.828294e-01  0.863912
+PP_RS00025  1593.497802       -0.137354  ...  5.405220e-01  0.997509
+...                 ...             ...  ...           ...       ...
+PP_RS28225  1003.866979        0.645424  ...  6.428969e-03  0.166365
+PP_RS28230  1201.173142        0.686431  ...  4.241171e-03  0.119933
+PP_RS28235   640.989434        1.320657  ...  4.689143e-07  0.000070
+PP_RS28240   743.888531        0.505505  ...  3.529735e-02  0.443115
+PP_RS28245   246.820349        0.760550  ...  6.226370e-03  0.161886
+
+[5708 rows x 6 columns]
+[deseq2:A1s_s0] design ~group; turA_pCAR1_stat_vs_WT_pCAR1_stat; genes tested 5708 of 5719; padj<0.05: 143; size factors {'SRX7584786': 0.4565, 'SRX7584772': 1.2729, 'SRX7584774': 1.3451, 'SRX7584776': 1.2871}
+[deseq2:A1s_s0] wrote results/naps/de/de_A1s_s0.tsv

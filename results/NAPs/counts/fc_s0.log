@@ -1,0 +1,240 @@
+
+        ==========     _____ _    _ ____  _____  ______          _____  
+        =====         / ____| |  | |  _ \|  __ \|  ____|   /\   |  __ \ 
+          =====      | (___ | |  | | |_) | |__) | |__     /  \  | |  | |
+            ====      \___ \| |  | |  _ <|  _  /|  __|   / /\ \ | |  | |
+              ====    ____) | |__| | |_) | | \ \| |____ / ____ \| |__| |
+        ==========   |_____/ \____/|____/|_|  \_\______/_/    \_\_____/
+	  v2.0.6
+
+//========================== featureCounts setting ===========================\\
+||                                                                            ||
+||             Input files : 28 BAM files                                     ||
+||                                                                            ||
+||                           SRX7584765.bam                                   ||
+||                           SRX7584787.bam                                   ||
+||                           SRX7584777.bam                                   ||
+||                           SRX7584771.bam                                   ||
+||                           SRX7584781.bam                                   ||
+||                           SRX7584783.bam                                   ||
+||                           SRX7584789.bam                                   ||
+||                           SRX7584791.bam                                   ||
+||                           SRX7584773.bam                                   ||
+||                           SRX7584775.bam                                   ||
+||                           SRX7584767.bam                                   ||
+||                           SRX7584769.bam                                   ||
+||                           SRX7584778.bam                                   ||
+||                           SRX7584780.bam                                   ||
+||                           SRX7584766.bam                                   ||
+||                           SRX7584788.bam                                   ||
+||                           SRX7584786.bam                                   ||
+||                           SRX7584772.bam                                   ||
+||                           SRX7584782.bam                                   ||
+||                           SRX7584784.bam                                   ||
+||                           SRX7584790.bam                                   ||
+||                           SRX7584792.bam                                   ||
+||                           SRX7584774.bam                                   ||
+||                           SRX7584776.bam                                   ||
+||                           SRX7584768.bam                                   ||
+||                           SRX7584770.bam                                   ||
+||                           SRX7584779.bam                                   ||
+||                           SRX7584785.bam                                   ||
+||                                                                            ||
+||             Output file : fc_s0.txt                                        ||
+||                 Summary : fc_s0.txt.summary                                ||
+||              Paired-end : yes                                              ||
+||        Count read pairs : yes                                              ||
+||              Annotation : annotation.gff (GTF)                             ||
+||      Dir for temp files : results/NAPs/counts                              ||
+||                                                                            ||
+||                 Threads : 4                                                ||
+||                   Level : meta-feature level                               ||
+||      Multimapping reads : not counted                                      ||
+|| Multi-overlapping reads : not counted                                      ||
+||   Min overlapping bases : 1                                                ||
+||                                                                            ||
+\\============================================================================//
+
+//================================= Running ==================================\\
+||                                                                            ||
+|| Load annotation file annotation.gff ...                                    ||
+||    Features : 5719                                                         ||
+||    Meta-features : 5719                                                    ||
+||    Chromosomes/contigs : 1                                                 ||
+||                                                                            ||
+|| Process BAM file SRX7584765.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6309031                                              ||
+||    Successfully assigned alignments : 5497392 (87.1%)                      ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584787.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6920074                                              ||
+||    Successfully assigned alignments : 6017253 (87.0%)                      ||
+||    Running time : 0.19 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584777.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6888327                                              ||
+||    Successfully assigned alignments : 5933059 (86.1%)                      ||
+||    Running time : 0.16 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584771.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6361266                                              ||
+||    Successfully assigned alignments : 5209512 (81.9%)                      ||
+||    Running time : 0.18 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584781.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 4941131                                              ||
+||    Successfully assigned alignments : 4378514 (88.6%)                      ||
+||    Running time : 0.10 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584783.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 7273461                                              ||
+||    Successfully assigned alignments : 6344661 (87.2%)                      ||
+||    Running time : 0.17 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584789.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5219819                                              ||
+||    Successfully assigned alignments : 4608886 (88.3%)                      ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584791.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5740916                                              ||
+||    Successfully assigned alignments : 5017111 (87.4%)                      ||
+||    Running time : 0.16 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584773.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5647372                                              ||
+||    Successfully assigned alignments : 4883709 (86.5%)                      ||
+||    Running time : 0.14 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584775.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6310210                                              ||
+||    Successfully assigned alignments : 5394219 (85.5%)                      ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584767.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6260709                                              ||
+||    Successfully assigned alignments : 4787271 (76.5%)                      ||
+||    Running time : 0.15 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584769.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5976164                                              ||
+||    Successfully assigned alignments : 5143512 (86.1%)                      ||
+||    Running time : 0.17 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584778.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 7182105                                              ||
+||    Successfully assigned alignments : 6227876 (86.7%)                      ||
+||    Running time : 0.18 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584780.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 3143254                                              ||
+||    Successfully assigned alignments : 2687832 (85.5%)                      ||
+||    Running time : 0.07 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584766.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6479560                                              ||
+||    Successfully assigned alignments : 5606887 (86.5%)                      ||
+||    Running time : 0.20 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584788.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6573024                                              ||
+||    Successfully assigned alignments : 5600373 (85.2%)                      ||
+||    Running time : 0.19 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584786.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6851429                                              ||
+||    Successfully assigned alignments : 3874804 (56.6%)                      ||
+||    Running time : 0.14 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584772.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5294634                                              ||
+||    Successfully assigned alignments : 4666671 (88.1%)                      ||
+||    Running time : 0.10 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584782.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 7184734                                              ||
+||    Successfully assigned alignments : 6404027 (89.1%)                      ||
+||    Running time : 0.19 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584784.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 7037629                                              ||
+||    Successfully assigned alignments : 6178739 (87.8%)                      ||
+||    Running time : 0.14 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584790.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6953686                                              ||
+||    Successfully assigned alignments : 6254434 (89.9%)                      ||
+||    Running time : 0.17 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584792.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6465454                                              ||
+||    Successfully assigned alignments : 5544080 (85.7%)                      ||
+||    Running time : 0.20 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584774.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 7041344                                              ||
+||    Successfully assigned alignments : 6087417 (86.5%)                      ||
+||    Running time : 0.14 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584776.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6754131                                              ||
+||    Successfully assigned alignments : 5755431 (85.2%)                      ||
+||    Running time : 0.10 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584768.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6770222                                              ||
+||    Successfully assigned alignments : 5893875 (87.1%)                      ||
+||    Running time : 0.14 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584770.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 6285002                                              ||
+||    Successfully assigned alignments : 5308056 (84.5%)                      ||
+||    Running time : 0.12 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584779.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 3786196                                              ||
+||    Successfully assigned alignments : 3335914 (88.1%)                      ||
+||    Running time : 0.06 minutes                                             ||
+||                                                                            ||
+|| Process BAM file SRX7584785.bam...                                         ||
+||    Paired-end reads are included.                                          ||
+||    Total alignments : 5644755                                              ||
+||    Successfully assigned alignments : 4886876 (86.6%)                      ||
+||    Running time : 0.10 minutes                                             ||
+||                                                                            ||
+|| Write the final count table.                                               ||
+|| Write the read assignment summary.                                         ||
+||                                                                            ||
+|| Summary of counting results can be found in file "results/NAPs/counts/fc_  ||
+|| s0.txt.summary"                                                            ||
+||                                                                            ||
+\\============================================================================//
+
