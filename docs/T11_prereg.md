@@ -128,3 +128,16 @@ post-translational. Pmr binding TurA protein need not change turA mRNA, and Pmrâ
 may still silence the paralogue promoters, so the surge can be absent while M1 holds. The
 paralogue response is a readout of TurA *gene dosage*, not necessarily of TurA *activity*.
 P1 remains the test.
+
+---
+
+## Correction, 2026-12-28, after the data were scored
+
+Recorded here rather than edited into the text above, because this document is
+pre-registered and its wording is part of the record.
+
+- The opening sentence says the plasmid raises K3 unit B "by +1.07 log2, **12 of 15** genes
+  significant". The median is right; the count is wrong. In
+  `results/controls/de/de_HNS_protein_plasmid_main.tsv` **11** of the 15 unit B genes are
+  significant and positive, not 12. Nothing in the rule or in either addendum depends on it.
+

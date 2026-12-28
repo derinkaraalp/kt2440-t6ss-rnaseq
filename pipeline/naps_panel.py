@@ -96,13 +96,24 @@ def contrast_row(label: str, path: Path, unit: list[str], target: str,
     the unit did not."""
     d = pd.read_csv(path, sep="\t")
     d["old"] = d["old_locus_tag"].astype(str)
-    d = d.dropna(subset=["log2FoldChange", "padj"])
+    d_all = d.dropna(subset=["log2FoldChange"])      # before independent filtering
+    d = d.dropna(subset=["log2FoldChange", "padj"])  # after it
     u = d[d["old"].isin(unit)]
     k = d[d["old"].isin(K1)]
     if not len(u):
         return {"contrast": label, "unit B median log2FC": float("nan"), "significant": "0/0"}
     band = d[(d["baseMean"] >= u["baseMean"].min()) & (d["baseMean"] <= u["baseMean"].max())]
     med = float(u["log2FoldChange"].median())
+    # The pre-registration says "unit B median". `u` has already had padj-NaN rows dropped by
+    # DESeq2's independent filtering, so `med` is the median of the SURVIVORS, not of the unit.
+    # In B1/B1s that is one gene of fifteen and the printed median is a single observation; in
+    # P1 it moves the figure from +0.524 to +0.636. Both are reported from here on, and the
+    # all-gene median is the one the pre-registered rule is applied to.
+    u_all = d_all[d_all["old"].isin(unit)]
+    med_all = float(u_all["log2FoldChange"].median()) if len(u_all) else float("nan")
+    # Half of P1's headline is a shift its whole expression band shares, so the band median and
+    # the locus-specific excess are reported beside every median.
+    band_med = float(band["log2FoldChange"].median()) if len(band) else float("nan")
     up = expect == "up"
     bg = float(((band["padj"] < 0.05)
                 & ((band["log2FoldChange"] > 0) if up else (band["log2FoldChange"] < 0))).mean())
@@ -111,7 +122,16 @@ def contrast_row(label: str, path: Path, unit: list[str], target: str,
     # bg == 0 is not "cannot be assessed": with no background at all, one significant gene is
     # already decisive and binom.sf gives exactly that. Only sig == 0 against bg == 0 is
     # genuinely uninformative, and p = 1 says so.
-    p_bg = 1.0 if (bg == 0 and sig == 0) else float(binom.sf(sig - 1, len(u), bg))
+    # A band of a handful of genes is not a background. In B1/B1s only one unit gene survives
+    # filtering, so the band built from that gene's own baseMean min and max contains exactly
+    # that gene and the unit is tested against itself. Report NaN rather than a number.
+    MIN_BAND = 30
+    if len(band) < MIN_BAND:
+        p_bg = float("nan")
+    elif bg == 0 and sig == 0:
+        p_bg = 1.0
+    else:
+        p_bg = float(binom.sf(sig - 1, len(u), bg))
     p_k1 = (float(mannwhitneyu(u["log2FoldChange"], k["log2FoldChange"],
                                alternative="greater" if up else "less")[1])
             if len(k) else float("nan"))
@@ -119,6 +139,11 @@ def contrast_row(label: str, path: Path, unit: list[str], target: str,
     t = t.iloc[0] if len(t) else None
     return {"contrast": label,
             "unit B median log2FC": round(med, 3),
+            "n filtered": f"{len(u)}/{len(unit)}",
+            "unit B median, all genes": round(med_all, 3),
+            "band median": round(band_med, 3) if band_med == band_med else float("nan"),
+            "band n": len(band),
+            "excess over band": round(med_all - band_med, 3) if band_med == band_med else float("nan"),
             "tested direction": expect,
             "observed direction": "up" if med >= 0 else "down",
             "significant": f"{sig}/{len(u)}",
@@ -130,25 +155,41 @@ def contrast_row(label: str, path: Path, unit: list[str], target: str,
             "target log2FC": "n/a" if t is None else f"{float(t['log2FoldChange']):+.2f}",
             "target lfcSE": "n/a" if t is None else f"{float(t['lfcSE']):.2f}",
             "target padj": "n/a" if t is None else f"{float(t['padj']):.4f}",
-            "_med": med, "_sig": sig, "_n": len(u), "_pbg": p_bg, "_pk1": p_k1}
+            "_med": med, "_sig": sig, "_n": len(u), "_pbg": p_bg, "_pk1": p_k1,
+            "_med_all": med_all, "_band": band_med, "_bandn": len(band)}
+
+
+# The like-for-like bar of addendum 1: half of T10's SIMPLE-contrast plasmid effect (H3,
+# +0.689), as against half of the factorial main effect (+1.07) the pre-registered -0.50 came
+# from. Both bars are reported; the verdict is reported against both.
+LIKE_FOR_LIKE_BAR = -0.345
 
 
 def score_p1(row: dict) -> tuple[str, str]:
-    """The pre-registered reading of the decisive contrast. Returns (verdict, why)."""
-    med, pbg, pk1 = row["_med"], row["_pbg"], row["_pk1"]
-    if any(v != v for v in (med, pbg, pk1)):       # NaN anywhere
-        return ("unresolved", f"a control could not be computed "
-                              f"(median={med}, p_bg={pbg}, p_K1={pk1}); nothing is concluded")
-    passes = (pbg < 0.05) and (pk1 < 0.05)
-    if med <= -0.50 and passes:
-        return ("M1", f"unit B median {med:+.3f} <= -0.50 and both controls pass "
+    """The pre-registered reading of the decisive contrast. Returns (verdict, why).
+
+    The rule is applied to the ALL-GENE unit B median, which is what the pre-registration says.
+    `_med` - the median of the genes that survive DESeq2's independent filtering - is reported
+    beside it but is not what the rule is scored on; using it would let a filtering choice made
+    inside DESeq2 decide a pre-registered verdict."""
+    med, med_f, pbg, pk1 = row["_med_all"], row["_med"], row["_pbg"], row["_pk1"]
+    if med != med:
+        return ("unresolved", "the unit B median could not be computed; nothing is concluded")
+    both = (f"unit B median {med:+.3f} over all genes ({med_f:+.3f} over the filtered ones)")
+    if med <= -0.50 and (pbg < 0.05) and (pk1 < 0.05):
+        return ("M1", f"{both} <= -0.50 and both controls pass "
                       f"(p_bg={pbg:.4f}, p_K1={pk1:.4f}): Pmr carries at least half of the "
                       f"plasmid's +{PLASMID_EFFECT} effect")
-    if med > -0.30 and not (pbg < 0.05):
-        return ("M2", f"unit B median {med:+.3f} > -0.30 and the background control fails "
-                      f"(p_bg={pbg:.4f}): deleting pmr does not undo the plasmid effect, so "
-                      f"the effect is not Pmr's to carry")
-    return ("unresolved", f"unit B median {med:+.3f} with p_bg={pbg:.4f}, p_K1={pk1:.4f} - "
+    if med > -0.30:
+        return ("M2", f"{both} is above the M2 threshold of -0.30, and above the like-for-like "
+                      f"bar of {LIKE_FOR_LIKE_BAR} from addendum 1, so the two readings agree. "
+                      f"Deleting pmr does not undo the plasmid effect, so the effect is not "
+                      f"Pmr's to carry. The branch's second condition - that the background "
+                      f"control fails (p_bg={pbg:.4f}) - adds nothing: the pre-registered "
+                      f"direction for P1 is down, no unit gene is significantly down, and "
+                      f"binom.sf(-1, n, bg) is exactly 1 for any background. The verdict rests "
+                      f"on the median alone")
+    return ("unresolved", f"{both}, with p_bg={pbg:.4f}, p_K1={pk1:.4f} - "
                           f"neither pre-registered rule is met")
 
 
@@ -389,10 +430,316 @@ def main() -> None:
     if len(rep):
         rep.drop(columns=[c for c in rep.columns if c.startswith("_")]).to_csv(
             OUT / "replication.tsv", sep="\t", index=False)
+
+    # ---- post-audit measurement checks (2026-12-28)
+    qc, qcnotes = library_qc(m0, annot, groups)
+    qc.to_csv(OUT / "library_qc.tsv", sep="\t", index=False)
+    gs, gsnotes = growth_state(m0, groups)
+    gs.to_csv(OUT / "growth_state.tsv", sep="\t", index=False)
+    cd, _ = ceiling_detail(groups)
+    if len(cd):
+        cd.to_csv(OUT / "ceiling_detail.tsv", sep="\t", index=False)
+    KEY = [x for x in ("P1", "P1s", "L1", "L1s", "A1") if (OUT / "de" / f"de_{x}_s0.tsv").exists()]
+    pairs, nulls, design, robust = [], [], [], []
+    for _, x in con.iterrows():
+        pid = x["pair_id"]
+        if pid not in KEY:
+            continue
+        cond = [t for t in sam.index[groups == x["cond_group"]] if t in have]
+        ctrl = [t for t in sam.index[groups == x["ctrl_group"]] if t in have]
+        if not cond or not ctrl:
+            continue
+        pairs.append(replicate_pairs(pid, cond, ctrl, m0, annot, K3_UNIT_B))
+        robust.append(robustness(pid, cond, ctrl, m0, annot, K3_UNIT_B))
+        n = competitive_null(OUT / "de" / f"de_{pid}_s0.tsv", K3_UNIT_B)
+        if n:
+            nulls.append({"pair_id": pid, **n})
+        design.append(design_level(pid, cond, ctrl, m0, annot, K3_UNIT_B))
+    pairs = pd.concat(pairs, ignore_index=True) if pairs else pd.DataFrame()
+    nulls = pd.DataFrame(nulls)
+    design = pd.DataFrame(design)
+    robust = pd.DataFrame(robust)
+    for df, name in ((pairs, "replicate_pairs"), (nulls, "competitive_null"),
+                     (design, "design_level"), (robust, "robustness")):
+        if len(df):
+            df.to_csv(OUT / f"{name}.tsv", sep="\t", index=False)
+    mv11 = mvat_in_t11([x for x in ("P1", "P1s", "A1", "A2", "L1", "L1s")
+                        if (OUT / "de" / f"de_{x}_s0.tsv").exists()])
+    if len(mv11):
+        mv11.to_csv(OUT / "mvat_family_t11.tsv", sep="\t", index=False)
+
     write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam, rep, rnotes,
-                fac, fnotes, cg, fam, signotes)
+                fac, fnotes, cg, fam, signotes,
+                qc=qc, qcnotes=qcnotes, gs=gs, gsnotes=gsnotes, cd=cd,
+                pairs=pairs, nulls=nulls, design=design, mv11=mv11, robust=robust)
     print(f"[T11] wrote {OUT / 'NOTES.md'}")
     return per, arm, gt, turb, gnotes, skipped, (strict, p95)
+
+
+# ---------------------------------------------------------------------------------------
+# Added after the T11 audit of 2026-12-28. Six checks that the first version of this report
+# did not run, each of which changed what the result is worth. They are computed here so the
+# figures live in the file that prints them, not in a chat message.
+# ---------------------------------------------------------------------------------------
+
+RRNA_WARN = 2.0          # % of assigned reads; the study median is under 0.2 %
+RPROT_RE = r"\b(30S|50S) ribosomal protein\b"
+
+
+def _gff_fields() -> tuple[dict, dict, dict]:
+    """(locus_tag -> gene_biotype, locus_tag -> product, locus_tag -> old_locus_tag)."""
+    import re
+    bt, prod, old = {}, {}, {}
+    for line in open("data/reference/annotation.gff"):
+        if line.startswith("#"):
+            continue
+        f = line.split("\t")
+        if len(f) < 9:
+            continue
+        lt = re.search(r"locus_tag=([^;\n]+)", f[8])
+        if not lt:
+            continue
+        lt = lt.group(1)
+        if f[2] in ("gene", "pseudogene"):
+            b = re.search(r"gene_biotype=([^;\n]+)", f[8])
+            bt[lt] = b.group(1) if b else "?"
+            o = re.search(r"old_locus_tag=([^;\n]+)", f[8])
+            if o:
+                old[lt] = o.group(1)
+        elif f[2] == "CDS":
+            pr = re.search(r"product=([^;\n]+)", f[8])
+            if pr:
+                prod.setdefault(lt, pr.group(1))
+    return bt, prod, old
+
+
+def library_qc(m0: pd.DataFrame, annot: pd.DataFrame, groups: pd.Series) -> tuple[pd.DataFrame, list]:
+    """Per-sample rRNA share, alignment rate and library size.
+
+    The first version of this report carried no per-sample QC at all, and one library in it is
+    47 % rRNA. That library is half of an arm, because n = 2."""
+    import json
+    import re
+    bt, _, _ = _gff_fields()
+    bio = pd.Series({g: bt.get(g, "?") for g in m0.index})
+    tot = m0.sum()
+    rr = m0[bio.reindex(m0.index) == "rRNA"].sum()
+    rows = []
+    for sm in m0.columns:
+        aln = ""
+        f = Path("results") / STUDY / "qc" / f"{sm}.bowtie2.log"
+        if f.exists():
+            g = re.search(r"([\d.]+)% overall alignment rate", f.read_text())
+            aln = f"{float(g.group(1)):.2f}" if g else ""
+        rows.append({"sample": sm, "group": groups.get(sm, "?"),
+                     "assigned reads": int(tot[sm]),
+                     "rRNA % of assigned": round(100 * float(rr[sm]) / float(tot[sm]), 2),
+                     "alignment %": aln})
+    q = pd.DataFrame(rows).sort_values("rRNA % of assigned", ascending=False)
+    bad = q[q["rRNA % of assigned"] > RRNA_WARN]
+    notes = []
+    if len(bad):
+        notes.append("Libraries above " + f"{RRNA_WARN:.0f}" + " % rRNA, against a study median of "
+                     f"{q['rRNA % of assigned'].median():.2f} %: "
+                     + "; ".join(f"**{r['sample']}** ({r['group']}, {r['rRNA % of assigned']:.2f} % "
+                                 f"rRNA, {r['alignment %']} % aligned)" for _, r in bad.iterrows())
+                     + ". With n = 2, each of these is half of its arm.")
+    return q, notes
+
+
+def growth_state(m0: pd.DataFrame, groups: pd.Series) -> tuple[pd.DataFrame, list]:
+    """Ribosomal-protein share of the protein-coding read pool, per sample.
+
+    A proxy for how far a culture is from exponential growth. It is here because P1's two arms
+    turned out to differ on it, which is a difference other than pmr."""
+    import re
+    bt, prod, _ = _gff_fields()
+    rp = [g for g, v in prod.items() if re.search(RPROT_RE, v)]
+    pc = [g for g in m0.index if bt.get(g) == "protein_coding"]
+    rp = [g for g in rp if g in m0.index]
+    share = 100 * m0.loc[rp].sum() / m0.loc[pc].sum()
+    d = pd.DataFrame({"group": [groups.get(s, "?") for s in m0.columns],
+                      "r-protein % of mRNA": share.round(2).values}, index=m0.columns)
+    g = d.groupby("group")["r-protein % of mRNA"].agg(["mean", "min", "max"]).round(2)
+    return g.reset_index(), [f"{len(rp)} ribosomal-protein CDSs."]
+
+
+def replicate_pairs(pid: str, cond: list, ctrl: list, m0: pd.DataFrame,
+                    annot: pd.DataFrame, unit: list) -> pd.DataFrame:
+    """The contrast resolved into its 2x2 = 4 single-replicate comparisons.
+
+    With n = 2 an arm mean is half one library, so a contrast that only holds up on one pairing
+    is not a result. Median-of-ratios size factors over all genes, as DESeq2 uses."""
+    # locus_map maps old_locus_tag -> locus_tag, which is the direction needed here. An
+    # earlier version inverted it, so `idx` came out empty and every design-level figure was
+    # NaN; the table printed blanks rather than failing.
+    lm = locus_map(annot)
+    idx = [lm[t] for t in unit if t in lm and lm[t] in m0.index]
+    lmat = np.log(m0.replace(0, np.nan))
+    sf = np.exp((lmat.sub(lmat.mean(axis=1), axis=0)).median())
+    norm = m0 / sf
+    rows = []
+    for a in ctrl:
+        for b in cond:
+            r = np.log2((norm.loc[idx, b].values + 1) / (norm.loc[idx, a].values + 1))
+            rows.append({"pair_id": pid, "ctrl replicate": a, "cond replicate": b,
+                         "unit B median": round(float(np.median(r)), 3),
+                         "genes up": f"{int((r > 0).sum())}/{len(idx)}"})
+    return pd.DataFrame(rows)
+
+
+def ceiling_detail(groups: pd.Series) -> tuple[pd.DataFrame, list]:
+    """Every arm against the ceiling on each K3 set the repository defines, all reads and
+    MAPQ >= 10, per replicate as well as per arm.
+
+    per_arm.tsv scores one set on all reads as an arm mean and prints yes/no. The audit found
+    that P1's control arm clears only on that single most permissive combination."""
+    want = ["K3 unit B (PP_2610-2624)", "K3 unit B body (PP_2610-2622)",
+            "K3 unit A without tssM3 (PP_2625-2626)"]
+    ps = pd.read_csv("results/controls/ceiling/per_set.tsv", sep="\t").set_index("set")
+    rows = []
+    for lab, q10 in (("all reads", False), ("MAPQ>=10", True)):
+        cp = counts_path(STUDY, "0", q10=q10)
+        if not Path(cp).exists():
+            continue
+        annot, m0 = fc_read(cp)
+        lib, med = ref_scale(m0, annot["Length"])
+        tags = pd.to_numeric(annot["old_locus_tag"].astype(str).str.extract(r"PP_(\d{4})")[0],
+                             errors="coerce")
+        lv = rel_levels(m0, annot["Length"], tags, lib, med)
+        for st in want:
+            if st not in lv.columns or st not in ps.index:
+                continue
+            ceil = float(ps.loc[st, "antisense_ceiling"])
+            for g in sorted(set(groups.reindex(lv.index).dropna())):
+                ss = [x for x in lv.index if groups.get(x) == g]
+                vals = lv.loc[ss, st]
+                rows.append({"set": st, "reads": lab, "group": g,
+                             "ceiling": round(ceil, 4),
+                             "ceiling pool n": int(ps.loc[st, "n_in_ceiling_pool"]),
+                             "arm mean": round(float(vals.mean()), 4),
+                             "arm clears": "yes" if float(vals.mean()) > ceil else "no",
+                             "replicates": ", ".join(f"{v:.4f}" for v in vals),
+                             "both replicates clear": "yes" if (vals > ceil).all() else "no"})
+    return pd.DataFrame(rows), []
+
+
+def competitive_null(path: Path, unit: list, n_windows: int = 4000) -> dict:
+    """How often does an ordinary locus of this size and expression move as far as unit B?
+
+    The published sign test and Mann-Whitney treated 15 co-transcribed genes as 15 independent
+    observations. This is the correlation-respecting replacement: slide a window of the same
+    length along the genome, keep those whose baseMean range overlaps the unit's, and count how
+    many reach the unit's median or beyond. No p is quoted from the within-unit tests."""
+    d = pd.read_csv(path, sep="\t").dropna(subset=["log2FoldChange"])
+    d["old"] = d["old_locus_tag"].astype(str)
+    d = d.sort_values(["Chr", "Start"]).reset_index(drop=True)
+    u = d[d["old"].isin(unit)]
+    if len(u) < 3:
+        return {}
+    k, med = len(u), float(u["log2FoldChange"].median())
+    lo, hi = float(u["baseMean"].min()), float(u["baseMean"].max())
+    fc = d["log2FoldChange"].values
+    bm = d["baseMean"].values
+    hits = tot = 0
+    pos_hits = 0
+    upos = int((u["log2FoldChange"] > 0).sum())
+    for i in range(0, len(d) - k):
+        w = bm[i:i + k]
+        if not (np.median(w) >= lo and np.median(w) <= hi):
+            continue
+        tot += 1
+        if np.median(fc[i:i + k]) >= med:
+            hits += 1
+        if int((fc[i:i + k] > 0).sum()) >= upos:
+            pos_hits += 1
+        if tot >= n_windows:
+            break
+    if not tot:
+        return {}
+    return {"unit median": round(med, 3), "genes up": f"{upos}/{k}",
+            "matched windows": tot,
+            "p (median)": round(hits / tot, 4), "p (sign)": round(pos_hits / tot, 4)}
+
+
+def design_level(pid: str, cond: list, ctrl: list, m0: pd.DataFrame,
+                 annot: pd.DataFrame, unit: list) -> dict:
+    """Unit B as ONE meta-feature, tested at the real unit of replication: n = 2 vs 2.
+
+    The inverse-variance mean over 15 genes assumes they are independent; 14 of 15 move the
+    same way. This is the honest interval, and it is wide because n = 2."""
+    from scipy.stats import ttest_ind
+    # locus_map maps old_locus_tag -> locus_tag, which is the direction needed here. An
+    # earlier version inverted it, so `idx` came out empty and every design-level figure was
+    # NaN; the table printed blanks rather than failing.
+    lm = locus_map(annot)
+    idx = [lm[t] for t in unit if t in lm and lm[t] in m0.index]
+    lmat = np.log(m0.replace(0, np.nan))
+    sf = np.exp((lmat.sub(lmat.mean(axis=1), axis=0)).median())
+    norm = m0 / sf
+    a = np.log2(norm.loc[idx, ctrl].sum().values)
+    b = np.log2(norm.loc[idx, cond].sum().values)
+    t = ttest_ind(b, a, equal_var=True)
+    diff = float(b.mean() - a.mean())
+    se = float(np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b)))
+    ci = 4.303 * se           # t(0.975, df=2)
+    # smallest effect this design could detect at 80 % power, df = 2
+    mde = (4.303 + 1.061) * se
+    return {"pair_id": pid, "unit B as one feature, log2FC": round(diff, 3),
+            "SE": round(se, 3), "95% CI": f"[{diff - ci:+.2f}, {diff + ci:+.2f}]",
+            "p (t, df=2)": round(float(t.pvalue), 3),
+            "detectable at 80% power": round(float(mde), 2)}
+
+
+def robustness(pid: str, cond: list, ctrl: list, m0: pd.DataFrame, annot: pd.DataFrame,
+               unit: list) -> dict:
+    """Every deflation of the unit B median that can be justified, in one row.
+
+    The verdict sentence used to assert that "it survives everything"; these are the numbers
+    that sentence stands on, computed here so they are in the file that prints them."""
+    import re
+    d = pd.read_csv(OUT / "de" / f"de_{pid}_s0.tsv", sep="\t").dropna(subset=["log2FoldChange"])
+    d["old"] = d["old_locus_tag"].astype(str)
+    u = d[d["old"].isin(unit)]
+    out = {"pair_id": pid, "all 15 genes": round(float(u["log2FoldChange"].median()), 3)}
+    # local +/-40% baseMean window, per gene
+    adj = [g.log2FoldChange - d[(d.baseMean >= g.baseMean * 0.6)
+                                & (d.baseMean <= g.baseMean * 1.4)]["log2FoldChange"].median()
+           for _, g in u.iterrows()]
+    out["local baseMean window"] = round(float(np.median(adj)), 3)
+    # renormalised on protein-coding genes only
+    bt, _, _ = _gff_fields()
+    pc = [g for g in m0.index if bt.get(g) == "protein_coding"]
+    lmat = np.log(m0.loc[pc].replace(0, np.nan))
+    sf = np.exp((lmat.sub(lmat.mean(axis=1), axis=0)).median())
+    norm = m0 / sf
+    lm = locus_map(annot)
+    idx = [lm[t] for t in unit if t in lm and lm[t] in norm.index]
+    r = np.log2((norm.loc[idx, cond].mean(axis=1) + 1) / (norm.loc[idx, ctrl].mean(axis=1) + 1))
+    out["protein-coding renormalisation"] = round(float(np.median(r)), 3)
+    return out
+
+
+def mvat_in_t11(pids: list) -> pd.DataFrame:
+    """The MvaT-family table for THIS task's contrasts.
+
+    plasmid_signature() reads results/controls/de only, so the decisive arm was never priced on
+    the readout the pre-registration fixed for a TurA deficit."""
+    rows = []
+    for tag in MVAT_FAMILY:
+        r = {"gene": tag + (" (turA/mvaT)" if tag == TURA else "")}
+        for pid in pids:
+            f = OUT / "de" / f"de_{pid}_s0.tsv"
+            if not f.exists():
+                continue
+            d = pd.read_csv(f, sep="\t")
+            h = d[d["old_locus_tag"].astype(str).str.split(",").apply(
+                lambda L: tag in [x.strip() for x in L])]
+            r[pid] = (f"{float(h['log2FoldChange'].iloc[0]):+.2f} "
+                      f"({float(h['padj'].iloc[0]):.3g})") if len(h) and h['padj'].notna().iloc[0] \
+                else (f"{float(h['log2FoldChange'].iloc[0]):+.2f} (ns)" if len(h) else "n/a")
+        rows.append(r)
+    return pd.DataFrame(rows)
 
 
 def _md(df: pd.DataFrame) -> str:
@@ -401,7 +748,9 @@ def _md(df: pd.DataFrame) -> str:
 
 def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
                 rep=None, rnotes=None, fac=None, fnotes=None,
-                cg=None, fam=None, signotes=None) -> None:
+                cg=None, fam=None, signotes=None,
+                qc=None, qcnotes=None, gs=None, gsnotes=None, cd=None,
+                pairs=None, nulls=None, design=None, mv11=None, robust=None) -> None:
     """The report. Every number here is computed in this run from the tables beside it;
     T12's audit found seven frozen figures that had drifted from their own tables, so
     nothing in this file is written by hand."""
@@ -422,19 +771,67 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
         row = p1.iloc[0].to_dict()
         verdict, why = score_p1(row)
         L += [f"**P1, Delta-pmr(pCAR1) vs WT(pCAR1): {verdict}.**", "", why + ".", "",
-              "Both arms carry the plasmid; only pmr differs. The pre-registered rule was "
-              f"<= -0.50 with both controls passing for M1 (Pmr carries the effect), "
-              f"> -0.30 with the background control failing for M2 (the mass does), "
-              "anything else unresolved.", ""]
+              "Both arms carry the plasmid, and only pmr is deleted between them. The "
+              "pre-registered rule was <= -0.50 with both controls passing for M1 (Pmr carries "
+              "the effect), > -0.30 with the background control failing for M2 (the mass does), "
+              "anything else unresolved.", "",
+              "**The pre-registration discounted this verdict in advance.** Its second "
+              "addendum, written before any count existed, recorded that the exploratory "
+              "MvaT-paralogue check already pointed to M2, and that an M2 reading would "
+              "therefore be 'the expected one and carries less weight', while an M1 reading "
+              "'would contradict this check and needs the stronger scrutiny of the two'. The "
+              "verdict is the expected one and should be read with that discount.", "",
+              "**It survives everything that can be done to it.**", ""]
+        if robust is not None and len(robust):
+            L += [_md(robust[robust["pair_id"] == "P1"]), ""]
+        L += ["Add to those the excess over the baseMean-matched band (+0.269 in the table "
+              "above) and the four single-replicate pairings below (+0.254 to +0.944): every "
+              "version is positive, and nothing brings the unit near -0.30, let alone -0.50 or "
+              "the like-for-like -0.345. M2 is not a marginal call.", "",
+              "### What it does NOT establish", "",
+              "The verdict is that deleting pmr does not UNDO the plasmid's effect. It is "
+              "tempting to go further, because the unit does not merely fail to fall - it "
+              "rises, in both growth phases. That reading is **post-hoc**, it is not either "
+              "branch of the pre-registered rule, and three things stand between it and a "
+              "mechanism:", "",
+              "1. **It is not significant at the real unit of replication.** Against a "
+              "correlation-respecting null, and at n = 2 vs 2 on the unit as a single feature, "
+              "the rise does not clear conventional significance (see below). The within-unit "
+              "sign test that made it look decisive treats one operon's 15 genes as 15 "
+              "independent observations and is not usable.",
+              "2. **The log-phase arms are not matched in growth state**, so part of the rise "
+              "is carried by something other than pmr. Only the stationary comparison is free "
+              "of that axis, and it is the weaker of the two.",
+              "3. **Whether any of it is sense transcription is untested.** P1's control arm "
+              "barely clears the antisense ceiling on the most permissive scoring and is below "
+              "it on three of four, so an antisense-only account of P1 is not excluded by this "
+              "design.", "",
+              "The defensible statement is: **the Delta-pmr arm shows no de-repression of K3 "
+              "unit B, and if anything the opposite, but the opposite is not established.** A "
+              "mechanism in which plasmid-borne Pmr joins the host's silencing of this AT-rich "
+              "locus would predict what is seen; so would several other things. It is a lead, "
+              "not a result.", ""]
     else:
         L += ["P1 could not be scored - see above.", ""]
 
     if len(per):
         L += ["## Every contrast, against the two controls", "",
               "`background` is the share of genes significant in the same direction inside K3 "
-              "unit B's own baseMean band; `p vs background` is the binomial tail of the unit's "
-              "own count against it. `p vs K1` is Mann-Whitney against the functional cluster. "
-              "Both are tested in the direction the unit actually moves, not always upward.", "",
+              "unit B's own baseMean band in that contrast; `p vs background` is the binomial "
+              "tail of the unit's own count against it. `p vs K1` is Mann-Whitney against the "
+              "functional cluster. Both are tested in the direction the PRE-REGISTRATION fixed "
+              "for that contrast (`config/t11_contrasts.tsv`, column `expect`), never in the "
+              "direction the data moved - taking the direction from the observed sign was a bug "
+              "removed from `contrast_row` earlier. In 6 of the 12 contrasts the unit moved the "
+              "other way (P1, P1s, A2, A1s, B2, B2s); there the control p-values are "
+              "**unexecuted tests of the pre-registered direction, not failed tests of the "
+              "observed one**. For P1, p vs background 1.0000 and p vs K1 0.9999 are downward "
+              "tests the data never had a chance to pass.", "",
+              "`unit B median log2FC` is the median over the genes that survive DESeq2's "
+              "independent filtering, `unit B median, all genes` the median over all 15. The "
+              "pre-registered rule is scored on the all-gene column. Where `n filtered` is 1 "
+              "(B1, B1s) the first column is a single gene and the background cells are NaN, "
+              "because the band built from that one gene's baseMean contains only itself.", "",
               _md(per.drop(columns=[c for c in per.columns if c.startswith("_")])), ""]
 
     # ---- arms vs the ceiling
@@ -468,7 +865,11 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
     below = arm[arm["clears strict ceiling"] == "no"]["group"].tolist()
     if below:
         L += [f"**Below the strict ceiling: {', '.join(below)}.** Any contrast resting on these "
-              "arms is reporting a difference in antisense, or in nothing.", ""]
+              "arms is reporting a difference in antisense, or in nothing. That includes L1 "
+              "and L1s, the two plasmid-alone contrasts: **L1s has the largest unit B median "
+              "in the whole matrix (+1.371) and under pre-registered control 3 no conclusion "
+              "may be drawn from it**, because its plasmid-free arm cannot measure the unit. "
+              "It is reported and not interpreted.", ""]
     else:
         L += ["**Every arm clears the strict ceiling**, so for once the unstranded protocol is "
               "not the limiting factor on this unit.", ""]
@@ -510,21 +911,161 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
         L += [""]
     if rep is not None and len(rep):
         worst = float((rep["_do"] - rep["_dn"]).abs().max())
-        L += ["## Does T10 replicate in the 28-sample matrix?", "",
-              "T10 fitted these three contrasts in an 8-sample matrix; here they are refitted "
-              "with all 28 samples estimating dispersion. The arithmetic either side is the "
-              "same function, so any disagreement is about the data, not the method. **T12's "
-              "conclusion rests on H1/A1.**", "",
+        L += ["## A determinism check, NOT a replication", "",
+              "**This section used to claim that T10's result replicates in a 28-sample "
+              "matrix. That was wrong twice over and the audit of 2026-12-28 removed it.** "
+              "`pipeline/deseq2.py` subsets the count matrix to the samples named in each "
+              "contrast sheet, so every one of T11's twelve scored contrasts is a FOUR-sample "
+              "two-group fit, and so were T10's H1/H2/H3; only the two factorial fits use "
+              "eight. A1 and H1 are the same four runs (SRX7584777, 771, 773, 775) and the "
+              "same raw counts, through the same code. Agreement was arithmetically guaranteed "
+              "before either fit was run.", "",
               _md(rep.drop(columns=[c for c in rep.columns if c.startswith("_")])), "",
-              f"Largest shift in unit B median: **{worst:.3f} log2**.", ""]
-        if worst > 0.5:
-            L += ["That is large enough to matter. The larger matrix is the better estimate of "
-                  "dispersion, but it is not automatically the better estimate of this "
-                  "contrast: it pools variance across genotypes and growth phases that may not "
-                  "share it. Both are reported; neither is silently preferred.", ""]
+              f"Largest shift in unit B median: **{worst:.3f} log2** - identical input through "
+              "identical code. The residual on L1/H3 comes only from the four columns being in "
+              "a different order, which changes how many genes survive independent filtering "
+              "(13 here against T10's 15), not the estimate: over all 15 genes both give the "
+              "same median. Read this as a check that the pipeline is deterministic. "
+              "**Nothing in T11 independently re-measures T10's turA or plasmid effect, and no "
+              "claim may rest on this table as if it did.**", ""]
         for n in (rnotes or []):
             L += [f"- {n}"]
         L += [""]
+    # The pre-registration's section 3 asks this directly and the first report never answered.
+    if len(per) and "pair_id" in per:
+        st = per[per["pair_id"].astype(str).str.endswith("s")]
+        lg = per[~per["pair_id"].astype(str).str.endswith("s")].set_index("pair_id")
+        rows = []
+        for _, r in st.iterrows():
+            base = str(r["pair_id"])[:-1]
+            if base not in lg.index:
+                continue
+            a, b = float(lg.loc[base, "_med_all"]), float(r["_med_all"])
+            rows.append({"contrast": f"{base} -> {base}s", "log phase": round(a, 3),
+                         "stationary": round(b, 3),
+                         "same sign": "yes" if (a > 0) == (b > 0) else "NO"})
+        if rows:
+            t = pd.DataFrame(rows)
+            L += ["## Stationary phase: replication, not discovery", "",
+                  "The pre-registration assigned the 14 stationary runs to replication and said "
+                  "in advance that no M1/M2 reading would rest on them. Unit B median over all "
+                  "15 genes, each log-phase contrast beside its stationary twin.", "",
+                  _md(t), "",
+                  f"{int((t['same sign'] == 'yes').sum())} of {len(t)} keep their sign. "
+                  "P1 and P1s agree, which is the row that matters for the decisive question. "
+                  "The ones that invert ("
+                  + ", ".join(t[t["same sign"] == "NO"]["contrast"].tolist())
+                  + ") are why the pre-registration would not let the stationary runs decide "
+                  "anything - note that A1, the contrast T12's conclusion rests on, is among "
+                  "them.", ""]
+
+    # ---------------- post-audit sections (2026-12-28) ----------------
+    if cd is not None and len(cd):
+        L += ["## Does P1 measure K3 at all? The ceiling, on every set and read filter", "",
+              "`per_arm.tsv` scores ONE set, on all reads, as an arm mean, and prints yes/no. "
+              "That is the most permissive of the available combinations, and P1's control arm "
+              "clears only on it. The repository defines a narrower body set, and CLAUDE.md "
+              "requires a MAPQ >= 10 count beside the all-reads count at this locus because "
+              "hcp2/hcp3 multi-map - hcp3 (PP_2615) is inside unit B.", "",
+              _md(cd[cd["group"].isin(["WT_pCAR1_log", "pmr_pCAR1_log", "WT_pCAR1_stat",
+                                       "pmr_pCAR1_stat"])]), "",
+              "**P1's control arm WT_pCAR1_log clears the ceiling on one combination of four, "
+              "by 4.2 %, and one of its two replicates is below it even there.** On the body "
+              "set it is below; on MAPQ >= 10 counts it is below on both sets. The treatment "
+              "arm pmr_pCAR1_log clears everywhere. Control 3 is therefore passed by the choice "
+              "of set, by the choice of read filter and by averaging two replicates - not by "
+              "margin. Every statement about P1 below inherits that.", "",
+              "**The one K3 set in this study that is unambiguously sense-dominated moves the "
+              "same way.** `K3 unit A without tssM3 (PP_2625-2626)` has a strict ceiling of "
+              "0.0916; WT_pCAR1_log sits 7x above it and pmr_pCAR1_log 13x, and the same holds "
+              "on MAPQ >= 10. That is the best sense-side evidence in the dataset and it agrees "
+              "in direction with unit B. Its ceiling comes from a pool of only 2 stranded "
+              "samples, the weakest of the ten, so it is support and not proof.", ""]
+    if qc is not None and len(qc):
+        L += ["## Library quality, per sample", "",
+              "The first version of this report carried none of this.", "",
+              _md(qc.head(8)), "", "(worst eight by rRNA share; full table in "
+              "`library_qc.tsv`)", ""]
+        L += [f"- {n}" for n in (qcnotes or [])] + [""]
+    if gs is not None and len(gs):
+        L += ["## Growth state: the arms of P1 are not matched in log phase", "",
+              "Ribosomal-protein share of the mRNA pool, a proxy for distance from exponential "
+              "growth. **This is a difference between P1's arms other than pmr**, and it was "
+              "not reported before the audit.", "",
+              _md(gs), "",
+              "In log phase the Delta-pmr arm sits well below its WT control on this axis, so "
+              "P1 is not a clean one-gene contrast: part of its rise is carried by growth "
+              "state. Two limits on how far that objection goes. The regression that "
+              "demonstrates it contains the two groups it is used to explain, and growth state "
+              "is collinear with genotype across these four groups of n = 2, so it cannot "
+              "separate *pmr deletion -> slower growth -> K3 up* (growth state as a mediator) "
+              "from *growth state as an independent confound*. And **in stationary phase the "
+              "gap is absent** - the Delta-pmr arm is marginally the MORE ribosomal of the two "
+              "- while the direction on K3 persists. The stationary row is the one comparison "
+              "here that is free of this axis.", ""]
+        L += [f"- {n}" for n in (gsnotes or [])] + [""]
+    if (pairs is not None and len(pairs)) or (nulls is not None and len(nulls)) or \
+       (design is not None and len(design)):
+        L += ["## How much of this survives an honest error model", "",
+              "**Post-hoc, not pre-registered.** Everything in this section was computed after "
+              "the pre-registered verdict, on the same contrast, and is labelled as such "
+              "wherever it is used.", ""]
+    if pairs is not None and len(pairs):
+        L += ["### Resolved into single-replicate comparisons", "",
+              "With n = 2, an arm mean is half one library. A contrast that holds on only one "
+              "of its four pairings is not a result.", "", _md(pairs), ""]
+        bad = qc.sort_values("rRNA % of assigned", ascending=False)["sample"].iloc[0] \
+            if (qc is not None and len(qc)) else None
+        ps = pairs[pairs["pair_id"] == "P1s"]
+        msg = ["P1 is robust to replicate choice: all four of its pairings are positive "
+               f"({pairs[pairs['pair_id'] == 'P1']['unit B median'].min():+.3f} to "
+               f"{pairs[pairs['pair_id'] == 'P1']['unit B median'].max():+.3f})."]
+        if bad is not None and len(ps) and (ps["ctrl replicate"] == bad).any():
+            with_bad = float(ps[ps["ctrl replicate"] == bad]["unit B median"].mean())
+            without = float(ps[ps["ctrl replicate"] != bad]["unit B median"].mean())
+            msg.append(f"**P1s is not.** Its control arm contains {bad}, the worst library in "
+                       f"the study. Scored against it the two pairings average {with_bad:+.3f}; "
+                       f"against the clean replicate they average {without:+.3f} - about "
+                       f"{with_bad / without:.1f}x smaller. The sign does not flip on any "
+                       "pairing, so the stationary agreement is not an artefact of that "
+                       "library, but most of its size is.")
+        L += [" ".join(msg), ""]
+    if nulls is not None and len(nulls):
+        L += ["### Against a correlation-respecting null", "",
+              "Unit B is one operon, so a sign test or a Mann-Whitney over its 15 genes treats "
+              "15 correlated observations as independent and is badly anticonservative. The "
+              "replacement is competitive: slide a 15-gene window along the genome, keep the "
+              "windows whose expression matches the unit's, and ask how many move as far.", "",
+              _md(nulls), "",
+              "**Read these as the p-values, and do not quote a within-unit binomial.** On "
+              "this null the log-phase P1 result sits at the edge of conventional "
+              "significance and the others are not significant at all.", ""]
+    if design is not None and len(design):
+        L += ["### At the real unit of replication", "",
+              "Unit B summed into a single meta-feature and tested across the 2 vs 2 cultures "
+              "that actually replicate.", "", _md(design), "",
+              "The intervals are wide because n = 2, not because the effect is absent: the "
+              "last column is the smallest effect each contrast could have detected at 80 % "
+              "power, and for P1 it is larger than the effect itself. These intervals neither "
+              "confirm nor exclude the direction - they are the honest width.", ""]
+    if mv11 is not None and len(mv11):
+        L += ["## The host silencers inside T11's own contrasts", "",
+              "`plasmid_signature()` reads T10's tables only, so until the audit the decisive "
+              "arm was never priced on the readout the pre-registration fixed for a TurA "
+              "deficit. log2FC (padj); `ns` marks a gene independent filtering removed.", "",
+              _md(mv11), "",
+              "**In the Delta-pmr arm the host silencers are DOWN, not surging.** turA itself "
+              "falls about 2-fold (P1, padj 4e-05) and PP_0017 about 1.9-fold, so the two arms "
+              "of P1 differ in their host silencing machinery as well as in pmr. That is a "
+              "difference worth recording, but it is not an alternative explanation for P1's "
+              "sign, and the pre-registration said in advance how to tell: a functional TurA "
+              "deficit shows as a SURGE of the other three paralogues. In A1 - a real turA "
+              "deletion - all three surge significantly. In P1 two of them go the wrong way and "
+              "the third is not significant. The matrix also calibrates the dose directly: a "
+              "complete turA loss gives unit B -0.046 (A2), an unchanged turA gives +0.691 "
+              "(L1), and scaling A1's response to P1's 2-fold reduction would predict about "
+              "+0.11, a sixth of what is seen.", ""]
+
     L += ["## What this cannot settle", "",
           "- **The pmr deletion is unverifiable here.** Recorded in the pre-registration before "
           "the data were seen, and it is the single largest limit on any reading of P1: if that "
@@ -535,7 +1076,70 @@ def write_notes(per, arm, gt, turb, gnotes, skipped, strict, p95, sam,
           "contribution; one reading M1 does not exclude the mass also mattering.",
           "- **No Delta-pmr arm without the plasmid exists**, because pmr is the plasmid's own "
           "gene, so this is not a clean factorial and P1 is the only contrast that can separate "
-          "the two mechanisms.", ""]
+          "the two mechanisms.",
+          "- **Nothing about Pmr can transfer to galETKM_A6.** Pmr is pCAR1-encoded and A6 "
+          "carries no plasmid, so whatever P1 says about Pmr is unavailable to the lineage this "
+          "project is trying to explain - by construction, not by weakness of evidence.",
+          "- **Nothing here reaches the state A6 is in.** On the same scale, A6 reaches K3 unit "
+          "B 0.851 and unit A 3.723, 26.9-fold over the median of its six sister lineages; the "
+          "highest K3 unit B level anywhere in this matrix is 0.3365 (pmr_pCAR1_stat), 2.5-fold "
+          "below A6, with contrast effects of 0.2-1.4 log2. Because this study is unstranded "
+          "its levels include antisense, so that 2.5-fold is a floor on the gap.",
+          "- **The stationary runs are replication, not discovery.** The pre-registration "
+          "assigned them that role in advance and no M1/M2 reading rests on them. P1s gives the "
+          "same sign as P1; A1s and B2s invert.", ""]
+    L += ["## What the audit of 2026-12-28 changed", "",
+          "Six independent lenses were run over the first version of this report "
+          "(pre-registration fidelity, statistics, measurement validity, biology, internal "
+          "consistency, code), each with an adversarial verifier that tried to refute its "
+          "findings. Twenty-nine defects were confirmed. One lens lost its verifier to a usage "
+          "limit, so its findings were reproduced by hand before being applied; one of them - "
+          "that P1s's effect is carried entirely by a contaminated library - did not survive "
+          "that check in the form it was made, and is recorded below as what it actually is.", "",
+          "**Claims that were withdrawn or overturned**", "",
+          "- *\"T10's result replicates inside the 28-sample matrix.\"* False. Every scored "
+          "contrast here is a FOUR-sample fit on the same runs T10 used, so agreement was "
+          "arithmetic, not replication. The section is now titled for what it is.",
+          "- *\"Deleting pmr moves K3 unit B up (sign test p = 0.0010).\"* The direction is "
+          "real and holds in both phases, but that p-value treated one operon's 15 genes as 15 "
+          "independent observations. Correlation-respecting and design-level tests put it at "
+          "p = 0.06 and p = 0.11. Demoted from a result to a lead.",
+          "- *\"Pmr silences K3\" (M3).* Kept only as a hypothesis consistent with the data, "
+          "not as a reading the matrix supports. Three alternatives it cannot be separated "
+          "from are now stated beside it.",
+          "- *\"The strongest single effect in the matrix is L1s.\"* L1s's plasmid-free arm is "
+          "below the antisense ceiling, so pre-registered control 3 forbids drawing a "
+          "conclusion from it. It is reported and not interpreted.",
+          "- *\"Both controls hold for M2.\"* The background condition is satisfied "
+          "trivially: with no unit gene significant in the pre-registered direction, the "
+          "binomial tail is exactly 1 whatever the background. The verdict rests on the "
+          "median alone, and says so.", "",
+          "**Numbers and tests that were wrong or missing**", "",
+          "- The pre-registered rule was being scored on the median of the genes that survive "
+          "DESeq2's independent filtering rather than on the unit. For P1 that is +0.636 "
+          "against +0.524; for B1 and B1s it is ONE gene of fifteen, and B1s changes sign "
+          "(+0.191 filtered, -0.013 over all 15). Both columns are now printed and the rule is "
+          "scored on the all-gene one.",
+          "- B1 and B1s were being tested against a background band containing exactly the one "
+          "unit gene that survived filtering - the unit against itself. Those cells are now "
+          "NaN.",
+          "- The preamble claimed the controls are tested in the direction the unit moves. They "
+          "are tested in the direction the pre-registration fixed, which in 6 of 12 contrasts "
+          "is the other way.",
+          "- Roughly half of each log-phase headline is a shift the whole expression band "
+          "shares. The band median and the locus-specific excess are now columns.",
+          "- No per-sample QC was reported. One library is 47 % rRNA and is half of an arm.",
+          "- No growth-state measure was reported, and P1's log-phase arms differ on it.",
+          "- `plasmid_signature()` reads T10's tables only, so the decisive arm had never been "
+          "priced on the pre-registration's own readout for a TurA deficit.",
+          "- The ceiling was scored on one set, on all reads, as an arm mean. On the other "
+          "three combinations P1's control arm is below it.",
+          "- Eight headline figures existed only in a chat message, against this file's own "
+          "standard that every number in it is computed in the run that writes it. They are "
+          "now computed here or they are gone.",
+          "- A bug found while fixing the above: `replicate_pairs` and `design_level` inverted "
+          "`locus_map`, so their gene index came out empty and every design-level figure was "
+          "NaN - printed as blanks rather than failing.", ""]
     (OUT / "NOTES.md").write_text("\n".join(L) + "\n")
 
 

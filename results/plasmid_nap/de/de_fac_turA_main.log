@@ -3,16 +3,16 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 0.96 seconds.
+... done in 1.57 seconds.
 
 Fitting dispersion trend curve...
-... done in 0.07 seconds.
+... done in 0.10 seconds.
 
 Fitting MAP dispersions...
-... done in 1.33 seconds.
+... done in 1.44 seconds.
 
 Fitting LFCs...
-... done in 0.75 seconds.
+... done in 1.03 seconds.
 
 Calculating cook's distance...
 ... done in 0.00 seconds.
@@ -20,7 +20,7 @@ Calculating cook's distance...
 Replacing 0 outlier genes.
 
 Running Wald tests...
-... done in 0.31 seconds.
+... done in 0.36 seconds.
 
 Log2 fold change & Wald test p-value: turA del vs wt
                baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
@@ -39,4 +39,4 @@ PP_RS28245   912.950893       -0.362191  0.344754 -1.050577  0.293453  0.475935
 
 [5717 rows x 6 columns]
 [deseq2:fac_turA_main] design ~turA + plasmid; del_vs_wt; genes tested 5717 of 5719; padj<0.05: 1212; size factors {'SRX7584765': 0.9025, 'SRX7584787': 0.9398, 'SRX7584777': 1.1082, 'SRX7584771': 1.0275, 'SRX7584789': 0.764, 'SRX7584791': 0.7139, 'SRX7584773': 1.3893, 'SRX7584775': 1.472}
-[deseq2:fac_turA_main] wrote results/naps/de/de_fac_turA_main.tsv
+[deseq2:fac_turA_main] wrote results/plasmid_nap/de/de_fac_turA_main.tsv

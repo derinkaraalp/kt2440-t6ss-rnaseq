@@ -3,7 +3,7 @@ Using None as control genes, passed at DeseqDataSet initialization
 ... done in 0.00 seconds.
 
 Fitting dispersions...
-... done in 1.12 seconds.
+... done in 0.98 seconds.
 
 Fitting dispersion trend curve...
 ... done in 0.09 seconds.
@@ -11,10 +11,10 @@ Fitting dispersion trend curve...
 /opt/t6ss-venv/lib/python3.13/site-packages/pydeseq2/dds.py:541: UserWarning: As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.
   self.fit_dispersion_prior()
 Fitting MAP dispersions...
-... done in 1.17 seconds.
+... done in 1.27 seconds.
 
 Fitting LFCs...
-... done in 0.78 seconds.
+... done in 0.74 seconds.
 
 Calculating cook's distance...
 ... done in 0.00 seconds.
@@ -22,7 +22,7 @@ Calculating cook's distance...
 Replacing 0 outlier genes.
 
 Running Wald tests...
-... done in 0.29 seconds.
+... done in 0.31 seconds.
 
 Log2 fold change & Wald test p-value: group pmr_pCAR1_stat vs WT_pCAR1_stat
                baseMean  log2FoldChange     lfcSE      stat    pvalue      padj
@@ -41,4 +41,4 @@ PP_RS28245   231.061934        0.222142  0.274983  0.807839  0.419183  0.842346
 
 [5706 rows x 6 columns]
 [deseq2:P1s_s0] design ~group; pmr_pCAR1_stat_vs_WT_pCAR1_stat; genes tested 5706 of 5719; padj<0.05: 168; size factors {'SRX7584786': 0.3892, 'SRX7584772': 1.0973, 'SRX7584782': 1.522, 'SRX7584784': 1.5389}
-[deseq2:P1s_s0] wrote results/naps/de/de_P1s_s0.tsv
+[deseq2:P1s_s0] wrote results/plasmid_nap/de/de_P1s_s0.tsv

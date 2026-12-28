@@ -271,6 +271,31 @@ changed in substance:
 
 ## Done
 
+
+- **T11 — does pCAR1 raise K3 through Pmr, or through its mass?** (2026-12-28) All 28 runs of
+  PRJNA602340 processed; strandedness called `-s 0` from the counts (every sample's s1/s2 split
+  0.498-0.501). Pre-registered in `docs/T11_prereg.md` before any run was downloaded; scored by
+  `pipeline/naps_panel.py` into `results/plasmid_nap/`.
+  **Verdict on P1 (Delta-pmr(pCAR1) vs WT(pCAR1), log phase): M2.** Unit B median +0.524 over
+  all 15 genes, +0.636 over the 9 that survive independent filtering — far above the M2
+  threshold of -0.30 and above addendum 1's like-for-like -0.345, so both readings agree.
+  Deleting pmr does not undo the plasmid's effect on K3. The verdict survives every deflation
+  tried (local baseMean window +0.242, protein-coding renormalisation +0.534, excess over the
+  matched band +0.269, all four single-replicate pairings +0.254 to +0.944). The
+  pre-registration had discounted an M2 reading in advance as the expected one.
+  **What it does not establish.** The unit does not merely fail to fall, it rises — but that
+  reading is post-hoc and does not survive an honest error model: competitive p 0.063 against
+  baseMean-matched 15-gene windows, and +0.544 with 95% CI [-0.30, +1.39], p = 0.11 at the real
+  unit of replication (n = 2 vs 2, unit B as one feature). The log-phase arms also differ in
+  growth state (r-protein share of mRNA 10.5 % in WT_pCAR1_log against 6.5 % in pmr_pCAR1_log),
+  and P1's control arm clears the antisense ceiling on only one of four set/read-filter
+  combinations. Stated as a lead, not a result.
+  Other findings: turB identified from the counts alone as **PP_3765**; host silencers are DOWN
+  in the Delta-pmr arm (turA -1.05, padj 4e-05) but without the paralogue surge the
+  pre-registration fixed as the readout for a TurA deficit; L1s has the largest unit B median in
+  the matrix (+1.371) but its plasmid-free arm is sub-ceiling, so control 3 forbids a conclusion
+  from it. Audited by six independent lenses (29 confirmed defects); see
+  `results/plasmid_nap/NOTES.md` for every correction and what it changed.
 - **T15 — the wet-lab request. DONE 2026-12-25** (`docs/T15_wetlab_request.md`). Written, then
   audited by four adversarial lenses: 52 findings, 35 survived a refutation pass, and every
   consequential one was reproduced by hand before being applied. The first draft did not
@@ -521,13 +546,6 @@ Original task description:
 
 ## Backlog (not started)
 
-- **T11 — the arms of PRJNA602340 that T10 did not use.** 20 of 28 runs are untouched. The 4
-  log-phase `pmr` runs (SRX7584781, 7584783, ~2.0 GB) matter most: pmr is pCAR1's own
-  H-NS-family protein, so they separate "the plasmid's regulator" from "carrying a 199 kb
-  plasmid at all", which is the open question T10 ends on. The 4 log-phase `turB` runs
-  (SRX7584767, 7584769, 7584778, 7584780, ~3.6 GB) make a second, independent 2x2. The 14
-  stationary-phase runs replicate the whole design. Still unstranded, so strand stays out of
-  reach whatever is added.
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
   the suggested SeqHub regions. The sense-only unit ratio he raised is now done (see Done).
