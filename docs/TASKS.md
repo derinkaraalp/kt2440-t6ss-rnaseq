@@ -271,6 +271,64 @@ changed in substance:
 
 ## Done
 
+
+- **T11 — does pCAR1 raise K3 through Pmr, or through its mass?** (2026-12-28) All 28 runs of
+  PRJNA602340 processed; strandedness called `-s 0` from the counts (every sample's s1/s2 split
+  0.498-0.501). Pre-registered in `docs/T11_prereg.md` before any run was downloaded; scored by
+  `pipeline/naps_panel.py` into `results/plasmid_nap/`.
+  **Verdict on P1 (Delta-pmr(pCAR1) vs WT(pCAR1), log phase): M2.** Unit B median +0.524 over
+  all 15 genes, +0.636 over the 9 that survive independent filtering — far above the M2
+  threshold of -0.30 and above addendum 1's like-for-like -0.345, so both readings agree.
+  Deleting pmr does not undo the plasmid's effect on K3. The verdict survives every deflation
+  tried (local baseMean window +0.242, protein-coding renormalisation +0.534, excess over the
+  matched band +0.269, all four single-replicate pairings +0.254 to +0.944). The
+  pre-registration had discounted an M2 reading in advance as the expected one.
+  **What it does not establish.** The unit does not merely fail to fall, it rises — but that
+  reading is post-hoc and does not survive an honest error model: competitive p 0.063 against
+  baseMean-matched 15-gene windows, and +0.544 with 95% CI [-0.30, +1.39], p = 0.11 at the real
+  unit of replication (n = 2 vs 2, unit B as one feature). The log-phase arms also differ in
+  growth state (r-protein share of mRNA 10.5 % in WT_pCAR1_log against 6.5 % in pmr_pCAR1_log),
+  and P1's control arm clears the antisense ceiling on only one of four set/read-filter
+  combinations. Stated as a lead, not a result.
+  Other findings: turB identified from the counts alone as **PP_3765**; host silencers are DOWN
+  in the Delta-pmr arm (turA -1.05, padj 4e-05) but without the paralogue surge the
+  pre-registration fixed as the readout for a TurA deficit; L1s has the largest unit B median in
+  the matrix (+1.371) but its plasmid-free arm is sub-ceiling, so control 3 forbids a conclusion
+  from it. Audited by six independent lenses (29 confirmed defects); see
+  `results/plasmid_nap/NOTES.md` for every correction and what it changed.
+- **T15 — the wet-lab request. DONE 2026-12-25** (`docs/T15_wetlab_request.md`). Written, then
+  audited by four adversarial lenses: 52 findings, 35 survived a refutation pass, and every
+  consequential one was reproduced by hand before being applied. The first draft did not
+  survive its own audit, and the errors all ran one way - they made the case look stronger.
+  The framing changed, not just the numbers. The draft asked the bench to distinguish an
+  elongation wave from a short terminated transcript, on the strength of a "promoter-proximal
+  end up 13-28x, distal flat" gradient. Per gene there is no gradient: tssB3 is +4.865 and
+  PP_2623, 626 bp downstream, is -0.151 at baseMean 3.1. Nine of fifteen unit B genes have no
+  padj at all. The "proximal 12.6x" was a two-gene bin in which tssB3 was diluted by a flat
+  neighbour. The draft also asserted there is no time point between 7 and 60 min with K1 flat,
+  three lines under its own table showing a 30-minute arm with K1 at 0.90x and the distal genes
+  at 1.2x - so the public data already has that point, and it argues the operon does not come
+  up. Unit B is 16.7 kb, not 13, so a wave crosses it in ~7 min and reaches the first distal
+  gene in ~1 min: by any practical sampling time it would have passed. The request is now built
+  on three questions the data cannot answer - is the signal a real transcript or amplification
+  of a few molecules (no UMIs; the 7-minute reads sit on the 0th-3rd percentile of distinct 5'
+  positions), is the gap a start site or a processing site, and does anything past tssB3 ever
+  transcribe. 36 libraries as specified, 12 in the minimum version. Numbers corrected: the
+  toluene arm's level is 0.1522, not 1.467 (that was the contrast's standard error quoted as a
+  level, and it was the stated justification for a 12-library arm); GSE85475 is single-end at
+  11-16 M reads, not 5-7 M pairs, so the depth advice built on it was too low for the question
+  it was for; the eleven negatives run 0.007-0.125, since 0.152 is the toluene arm the same
+  draft called positive; the 5' position is good to 56 bases, not ten; A6's 1.5641 is second to
+  the 60-minute arm's 1.9588, an error this repository had already corrected once. Restored
+  caveats it had dropped: 60-69 % of reads credited to tssB3 at 7 min have their midpoint
+  outside the gene (stricter counting takes 1.044 to ~0.39), no UMIs, and "promoter" is
+  shorthand. Protocol fixes: sealing the toluene flask would oxygen-limit an obligate aerobe
+  and would not define the dose anyway; the medium is specified as M9 + glucose because LB
+  carries ~170 mM NaCl and its control sits at 0.2897; 7 min is back in the grid so a new point
+  matches the public arm; TAP was discontinued ~2017, so RppH or template-switching is named.
+  Section 10 of the document lists every change; section 11 says what still would not be
+  settled, including that a negative on the third question means RNA-seq has gone as far as it
+  usefully can and the next step is protein.
 ### T12 — why does the A6 lineage switch K2 and K3 on? (2026-12-23)
 
 **Not answered, but narrowed, and one half of an earlier claim in this file was wrong.** This
@@ -488,25 +546,6 @@ Original task description:
 
 ## Backlog (not started)
 
-- **T15 — the induction curve T13 could not build.** GSE85475 holds only 7 and 60 minutes, and
-  the two differ qualitatively: at 7 minutes unit B moves alone, at 60 the whole T6SS locus is
-  up. Everything between is unmeasured, and the ENA sweep of 2026-12-22 found no third
-  independent osmotic study of KT2440. So this is a wet-lab request rather than a reanalysis:
-  a time course at 0, 5, 10, 20, 40, 60 min under 3 % NaCl, stranded, would say whether unit B
-  leads K1 or merely precedes it. The same experiment could carry the 5' mapping T13 needs.
-  T14 adds a second arm worth running alongside it, for the same reason: the only toluene data
-  on disk is a grow-through culture harvested at mid-log, so an acute response that had
-  resolved by harvest would be invisible. A 30-minute toluene shock at the same time points,
-  matched to the salt arm's geometry, would test whether unit B answers toluene on contact -
-  the one reading T14's rules could not reach. Dose it below 0.5 g/L, toluene's aqueous
-  solubility, so the exposure is defined; the published 2 g/L is about four times that.
-- **T11 — the arms of PRJNA602340 that T10 did not use.** 20 of 28 runs are untouched. The 4
-  log-phase `pmr` runs (SRX7584781, 7584783, ~2.0 GB) matter most: pmr is pCAR1's own
-  H-NS-family protein, so they separate "the plasmid's regulator" from "carrying a 199 kb
-  plasmid at all", which is the open question T10 ends on. The 4 log-phase `turB` runs
-  (SRX7584767, 7584769, 7584778, 7584780, ~3.6 GB) make a second, independent 2x2. The 14
-  stationary-phase runs replicate the whole design. Still unstranded, so strand stays out of
-  reach whatever is added.
 - T5 — Email to João (owner, with chat Claude). Sent, and he replied on 2026-12-17: he agrees
   with the T2-T4 interpretation, confirms -s 0 counting and the K3/K2 strand layout, and accepts
   the suggested SeqHub regions. The sense-only unit ratio he raised is now done (see Done).

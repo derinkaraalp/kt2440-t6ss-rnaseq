@@ -1,0 +1,85 @@
+set	reads	group	ceiling	ceiling pool n	arm mean	arm clears	replicates	both replicates clear
+K3 unit B (PP_2610-2624)	all reads	WT_noplasmid_log	0.1853	68	0.1248	no	0.1203, 0.1293	no
+K3 unit B (PP_2610-2624)	all reads	WT_noplasmid_stat	0.1853	68	0.1368	no	0.1341, 0.1394	no
+K3 unit B (PP_2610-2624)	all reads	WT_pCAR1_log	0.1853	68	0.193	yes	0.1772, 0.2087	no
+K3 unit B (PP_2610-2624)	all reads	WT_pCAR1_stat	0.1853	68	0.2869	yes	0.2738, 0.3000	yes
+K3 unit B (PP_2610-2624)	all reads	pmr_pCAR1_log	0.1853	68	0.2702	yes	0.2451, 0.2953	yes
+K3 unit B (PP_2610-2624)	all reads	pmr_pCAR1_stat	0.1853	68	0.3365	yes	0.3294, 0.3435	yes
+K3 unit B (PP_2610-2624)	all reads	turA_noplasmid_log	0.1853	68	0.1296	no	0.1425, 0.1168	no
+K3 unit B (PP_2610-2624)	all reads	turA_noplasmid_stat	0.1853	68	0.1647	no	0.2007, 0.1287	no
+K3 unit B (PP_2610-2624)	all reads	turA_pCAR1_log	0.1853	68	0.338	yes	0.3368, 0.3392	yes
+K3 unit B (PP_2610-2624)	all reads	turA_pCAR1_stat	0.1853	68	0.281	yes	0.2689, 0.2932	yes
+K3 unit B (PP_2610-2624)	all reads	turB_noplasmid_log	0.1853	68	0.1153	no	0.1330, 0.0976	no
+K3 unit B (PP_2610-2624)	all reads	turB_noplasmid_stat	0.1853	68	0.1411	no	0.1802, 0.1019	no
+K3 unit B (PP_2610-2624)	all reads	turB_pCAR1_log	0.1853	68	0.2455	yes	0.2417, 0.2492	yes
+K3 unit B (PP_2610-2624)	all reads	turB_pCAR1_stat	0.1853	68	0.285	yes	0.2576, 0.3123	yes
+K3 unit B body (PP_2610-2622)	all reads	WT_noplasmid_log	0.1991	72	0.1295	no	0.1259, 0.1331	no
+K3 unit B body (PP_2610-2622)	all reads	WT_noplasmid_stat	0.1991	72	0.1401	no	0.1376, 0.1426	no
+K3 unit B body (PP_2610-2622)	all reads	WT_pCAR1_log	0.1991	72	0.1889	no	0.1726, 0.2052	no
+K3 unit B body (PP_2610-2622)	all reads	WT_pCAR1_stat	0.1991	72	0.2809	yes	0.2615, 0.3002	yes
+K3 unit B body (PP_2610-2622)	all reads	pmr_pCAR1_log	0.1991	72	0.2547	yes	0.2303, 0.2790	yes
+K3 unit B body (PP_2610-2622)	all reads	pmr_pCAR1_stat	0.1991	72	0.3262	yes	0.3224, 0.3300	yes
+K3 unit B body (PP_2610-2622)	all reads	turA_noplasmid_log	0.1991	72	0.129	no	0.1453, 0.1127	no
+K3 unit B body (PP_2610-2622)	all reads	turA_noplasmid_stat	0.1991	72	0.1614	no	0.1972, 0.1256	no
+K3 unit B body (PP_2610-2622)	all reads	turA_pCAR1_log	0.1991	72	0.331	yes	0.3291, 0.3329	yes
+K3 unit B body (PP_2610-2622)	all reads	turA_pCAR1_stat	0.1991	72	0.2738	yes	0.2581, 0.2894	yes
+K3 unit B body (PP_2610-2622)	all reads	turB_noplasmid_log	0.1991	72	0.1224	no	0.1402, 0.1047	no
+K3 unit B body (PP_2610-2622)	all reads	turB_noplasmid_stat	0.1991	72	0.1397	no	0.1796, 0.0999	no
+K3 unit B body (PP_2610-2622)	all reads	turB_pCAR1_log	0.1991	72	0.2359	yes	0.2384, 0.2333	yes
+K3 unit B body (PP_2610-2622)	all reads	turB_pCAR1_stat	0.1991	72	0.2771	yes	0.2534, 0.3009	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	WT_noplasmid_log	0.0916	2	0.1113	yes	0.1208, 0.1019	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	WT_noplasmid_stat	0.0916	2	0.1406	yes	0.1441, 0.1371	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	WT_pCAR1_log	0.0916	2	0.6579	yes	0.5456, 0.7702	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	WT_pCAR1_stat	0.0916	2	0.9304	yes	0.9028, 0.9579	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	pmr_pCAR1_log	0.0916	2	1.1574	yes	0.9081, 1.4066	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	pmr_pCAR1_stat	0.0916	2	1.283	yes	1.1654, 1.4006	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	turA_noplasmid_log	0.0916	2	0.23	yes	0.2650, 0.1950	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	turA_noplasmid_stat	0.0916	2	0.1641	yes	0.1830, 0.1452	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	turA_pCAR1_log	0.0916	2	1.0813	yes	1.0745, 1.0882	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	turA_pCAR1_stat	0.0916	2	0.9311	yes	0.8718, 0.9903	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	turB_noplasmid_log	0.0916	2	0.1148	yes	0.1325, 0.0971	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	turB_noplasmid_stat	0.0916	2	0.1562	yes	0.1851, 0.1273	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	turB_pCAR1_log	0.0916	2	0.9577	yes	0.8053, 1.1101	yes
+K3 unit A without tssM3 (PP_2625-2626)	all reads	turB_pCAR1_stat	0.0916	2	1.0196	yes	0.8974, 1.1417	yes
+K3 unit B (PP_2610-2624)	MAPQ>=10	WT_noplasmid_log	0.1853	68	0.1031	no	0.1006, 0.1056	no
+K3 unit B (PP_2610-2624)	MAPQ>=10	WT_noplasmid_stat	0.1853	68	0.1189	no	0.1182, 0.1196	no
+K3 unit B (PP_2610-2624)	MAPQ>=10	WT_pCAR1_log	0.1853	68	0.1671	no	0.1506, 0.1837	no
+K3 unit B (PP_2610-2624)	MAPQ>=10	WT_pCAR1_stat	0.1853	68	0.2498	yes	0.2376, 0.2621	yes
+K3 unit B (PP_2610-2624)	MAPQ>=10	pmr_pCAR1_log	0.1853	68	0.2382	yes	0.2166, 0.2598	yes
+K3 unit B (PP_2610-2624)	MAPQ>=10	pmr_pCAR1_stat	0.1853	68	0.2947	yes	0.2891, 0.3003	yes
+K3 unit B (PP_2610-2624)	MAPQ>=10	turA_noplasmid_log	0.1853	68	0.1081	no	0.1207, 0.0956	no
+K3 unit B (PP_2610-2624)	MAPQ>=10	turA_noplasmid_stat	0.1853	68	0.1459	no	0.1756, 0.1162	no
+K3 unit B (PP_2610-2624)	MAPQ>=10	turA_pCAR1_log	0.1853	68	0.2921	yes	0.2924, 0.2918	yes
+K3 unit B (PP_2610-2624)	MAPQ>=10	turA_pCAR1_stat	0.1853	68	0.2364	yes	0.2275, 0.2453	yes
+K3 unit B (PP_2610-2624)	MAPQ>=10	turB_noplasmid_log	0.1853	68	0.1027	no	0.1228, 0.0826	no
+K3 unit B (PP_2610-2624)	MAPQ>=10	turB_noplasmid_stat	0.1853	68	0.1218	no	0.1571, 0.0865	no
+K3 unit B (PP_2610-2624)	MAPQ>=10	turB_pCAR1_log	0.1853	68	0.2186	yes	0.2152, 0.2220	yes
+K3 unit B (PP_2610-2624)	MAPQ>=10	turB_pCAR1_stat	0.1853	68	0.2473	yes	0.2225, 0.2720	yes
+K3 unit B body (PP_2610-2622)	MAPQ>=10	WT_noplasmid_log	0.1991	72	0.1048	no	0.1034, 0.1063	no
+K3 unit B body (PP_2610-2622)	MAPQ>=10	WT_noplasmid_stat	0.1991	72	0.1197	no	0.1194, 0.1199	no
+K3 unit B body (PP_2610-2622)	MAPQ>=10	WT_pCAR1_log	0.1991	72	0.1591	no	0.1417, 0.1764	no
+K3 unit B body (PP_2610-2622)	MAPQ>=10	WT_pCAR1_stat	0.1991	72	0.2383	yes	0.2196, 0.2569	yes
+K3 unit B body (PP_2610-2622)	MAPQ>=10	pmr_pCAR1_log	0.1991	72	0.2179	yes	0.1976, 0.2382	no
+K3 unit B body (PP_2610-2622)	MAPQ>=10	pmr_pCAR1_stat	0.1991	72	0.2785	yes	0.2762, 0.2807	yes
+K3 unit B body (PP_2610-2622)	MAPQ>=10	turA_noplasmid_log	0.1991	72	0.1043	no	0.1202, 0.0885	no
+K3 unit B body (PP_2610-2622)	MAPQ>=10	turA_noplasmid_stat	0.1991	72	0.14	no	0.1685, 0.1114	no
+K3 unit B body (PP_2610-2622)	MAPQ>=10	turA_pCAR1_log	0.1991	72	0.2784	yes	0.2782, 0.2785	yes
+K3 unit B body (PP_2610-2622)	MAPQ>=10	turA_pCAR1_stat	0.1991	72	0.223	yes	0.2111, 0.2348	yes
+K3 unit B body (PP_2610-2622)	MAPQ>=10	turB_noplasmid_log	0.1991	72	0.1081	no	0.1283, 0.0878	no
+K3 unit B body (PP_2610-2622)	MAPQ>=10	turB_noplasmid_stat	0.1991	72	0.1178	no	0.1535, 0.0821	no
+K3 unit B body (PP_2610-2622)	MAPQ>=10	turB_pCAR1_log	0.1991	72	0.205	yes	0.2079, 0.2022	yes
+K3 unit B body (PP_2610-2622)	MAPQ>=10	turB_pCAR1_stat	0.1991	72	0.234	yes	0.2132, 0.2549	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	WT_noplasmid_log	0.0916	2	0.1134	yes	0.1223, 0.1045	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	WT_noplasmid_stat	0.0916	2	0.1418	yes	0.1468, 0.1369	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	WT_pCAR1_log	0.0916	2	0.6703	yes	0.5532, 0.7875	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	WT_pCAR1_stat	0.0916	2	0.9326	yes	0.9068, 0.9584	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	pmr_pCAR1_log	0.0916	2	1.1669	yes	0.9143, 1.4195	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	pmr_pCAR1_stat	0.0916	2	1.2857	yes	1.1690, 1.4025	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	turA_noplasmid_log	0.0916	2	0.2325	yes	0.2683, 0.1967	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	turA_noplasmid_stat	0.0916	2	0.1653	yes	0.1837, 0.1468	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	turA_pCAR1_log	0.0916	2	1.0921	yes	1.0859, 1.0983	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	turA_pCAR1_stat	0.0916	2	0.9308	yes	0.8714, 0.9903	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	turB_noplasmid_log	0.0916	2	0.1176	yes	0.1362, 0.0991	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	turB_noplasmid_stat	0.0916	2	0.1565	yes	0.1861, 0.1268	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	turB_pCAR1_log	0.0916	2	0.9628	yes	0.8125, 1.1130	yes
+K3 unit A without tssM3 (PP_2625-2626)	MAPQ>=10	turB_pCAR1_stat	0.0916	2	1.0208	yes	0.8990, 1.1425	yes

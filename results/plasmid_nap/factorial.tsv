@@ -1,0 +1,3 @@
+contrast	unit B median log2FC	n filtered	unit B median, all genes	band median	band n	excess over band	tested direction	observed direction	significant	background	p vs background	K1 median	p vs K1	target	target log2FC	target lfcSE	target padj	pair_id
+plasmid_main  (~turA + plasmid, log phase 2x2)	1.071	15/15	1.071	0.414	1504	0.656	up	up	11/15	40%	0.0091	0.203	0.0001	PP_2624	+0.93	0.26	0.0017	fac_plasmid_main
+turA_main  (~turA + plasmid, log phase 2x2)	0.457	15/15	0.457	0.255	1504	0.202	up	up	3/15	15%	0.4027	0.48	0.6731	PP_2624	+0.92	0.26	0.0048	fac_turA_main

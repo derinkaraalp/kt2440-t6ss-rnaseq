@@ -1,0 +1,6 @@
+gene	turA del, plasmid	turA del, no plasmid	plasmid alone
+PP_0017	-0.88 (padj 0.000262)	+0.50 (padj 0.491)	-0.03 (padj 0.941)
+PP_1366 (turA/mvaT)	-7.55 (padj 6.4e-08)	-10.05 (padj 7.92e-35)	+0.16 (padj 0.585)
+PP_2947	+1.16 (padj 4.27e-08)	+2.41 (padj 3.12e-13)	+0.29 (padj 0.416)
+PP_3693	+0.80 (padj 1.71e-06)	+2.57 (padj 2.4e-15)	+0.16 (padj 0.624)
+PP_3765	+1.06 (padj 1.13e-09)	+1.73 (padj 9.61e-06)	-0.33 (padj 0.309)
