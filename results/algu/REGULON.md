@@ -412,3 +412,36 @@ So the AlgU finding describes the state A6 is in. It does not explain the switch
 - **A6's two libraries are two sequencing runs of one isolate**, so nothing here carries lineage-level biological replication on the A6 side.
 - **Correlation across libraries is not a regulon.** Nothing here shows AlgU binds these promoters, or acts directly rather than through something it controls.
 - **The 7-minute dissociation is one arm of one study.** It says AlgU is not needed for the early response; it does not say what is.
+
+---
+
+## Cross-reference, 2026-12-28: what T11 does to H1
+
+The argument above turns on **H1** — turA deleted, pCAR1 in both arms, unit B median +0.786.
+T11 refitted that same contrast as **A1** inside the 28-sample matrix of PRJNA602340
+(`results/plasmid_nap/`). Three things follow, and they do not all point the same way.
+
+- **It is the same four runs.** `pipeline/deseq2.py` subsets the counts to each contrast's own
+  sheet, so A1 and H1 are the identical fit on the identical raw counts (max per-gene
+  |Δlog2FC| 2e-4). T11's "replication" of H1 was arithmetic identity and is now labelled as a
+  determinism check. **H1 has still never been independently re-measured.**
+- **At the real unit of replication it holds.** Unit B summed into one feature and tested
+  across the 2 vs 2 cultures gives **+0.857, 95 % CI [+0.37, +1.34], p = 0.017**
+  (`results/plasmid_nap/design_level.tsv`) — the strongest of the five contrasts tested that
+  way apart from L1s, and the only mutant contrast that clears it.
+- **Against a correlation-respecting null it sits exactly on the line.** Sliding a 15-gene
+  window along the genome and keeping those whose expression matches unit B's,
+  **5.0 %** of ordinary loci move as far as unit B does in A1
+  (`results/plasmid_nap/competitive_null.tsv`). The per-gene "9 of 15 significant against a
+  23 % background" above is not wrong, but it is not 15 independent observations either.
+- **The sign inverts in stationary phase.** A1s gives unit B **−0.073** against A1's +0.786
+  (`results/plasmid_nap/per_contrast.tsv`). T11's pre-registration had assigned the stationary
+  runs to replication rather than discovery, so this does not overturn H1 — but it means the
+  turA effect on K3 is not a property of the cell, only of the cell in log phase.
+
+Nothing here withdraws the mvaT lead. It narrows what the knockout arm is worth: one contrast,
+in one growth phase, never independently re-measured, significant at the design level and
+borderline against a null that respects the operon. The two limits already stated above — five
+silencers in this family, and plasmid-dependence neither shown nor excluded — are unchanged.
+T11 adds a third: **whatever pCAR1 does to K3, it is not done through Pmr** (verdict M2), so
+the plasmid's own large effect in this matrix still has no mechanism.
