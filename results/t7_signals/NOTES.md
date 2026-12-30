@@ -26,8 +26,12 @@ Positions in tssM3 (PP_2627, + strand, 3,003,420–3,007,040, 1,207 codons):
 - **GSE287362, liquid culture.** At 24 h both replicates carry it at a lower level (ratio 7.6
   and 16.3; 7 and 40 reads starting there). At 12 h neither does (0.6 and 1.3).
 - **GSE287362, downstream.** In the solid-surface samples plus-strand coverage stays raised
-  downstream of the stack, up to about 3,005,600, at roughly 10 × the upstream level. A longer
-  plus-strand RNA may start at the same 5′ end.
+  downstream of the stack at 4.1 × (12 h) and 5.8 × (24 h) the upstream level over
+  3,005,200–3,005,500. A longer plus-strand RNA may start at the same 5′ end.
+  *(Corrected 2026-12-30 from "up to about 3,005,600, at roughly 10 ×". Past 3,005,500 only the
+  24 h group stays raised, at 2.9 ×; the 12 h group falls to 0.4 × — below its own upstream
+  flank. Recomputed from `results/seqhub/perbase/R2_tssM3_internal.tsv` against the same
+  upstream window this file uses, 3,005,060–3,005,140.)*
 - **The other five datasets: no stack.** Depth over the stack is 0.6–1.8 × upstream. In the
   paired-end data only 0–7 fragments per group start at 3,005,143–3,005,148. The 7 in GSE333645
   Gluconate all have identical ends (3,005,146–3,005,403), so they are probably copies of one
@@ -40,8 +44,12 @@ Positions in tssM3 (PP_2627, + strand, 3,003,420–3,007,040, 1,207 codons):
   this study's library preparation cannot be decided with these data.
 
 ## Signal 2 — minus-strand (tssM3-antisense) RNA at ~3,005,230–3,005,455: present everywhere
-- **Present in all six datasets.** Minus-strand depth inside the RNA (3,005,280–3,005,420) is
-  1.15–4.13 × its flanks (group means):
+- **Present in all six datasets, in 15 of their 16 groups.** Minus-strand depth inside the RNA
+  (3,005,280–3,005,420) is 0.96–4.13 × its flanks (group means):
+  *(Corrected 2026-12-30 from "1.15–4.13". The lower bound contradicted this file's own table,
+  which already shows GSE287362 at 1.0; the exact group-mean minimum is 0.965, GSE287362
+  solid-surface 24 h. Across the 38 individual samples the range is 0.62–4.55 and four samples
+  sit below 1. Recomputed from the committed `results/t7_signals/per_sample.tsv`.)*
 
   | dataset | inside / flanks |
   |---|---|
