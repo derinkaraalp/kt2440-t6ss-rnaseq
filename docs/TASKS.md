@@ -272,6 +272,44 @@ changed in substance:
 ## Done
 
 
+- **SeqHub tracks — strand-split coverage over the regions proposed to Joao.** (2026-12-30)
+  Joao agreed the three regions in `docs/email_to_joao_draft.md` were the right places to look,
+  but there was nothing to load. The BAMs of six of the nine studies behind them are gone from
+  this VM; `data/cache/` (written by `cache_locus.py`) turned out to hold exactly what a track
+  needs, so nothing was re-downloaded. `pipeline/seqhub_tracks.py` -> `results/seqhub/`:
+  82 bedGraphs (9 stranded studies, 95 samples, 41 groups), per-base tables, an overview and a
+  focus figure per window, and five computed audits.
+  **What the tracks show.** (1) R1: minus-strand depth crosses the 77 bp gap into tssM3 in all
+  nine studies, and the step at the PP_2628 boundary splits exactly by layout — the 4 sharpest
+  are the 4 single-end studies (0.212-0.429), the 5 smoothest are the 5 paired ones
+  (0.021-0.055), so a smooth crossing is partly fragment depth, not biology. (2) R2: the
+  plus-strand block at 3,005,146 is in GSE287362 alone; the minus-strand 5' edge recurs at the
+  same two clusters across independent studies. (3) R3: in GSE333645 both hcp genes are read
+  almost entirely antisense (0.958-1.000) — but that is the most extreme of the nine, and
+  GSE214391 is sense-dominant over hcp3 in every group (0.297-0.350). The CLAUDE.md warning is
+  about the studies where it applies, not a property of the locus.
+  **Audited by four lenses with adversarial verifiers: 13 confirmed, 19 overstated, 6 refuted.**
+  Fixed: all 82 bedGraphs stepped backwards twice (regions written in declaration order, so
+  bedGraphToBigWig/tabix/igvtools would refuse them); `:g` cost the third decimal on 235 values
+  and would have emitted scientific notation above 1e6; the README claimed a GFF check it never
+  ran; "only roughly comparable between studies" was wrong (a within-study size factor applies
+  no cross-study correction at all); "would need the BAMs back" ignored the three studies whose
+  BAMs survive; the one-gene strand check was replaced by one over every sample and all 94 genes
+  in the cached windows, both strands (worst sense fraction 0.669, no inversion anywhere);
+  R2 was widened to 3,005,060-3,005,620 so T7's own flanking windows are on screen; the single
+  mark at 3,005,450 became the two real end clusters. `tests/check_seqhub_tracks.py` holds both
+  bedGraph conventions and was confirmed to fail on each reverted defect.
+  **Corrected elsewhere:** `results/t7_signals/NOTES.md` said the antisense RNA is raised
+  "1.15-4.13x" when its own table showed 1.0 (true group-mean minimum 0.965, and 4 of 38 samples
+  sit below 1), and that plus-strand coverage stays raised "up to about 3,005,600, at roughly
+  10x" when past 3,005,500 only the 24 h solid group holds (2.9x; the 12 h group falls to 0.4x).
+  Both corrections also went into the unsent email draft.
+  **Still open:** the tracks are MAPQ >= 10 only, so the unfiltered half of the hcp argument is
+  not in them, and the filter blanks up to 227 nt of the 259 nt the two hcp genes share exactly
+  (computed from the genome here; GSE333645, GSE149827 and ALE have long enough fragments that
+  it blanks nothing). No deduplication anywhere, so the R2 block's duplicate origin is still
+  open. No study in the set is paired-FR, so that limb of `strand_of` has no data behind it.
+
 - **T11 — does pCAR1 raise K3 through Pmr, or through its mass?** (2026-12-28) All 28 runs of
   PRJNA602340 processed; strandedness called `-s 0` from the counts (every sample's s1/s2 split
   0.498-0.501). Pre-registered in `docs/T11_prereg.md` before any run was downloaded; scored by

@@ -104,7 +104,8 @@ surface at 12 h (+0.65).
   strands on separate tracks. This is where the read-through is visible: minus-strand coverage
   continues across the gap with no drop at the PP_2628 stop codon.
 - **NC_002947.4:3,005,100–3,005,600** — two separate things inside tssM3. A discrete antisense RNA
-  of about 185–225 nt, raised 1.15–4.13× above its flanks in all six datasets; its 5′ ends at
+  of about 185–225 nt, raised 0.96–4.13× above its flanks (group means; 15 of the 16 groups
+  across the six datasets are above 1, the exception being GSE287362 solid-surface 24 h); its 5′ ends at
   3,005,438 and 3,005,451–3,005,456 are visible in the four studies whose protocol can show 5′
   ends, and its 3′ ends at 3,005,229–3,005,233 and 3,005,270–3,005,273 in the five that can show
   3′ ends (single-end dUTP libraries show 3′ ends only, single-end FR libraries 5′ ends only). It
@@ -114,7 +115,9 @@ surface at 12 h (+0.65).
   the upstream depth, weaker but present in both 24 h liquid replicates, absent at 12 h. With
   single-end reads a duplicate origin cannot be excluded, though it recurs across independent
   libraries. The window runs to 3,005,600 because the raised plus-strand coverage continues past
-  3,005,500.
+  3,005,500 — in the 24 h solid-surface group only (2.9× the upstream flank). The 12 h solid
+  group falls to 0.4× there, below its own flank, although both solid groups are raised 4.1×
+  and 5.8× between the stack and 3,005,500.
 - **hcp2 (PP_4082, 4,610,523–4,611,038) and hcp3 (PP_2615, 2,991,554–2,992,069)** — with the
   strands separate and a MAPQ filter. In GSE333645 96–100 % of their reads are antisense and their
   sense TPM is 0.5, so combined coverage makes them look like well-expressed genes; and only about

@@ -29,3 +29,8 @@ echo "== level scale"
 
 echo "== t11 config"
 "$PY" tests/check_t11_config.py
+
+# The bedGraph conventions seqhub_tracks.py writes; both were wrong once and neither is
+# visible by reading the output. See the script.
+echo "== seqhub bedgraph"
+"$PY" tests/check_seqhub_tracks.py "$T"

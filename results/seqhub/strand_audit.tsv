@@ -1,0 +1,10 @@
+study	samples	genes in a cached window	worst sense fraction, + strand genes	worst sense fraction, - strand genes	worst sample	inverted anywhere
+GSE281821	6	47 on +, 47 on -	0.8594	0.9448	SRR31337017	no
+GSE333645	6	47 on +, 47 on -	0.7874	0.9322	SRR38883647	no
+GSE149827	8	47 on +, 47 on -	0.9455	0.859	SRX8245720	no
+GSE214391	4	47 on +, 47 on -	0.7273	0.8136	SRX17737871	no
+GSE118554	6	47 on +, 47 on -	0.8416	0.8589	SRX4552620	no
+GSE287362	8	47 on +, 47 on -	0.8326	0.7348	SRX27388804	no
+ALE	14	47 on +, 47 on -	0.9268	0.6687	SRX8894558	no
+GSE322955	22	47 on +, 47 on -	0.9065	0.8249	SRX32368489	no
+GSE85475	21	47 on +, 47 on -	0.7897	0.7763	SRX2012768	no
