@@ -32,14 +32,34 @@ and one experiment worth doing
 Hi João,
 
 Thank you for the last mail — it settled the strand question and everything below is built on
-it. Quite a lot has accumulated since, so this is a single compiled update rather than another
-instalment. Four sections: what the strand problem costs your package, the ratio you asked for,
-what we found switches K3 on, and what I would like to ask of you.
+it. Quite a lot has accumulated since, so this is one compiled update rather than six
+instalments. It is long; here is the whole of it in six lines, and the detail is below if and
+when you want it.
+
+> 1. **Nine of the eleven studies we have counted are stranded.** Unstranded counting over
+>    K2/K3 is mostly measuring the opposite strand, and the error is *largest where the locus is
+>    silent* — i.e. in the control arm that anchors every fold change.
+> 2. **The sense-only unit ratio is done.** K3's condition effect changes sign in 5 of 16
+>    contrasts; K2's in 2 of 16. Definition in §2 so you can align it with yours.
+> 3. **Of sixteen challenges across two laboratories, only the osmotic ones switch K3 unit B
+>    on** — but what fires is a ~161 bp RNA in the intergenic gap, not tssB3 mRNA and not the
+>    operon. (Not the same as "the locus is otherwise silent"; see §3 and point 4.)
+> 4. **One evolved lineage has both clusters on with no stress at all**, along with the whole
+>    alginate regulon. Best lead is a missense in *mvaT*, an H-NS-family silencer; the lead is
+>    real but thin, and §4 says exactly how thin.
+> 5. **Three hypotheses died**: Pmr, the solvent reading of the toluene arm, and our own
+>    (inverted) AlgU headline.
+> 6. **What I need from you:** your 126-sample sheet and contrast list; your unit-ratio
+>    definition; your GSE333645 values; and — if Sevilla has any capacity — one Northern blot
+>    that costs no libraries and would change what we call this whole signal (§7).
+
+
 
 ## 1. How much of the package this touches
 
-We have now counted **eleven studies end to end, 131 samples**. **Nine of them are stranded** —
-eight reverse (dUTP) and one forward — and only two are unstranded
+We have now counted **ten distinct sample sets end to end, 123 distinct samples** (eleven
+study directories, but one of them reprocesses a subset of another). **Nine of the eleven are
+stranded** — eight reverse (dUTP) and one forward — and only two are unstranded
 (`results/*/strandedness_call.txt`; the nine stranded ones are 95 samples in 41 condition
 groups, `results/seqhub/groups.tsv`). I should be careful about what that does and does not
 mean: we chose these studies because they bear on T6SS, not at random, so this is a statement
@@ -48,15 +68,20 @@ count is the exception rather than the rule in the data we have both been readin
 `-s 0` over K2/K3 is therefore usually counting the wrong strand.
 
 How badly, in one study: in GSE333645 **hcp3 carries 953 antisense read pairs against 20 sense**
-(98 % antisense) and hcp2 **874 against 21** (`results/GSE333645/SUMMARY.md`). Over the whole of
+(98 % antisense) and hcp2 **874 against 21** (`results/GSE333645/SUMMARY.md`). I should scope that
+rather than let it sound general — across the nine stranded studies the antisense fraction over
+hcp3 runs from 0.048 to 1.000, and GSE214391 is *sense*-dominant over hcp3 in every one of its
+groups (`results/seqhub/r3_antisense.tsv`). GSE333645 is the most extreme of the nine, not the
+typical case. Over the whole of
 K3 unit B, **11 of its 15 genes carry more antisense than sense in the unchallenged control** of
 the salt study (`docs/T15_wetlab_request.md` §8). So for these genes an unstranded TPM is not a
 noisy version of the right number — it is mostly a measurement of the opposite strand.
 
 Two practical notes on the same locus. hcp2 and hcp3 are **511/516 identical at nucleotide
 level, with a run of 259 nt that is identical base for base**
-(`results/seqhub/README.md`), so they exchange reads. MAPQ ≥ 10 keeps only **29 % of hcp2's
-sense pairs and 40 % of hcp3's** (`results/GSE333645/SUMMARY.md`), and because the two genes lie
+(`results/seqhub/README.md`), so they exchange reads. In GSE333645 MAPQ ≥ 10 keeps only **29 % of hcp2's
+sense pairs and 40 % of hcp3's** (`results/GSE333645/SUMMARY.md`) — it is better in
+GSE281821, 46 % and 55 % — and because the two genes lie
 on opposite strands, a read placed on the wrong paralogue is also counted on the wrong strand —
 the two errors compound rather than cancel. We now report these genes with a filtered and an
 unfiltered count side by side, never one alone. One consequence worth knowing if you ever plot
@@ -65,8 +90,7 @@ libraries, so a flat middle in an hcp coverage track is the filter, not the tran
 
 ## 2. The unit ratio, rebuilt on sense reads
 
-Done, across the six stranded datasets we had counted at the time
-(`results/unit_ratio/`). The definition, spelled out so you can line it up against yours — this
+Done. The table now covers the nine stranded studies (`results/unit_ratio/`). The definition, spelled out so you can line it up against yours — this
 is the part that does not cancel:
 
 - **K3**: unit A = PP_2625–PP_2627 (your downstream group, + strand); unit B = PP_2610–PP_2624 (−).
@@ -100,10 +124,12 @@ mail — the prose said "no sign flips in 13 contrasts" while the table undernea
 16 and contained two. Corrected in place.
 
 The reason it is not a constant offset, and so does not cancel between condition and control, is
-that two errors pull opposite ways. Unit B is **43–94 % antisense almost everywhere**, which
-inflates B and pushes the ratio down. Unit A's antisense share rises sharply **only where PP_2628
-is active** — 79–85 % there against a 7–59 % background — which inflates A and pushes it up.
-Which one dominates depends on the condition.
+that two errors pull opposite ways. Unit B's antisense share runs **17.9–94.0 % in K3 and
+18.8–88.9 % in K2** across the 28 groups of each — high nearly everywhere, which inflates B and
+pushes the ratio down. Unit A's share rises sharply **only where PP_2628 is active** — 79–85 %
+there, against 2.6–64.3 % (K3) and 1.9–58.5 % (K2) elsewhere — which inflates A and pushes it up.
+Which one dominates depends on the condition. The low ends of both ranges are the one lineage in
+which the locus is actually on, which is the next paragraph.
 
 No test was applied to any of this: the groups are 2–4 samples and two of the studies are n = 2,
 so it is descriptive throughout.
@@ -117,8 +143,8 @@ in that one of them has K2 and K3 switched on (§4). Comparing that one against 
 |---|---|---|
 | K3 unit B antisense share | **18.6 %** | 77.4 – 85.0 % |
 | K3 unit A antisense share | **2.6 %** | 31.0 – 40.3 % |
-| unstranded-minus-sense error, K3 | **0.30** | 1.58 – 2.13 |
-| unstranded-minus-sense error, K2 | **0.31** | 1.30 – 1.89 |
+| shift, sense minus unstranded, K3 | **0.30** | 1.58 – 2.13 |
+| shift, sense minus unstranded, K2 | **0.31** | 1.30 – 1.89 |
 
 So the antisense is background, and when the locus is genuinely transcribed it is swamped: the
 share falls from about 80 % to about 19 % and the unstranded error falls from about 1.8 log2
@@ -182,6 +208,14 @@ depth at which DESeq2 returns a statistic at all. Whether that RNA is a transcri
 processing site, and whether the operon ever comes up, is exactly what the public data cannot
 answer.
 
+**There is one figure that carries this whole section**, and I have attached it:
+`results/controls/gap/gap_K3.png`, strand-split coverage across the 326 bp gap for 45 groups
+from ten studies (the per-base values are in `profiles.tsv` beside it). Reading down it: the
+7-minute salt arm has a minus-strand peak that rises into the gap and stops dead; its own
+time-zero control, and the imipenem and H₂O₂ arms beside it, are flat noise at 6–26 fragments;
+the second laboratory's NaCl arm shows the same rise against its own glucose control. It is also
+where §4 becomes visible — see below.
+
 One boundary on all of this, which every file in the project ends with and I will repeat here:
 this is transcription of one operon. Nothing in it says the protein is made, or that K3
 assembles.
@@ -236,6 +270,13 @@ ancestral system, sits at the genome average.
 - **KT2440 has five of these silencers, and deleting one makes three of the others surge**
   (+1.73 to +2.57 log2), so a single knockout is a floor on what losing the family does, not a
   measure of it.
+
+**The same figure shows what did *not* change.** In A6 the gap carries a clean divergent pair —
+minus-strand coverage over tssB3, plus-strand over vasI3, crossing over inside the gap — and its
+sister lineage A5 has that identical shape at roughly thirty times lower. The same two
+transitions sit at the same coordinates in K2. So the promoters were already there and already
+pointing outwards in the silent lineages; what changed in A6 is their output, not their position.
+That is consistent with a silencer being released rather than a promoter being created.
 
 What is excluded: a simple *cis* lesion. A6's own libraries read all 326 bp of the gap and all
 504 bp of tssB3 end to end and find them reference sequence. And none of this was pre-registered
@@ -364,6 +405,7 @@ Derin
 
 | file | what it shows |
 |---|---|
+| `results/controls/gap/gap_K3.png` | **the best single figure in the project.** Strand-split coverage over the K3 gap, 45 groups, ten studies: the salt peak, the flat negative controls, the second laboratory, and the A6 lineage with both units on — all readable in one column |
 | `results/stress_panel/levels.png` | all 16 arms on one axis; the three osmotic bars cross the induction cut and nothing else comes near it |
 | `results/unit_ratio/unit_ratio.png` | unstranded against sense-only, per group |
 | `docs/T15_wetlab_request.md` | the wet-lab request in full, if he is willing to take it to the bench |
