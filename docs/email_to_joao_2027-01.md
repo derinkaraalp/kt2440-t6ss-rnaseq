@@ -131,34 +131,60 @@ anchors it, and it is not something more replicates would fix.
 
 This is the part that is new to you, and I think the most interesting thing we have.
 
-**K3 unit B has an osmotic-specific promoter**, scored against a rule fixed in advance
+**Of sixteen challenges, only the osmotic ones switch K3 unit B on**, scored against a rule
+fixed in advance
 (`docs/T13_prereg.md`, scored in `results/stress_panel/PANEL.md`). Sixteen arms from two
 independent laboratories: **3 of 3 osmotic arms fire, 0 of 11 non-osmotic stress arms do** —
 H₂O₂, imipenem, copper, zinc, iron starvation, a nitrogen shift, ceftazidime and others. All
 eleven negatives have an exact Poisson 95 % upper bound below the induction cut, so they are
 negative whatever their depth rather than merely too shallow. In the cleanest arm — 3 % NaCl,
-7 minutes — tssB3 is **+4.865 log2, padj 6×10⁻¹⁶, rank 2 of 5,615 genes** in the transcriptome.
+7 minutes (≈ 513 mM) — tssB3 is **+4.865 log2, padj 6×10⁻¹⁶, rank 2 of 5,615 genes** in the
+transcriptome.
+
+I am deliberately not writing "the promoter is osmotic-specific" flat out, because the panel does
+not support that much. It says which of sixteen challenges crosses the cut. It does not say the
+locus is otherwise silent: the evolved lineage in §4 reaches a higher level than the 7-minute
+shock with no challenge at all, an unchallenged LB culture sits at 0.2897, and two further arms
+sit several-fold over M9 glucose while staying under the cut. The cut itself is worth one line —
+0.30 is **1.036× that LB control** and sits inside its own Poisson interval [0.2469, 0.3377], so
+anything landing in that band is reported as not separable from it, whatever the other rules say.
 
 And in that arm it is genuinely one-sided: **K1, the functional cluster, is flat (0.98×) and K3
 unit A is flat (0.96×)**. Both of those were pre-registered as ways the result could fail, and
 neither fires. The 60-minute arm is a different story — there K1 is up 6.6× and unit A 5.15×, so
 that arm cannot carry a promoter claim whatever its tssB3 level.
 
+One qualification on "pre-registered", because it is not uniform across the panel: the libraries
+of the arms that score induced were already on disk and counted when the rule was written, so
+*their* levels were not blind. What was blind is everything processed afterwards — all eleven
+non-osmotic arms, both medium arms, and the DESeq2 statistics of every arm whose control was
+counted later. The negative half of the result is the pre-registered half, which is the half
+that matters here.
+
 **But it is not the operon coming on, and I want to be plain about that.** At 7 minutes **92–94 %
 of the stranded, MAPQ ≥ 10 sense coverage over this kilobase sits inside a 161 bp window in the
 intergenic gap, and 0–1 % lies in tssB3's own body** (`docs/T15_wetlab_request.md` §3). The gene
 is credited only because the reads clip its 5′ end — **60–69 % of the reads featureCounts gives
 to tssB3 have their midpoint outside it**. tssC3, the gene immediately downstream, does not move
-at all in that arm, and 9 of the 15 unit B genes carry too few reads for DESeq2 to return a
-statistic. Under a stricter midpoint-plus-deduplication rule the level falls from 1.044 to about
+at all in that arm (−0.151, 626 bp away), and 9 of the 15 unit B genes carry too few reads for
+DESeq2 to return a statistic. That last point is arm-specific and I should not overstate it: in
+the *other* clean arm, the second laboratory's, tssC3 does move — +1.752 at padj 0.0014,
+consistent across both replicates and flat in all ten other arms of that study. The two clean
+arms do not have the same per-gene shape, which is itself part of what needs settling. Under a stricter midpoint-plus-deduplication rule the level falls from 1.044 to about
 0.39 — still above the cut, but at 1.3× rather than 3.5×. The libraries have no UMIs, so PCR
 duplication is not excluded.
 
 So what we have is a **sharp, salt-specific, reproducible short RNA starting about 100 bp inside
 the 326 bp gap** — two independent methods in two laboratories put its 5′ end within about fifty
-bases of each other — and no evidence that anything downstream of tssB3 is ever transcribed.
-Whether that RNA is a transcription start or a processing site, and whether the operon ever
-comes up, is exactly what the public data cannot answer.
+bases of each other — and nothing yet showing that anything downstream of tssB3 is transcribed.
+That last part is a depth limit before it is a biological one: 9 of the 15 genes sit below the
+depth at which DESeq2 returns a statistic at all. Whether that RNA is a transcription start or a
+processing site, and whether the operon ever comes up, is exactly what the public data cannot
+answer.
+
+One boundary on all of this, which every file in the project ends with and I will repeat here:
+this is transcription of one operon. Nothing in it says the protein is made, or that K3
+assembles.
 
 ## 4. The thing neither of us was looking for: the A6 lineage
 
@@ -180,19 +206,68 @@ evolved lineage switches AlgU and alginate on while K3 stays within a 2.8-fold b
 not sufficient at anything like A6's effect size. Our own file carried the opposite headline for
 a while and has been corrected in place.
 
-Reading A6's fixed differences out of the RNA-seq reads gives a better lead: a missense in
-**mvaT**, a MvaT/MvaU-family xenogeneic silencer — the class of protein that keeps horizontally
-acquired AT-rich DNA switched off, which is what K2 and K3 are. We already had a knockout of
-that gene in another dataset, and in the one contrast that can measure the locus and passes its
-controls, deleting it **raises K3 unit B by +0.79 median, tssB3 +1.07 at padj 0.004**. The
-qualifiers matter: that is about two-fold against A6's 5.4-fold, it is one contrast in one growth
-phase and the sign inverts in stationary, and **KT2440 has five of these silencers — deleting one
-makes three of the others surge**, so a single knockout does not measure what losing the family
-does. A6's own libraries read the gap and tssB3 end to end and find them reference sequence, so a
-simple cis lesion is excluded there. None of this was pre-registered; the hypothesis was read off
-the discovery data.
+Reading A6's fixed differences out of the RNA-seq reads gives a better lead: a private missense
+in **mvaT** (PP_1366, G99D), a MvaT/MvaU-family xenogeneic silencer — the class of protein that
+keeps horizontally acquired AT-rich DNA switched off, which is what K2 and K3 are. We already
+had a knockout of that gene in another dataset, and deleting it does raise K3 unit B. At the real
+unit of replication — unit B summed to one feature, two cultures against two — that is
+**+0.857, 95 % CI [+0.37, +1.34], p = 0.017**. Against a null that respects the fact that unit B
+is a single operon (expression-matched 15-gene windows) it sits at **p = 0.0501**, i.e. 5 % of
+ordinary loci in this genome move as far.
 
-## 5. Three things that did not survive, for completeness
+And one piece of independent mechanistic evidence holds up: **the genes A6 newly switches on are
+AT-rich**, which is the DNA an H-NS-family protein binds. Median GC 59.9 % against 62.6 %
+genome-wide (Mann-Whitney p = 2.5×10⁻⁵), and against a coverage-matched null redrawn 10,000
+times, p = 0.0030. K2 and K3 themselves sit near 60.4 %; K1, the functional and presumably
+ancestral system, sits at the genome average.
+
+**Now the parts that stop this being a result**, because they are worse than the usual hedging:
+
+- The effect is **about two-fold against A6's 5.4-fold**, comparing like with like.
+- It is **one contrast, in log phase only, and the sign inverts in stationary** (+0.786 → −0.073).
+- It has **never been independently re-measured**. What we first wrote up as a replication in a
+  28-sample matrix turned out to be the identical four sequencing runs through the identical
+  code — the agreement was arithmetically guaranteed. That is recorded in the file.
+- **Both arms of that contrast carry the pCAR1 plasmid, and A6 does not.** Whether the effect
+  needs the plasmid is neither shown nor excluded (interaction padj 0.58), and it cannot be
+  settled in that dataset: **all six plasmid-free arms sit below our antisense ceiling**, so
+  nothing in the entire 28-sample matrix measures K3 transcription in a cell without the plasmid
+  — which is exactly the state A6 is in. The inference from knockout to lineage rests on this gap.
+- **KT2440 has five of these silencers, and deleting one makes three of the others surge**
+  (+1.73 to +2.57 log2), so a single knockout is a floor on what losing the family does, not a
+  measure of it.
+
+What is excluded: a simple *cis* lesion. A6's own libraries read all 326 bp of the gap and all
+504 bp of tssB3 end to end and find them reference sequence. And none of this was pre-registered
+— the hypothesis was read off the discovery data.
+
+## 5. One loose end that may be the most useful thing in this mail
+
+We asked which operon's fold changes best follow tssB3 across the nineteen held-out contrasts,
+hoping for a regulator. We did not get a regulator. We got **PP_2225–PP_2230, a complete
+Mrp-type monovalent cation / H⁺ antiporter** — six subunits on one strand with overlapping
+stop/start codons, operon median rho **+0.807**, every subunit correlating on its own (0.52–0.79).
+
+The reciprocal test is the part that needs no null and is why I am mentioning it. Rank all
+**5,486 genes against the operon's median** instead of the other way round: **tssB3 comes third**,
+at +0.807, ahead of four of the operon's own six subunits. The best gene that is neither a
+subunit nor tssB3 is PP_2592 at +0.692, against a genome-wide 99th percentile of 0.495. So the
+operon is not a promiscuous correlator — apart from its own subunits, the gene in this genome
+whose fold changes best follow it is the one we have been chasing.
+
+For a locus whose promoter fires on salt and on nothing else (§3), its best genome-wide
+correlate being a **cation/H⁺ antiporter** is at least suggestive of a shared input.
+
+I want to be honest about how much that is worth, because our own file is hard on it. The
+correlation is about **rank, not amplitude**: the antiporter's median log2FC runs only −0.87 to
++0.81 and stays within ±0.5 in 16 of 19 contrasts, while tssB3 swings −1.83 to +5.99. Both nulls
+we built for it are bad — one is expression-matched but not coherence-matched, which is a straw
+man for an operon, and the positional one is circular. And A6 does **not** use this route
+(t = −0.77, p = 0.47), so it is not the explanation for §4 either. It is a lead worth testing,
+not a measured response. If it means something to you from the Sevilla side I would like to know;
+it is the one thing here I cannot take further from public data.
+
+## 6. Three things that did not survive, for completeness
 
 - **pCAR1's effect on K3 is not Pmr's.** Pre-registered, 28 libraries: deleting *pmr* while
   keeping the plasmid leaves unit B at **+0.524** instead of dropping it
@@ -201,13 +276,16 @@ the discovery data.
 - **The toluene arm is not a solvent response.** Its tssB3 log2FC is large (+4.438) but
   **ttgABC, the toluene efflux pump, has a mean log2FC of +0.183** and no member clears the cut
   (`results/solvent/PANEL.md`). Its tssB3 *level*, 0.1522, is half the induction cut and below
-  every salt arm. The negative is bounded, though: that arm grew *through* toluene from
+  every salt arm. The fold change is also control-dependent: that study has two unchallenged
+  glucose groups, and against the other one the same arm is +2.661 rather than +4.438 — though
+  more significant, padj 0.00095 against 0.054. The large headline came partly from a control
+  carrying 0 and 1 reads. The negative is bounded, though: that arm grew *through* toluene from
   inoculation while the salt arms are 30-minute shocks, so an acute response that had resolved by
   harvest would be invisible.
 - **Our AlgU headline was inverted** for several weeks, as above. It is corrected in the file with
   the error left on the record rather than removed.
 
-## 6. What I would like to ask you
+## 7. What I would like to ask you
 
 **Four things on the data side.** The first is the one that would change the most:
 
@@ -223,10 +301,35 @@ the discovery data.
    reference, the contrasts RBDO and R3HB against it, the 59-gene panel, and your formula
    including the genome-median shift. If your reference or panel differs, tell me and I will match
    it rather than guess. This is the one thing still blocking the heatmap comparison.
-4. **A yes/no on the four older points**: the SRX2012748 bookkeeping (it is a bad run — 45.77 %
-   alignment in your processing, 48.05 % in ours — you excluded it, so your GSE85475 contrasts are
-   3 v 2; we now report both with and without it), the ALE cross-study control, the HNS control,
-   and the standing offer to run DESeq2 on anything you would like refitted.
+4. **Are any of your studies paired-end *and* forward-stranded?** Of our nine stranded studies,
+   eight are reverse and the one forward study is single-end — so we have **no paired-FR library
+   at all**, and that limb of our strand-assignment rule has never been exercised on real data.
+   If your 126 include paired-FR studies, I cannot tell you our handling of them is checked.
+
+**Three of the four older points I can now answer myself**, which I would rather do than ask you
+to re-derive them:
+
+- **SRX2012748.** Its alignment rate is bad — 45.77 % in your processing, ~48 % in ours — and
+  that is its only real defect. We had also described it as unstranded, and **that was our
+  mistake**: the 0.476 strand fraction was an rRNA artefact of calling strandedness on all
+  assigned reads, and on protein-coding genes the same library reads 0.963, reverse-stranded like
+  the other twenty (`docs/T13_prereg.md` §3 of the corrections). We keep it and run each GSE85475
+  contrast both ways; excluding it changes tssB3's sense log2FC by at most 0.03 and the control
+  level from 0.0375 to 0.0379. Two of our own files still carried the old wording until today —
+  corrected in place. If the superseded description reached you in an earlier mail, please drop it.
+- **The ALE cross-study control.** There is no same-study wild type to be had: PRJNA655507
+  contains no wild-type sample at all, all 14 runs being engineered or adaptively evolved
+  isolates. We therefore replaced the A6-versus-GSE149827-WT contrast with A6 against its own
+  sister lineages from the same batch, which is a better comparison anyway. Do you want that
+  contrast flagged or retired in your table?
+- **The HNS control.** Your HNS1 changes the plasmid and the *turA* deletion at the same time.
+  PRJNA602340 has the missing arms, so we ran it as the 2×2 it is; the plasmid main effect on K3
+  is larger than *turA*'s. Say the word and I will send those numbers.
+
+**The DESeq2 offer is the one that is still open, and it still stands.** Our pipeline takes a
+sample sheet, makes the strandedness call itself, and runs PyDESeq2 0.5.2 with design `~group`
+and no shrinkage. Send either the sheet or your count matrices and I will refit any subset of
+your contrasts.
 
 **Two things on the bench side**, if there is any capacity in Sevilla. There is a full written
 request at `docs/T15_wetlab_request.md`; the short version:

@@ -129,7 +129,9 @@ hcp2 (PP_4082) and hcp3 (PP_2615) are 99.4 % identical at protein level and read
 
 ## GSE85475 with and without the bad control SRX2012748
 
-Our alignment rate for SRX2012748 is in the QC table above; it is also the one sample of the nine with no strand preference, so it was left out of the strandedness consensus (`STRAND_EXCLUDE`). Each GSE85475 contrast is run both ways; 'noBad' is 3 v 2, as João had it.
+Our alignment rate for SRX2012748 is in the QC table above; it is also the one sample of the nine with no strand preference *on all assigned reads*, so it was left out of the strandedness consensus (`STRAND_EXCLUDE`). Each GSE85475 contrast is run both ways; 'noBad' is 3 v 2, as João had it.
+
+*(Corrected 2027-01-01: that apparent lack of strand preference is an rRNA artefact. On protein-coding genes the library reads 0.963, reverse-stranded like the other twenty — see `docs/T13_prereg.md` §307-314 and the corrected paragraph in `NOTES.md`. Its only real defect is the ~48 % alignment rate, and excluding it changes tssB3's sense log2FC by at most 0.03.)*
 
 | pair_id   | variant   | unit   |   median_log2fc_s0 |   median_log2fc_sense |   n_up_sense |
 |:----------|:----------|:-------|-------------------:|----------------------:|-------------:|

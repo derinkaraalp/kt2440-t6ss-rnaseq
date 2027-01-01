@@ -41,10 +41,19 @@ usually as large as or larger than the unstranded one. What strand-aware countin
 - **SRX2012748 fails on a second, independent axis.** The task already flagged it as a bad run
   (45.77 % alignment for João, 48.05 % for the owner); ours is **48.07 %**. On top of that it is
   the only one of the nine GSE85475 samples with no strand preference (frac_s2 0.476 against
-  0.958–0.984 for the rest). Half its reads do not align and the half that do carry no strand
-  signal — a contaminated or degraded library rather than a KT2440 RNA-seq sample. It was left
-  out of the strandedness consensus (`STRAND_EXCLUDE`, a new option recorded in the commit) and
-  each GSE85475 contrast was run both with and without it. **Excluding it changes little**: for
+  0.958–0.984 for the rest). It was left out of the strandedness consensus (`STRAND_EXCLUDE`, a
+  new option recorded in the commit) and each GSE85475 contrast was run both with and without it.
+
+  *(**Corrected 2027-01-01. The second axis does not exist, and this paragraph originally ended
+  "a contaminated or degraded library rather than a KT2440 RNA-seq sample" — which is wrong and
+  is the harshest thing this repository says about any public sample.** `docs/T13_prereg.md`
+  §307-314 established that the 0.476 was an rRNA artefact of calling strandedness on all
+  assigned reads: on protein-coding genes the same library reads 0.963, i.e. reverse-stranded
+  like the other twenty. So its strand behaviour is normal and its only real defect is the
+  ~48 % alignment rate — one axis, not two. The pipeline also never actually excluded it from
+  counting, so the note described something that was not happening. Keeping it moves the
+  WT_control_0min tssB3 level from 0.0379 to 0.0375. Left in place rather than deleted because
+  an earlier mail to João may have carried the superseded description.)* **Excluding it changes little**: for
   tssB3, sense log2FC +5.99 vs +5.96 (P011) and +4.86 vs +4.87 (P012); the largest move is the
   P012 unit A median, +0.06 → +0.44 (neither significant). It is still inside the GSE85475
   control group in the `results/unit_ratio/` and `results/t7_signals/` cross-checks.

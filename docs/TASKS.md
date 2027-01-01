@@ -351,7 +351,11 @@ changed in substance:
   on three questions the data cannot answer - is the signal a real transcript or amplification
   of a few molecules (no UMIs; the 7-minute reads sit on the 0th-3rd percentile of distinct 5'
   positions), is the gap a start site or a processing site, and does anything past tssB3 ever
-  transcribe. 36 libraries as specified, 12 in the minimum version. Numbers corrected: the
+  transcribe. 39 libraries as specified (51 with a no-salt sample at every time point), 15 in
+  the minimum version. *(Corrected 2027-01-01 from "36 ... 12": the request's own §5 and §9
+  were re-counted after it was written, when the vehicle controls were separated out and the
+  Northern blot was made the first item of the minimum version. This entry had the pre-
+  correction totals.)* Numbers corrected: the
   toluene arm's level is 0.1522, not 1.467 (that was the contrast's standard error quoted as a
   level, and it was the stated justification for a 12-library arm); GSE85475 is single-end at
   11-16 M reads, not 5-7 M pairs, so the depth advice built on it was too low for the question
@@ -528,11 +532,21 @@ Original task description:
   arm: there unit B rises 28x and 23x while K1 (0.98x, 0.90x) and unit A do not move. At 60
   minutes the whole T6SS locus is up (K1 6.62x, unit A 5.15x), so that arm cannot carry the
   promoter claim alone. The gap transition sits at 3,001,044-3,001,084 in all four arms that
-  show one, across two labs and two methods, and is blank in every quiet condition. At 7
+  show one, across two labs and two methods. At 7
   minutes tssB3 is the 2nd most up-regulated gene of 5615, while the whole compatible-solute
   regulon is flat and rpoS is down - not a general osmotic or RpoS response. "Mixed carbon"
-  turned out to be succinate + fructose + **toluene**: a solvent exposure, a real weaker input
-  to the same promoter, not a richer medium. `results/stress_panel/{PANEL.md,NOTES.md}`.
+  turned out to be succinate + fructose + **toluene**.
+  *(Two corrections, 2027-01-01, both of claims this entry still carried after the files behind
+  it had moved on. (1) "and is blank in every quiet condition" is removed: those groups were
+  never examined and found blank, they were never examinable - 32 of the 41 K3 groups record
+  `minus_turn_why = too few fragments` against a floor of 20, and only one records `profile
+  never rises` (`results/stress_panel/NOTES.md` lines 140-149, itself corrected at T14). The
+  defensible sentence is "of the groups with enough fragments to measure, the turn appears in
+  the salt arms and the mixed-carbon arm". (2) The mixed-carbon arm was described here as "a
+  solvent exposure, a real weaker input to the same promoter". T14 then tested exactly that and
+  it does not hold: ttgABC mean log2FC +0.183, no member over the cut, and the arm's level is
+  0.1522 against a 0.30 cut - see `results/solvent/PANEL.md`. The clause is removed rather than
+  softened, because T14 is the test of it.)* `results/stress_panel/{PANEL.md,NOTES.md}`.
 - T1 — GSE281821 recount with strandedness check (2026-12-02). Reverse stranded (-s 2); the
   earlier -s 0 run reproduced exactly at `-t gene`; tssM3 'up' was antisense; hcp2, hcp3, Tke4
   down more strongly at -s 2. `results/GSE281821/SUMMARY.md`, `NOTES.md`.
