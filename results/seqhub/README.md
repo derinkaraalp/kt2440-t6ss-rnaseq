@@ -99,7 +99,7 @@ down at the boundary and stays down.
 **The studies do not agree, and the disagreement follows the protocol.** Largest
 single-base relative drop within 50 bp of the boundary, on the minus strand:
 
-| study     |   largest single-base drop near the boundary |   mean depth in the 77 bp gap |
+| study     |   largest single-base drop near the boundary |   median over groups of mean normalised depth in the 77 bp gap |
 |:----------|---------------------------------------------:|------------------------------:|
 | GSE287362 |                                        0.429 |                         3.325 |
 | GSE85475  |                                        0.273 |                        26.44  |
@@ -115,7 +115,7 @@ The split is exactly by layout: the 4 sharpest are the 4 single-end studies (GSE
 library's footprint is one read; fragment depth cannot resolve a 77 bp feature at
 all in a paired library with a long unsequenced middle, so a smooth crossing there is
 partly the measurement rather than the biology. Read the single-end panels for the
-shape and the paired ones for the level — and read the second column first: the sharpest drop of all, GSE287362, has a mean of only 3.3 fragments across the gap, so its
+shape and the paired ones for the level — and read the second column first: the sharpest drop of all, GSE287362, carries only 3.3 normalised depth across the gap (a depth, not a fragment count — its R1 fragment counts are 168–314 in `groups.tsv`), so its
 number rests on almost nothing.
 
 ### R2 — NC_002947.4:3,005,060–3,005,620

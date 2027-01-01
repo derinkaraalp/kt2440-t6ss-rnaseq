@@ -85,8 +85,11 @@ GSE281821, 46 % and 55 % — and because the two genes lie
 on opposite strands, a read placed on the wrong paralogue is also counted on the wrong strand —
 the two errors compound rather than cancel. We now report these genes with a filtered and an
 unfiltered count side by side, never one alone. One consequence worth knowing if you ever plot
-coverage there: the filter blanks up to 227 nt of the shared stretch in the shorter-fragment
-libraries, so a flat middle in an hcp coverage track is the filter, not the transcript.
+coverage there. I have to scope that too: in four of the nine studies (GSE287362, GSE214391,
+GSE85475, GSE118554) the filter's longest zero run inside the shared stretch is 186–227 nt, so a
+flat middle in those panels is the filter and not the transcript — but in ALE, GSE149827,
+GSE281821 and GSE333645 the longest zero run is **0**, nothing is blanked, and the two hcp
+figures I am attaching are GSE333645 ones (`results/seqhub/hcp_mappability.tsv`).
 
 ## 2. The unit ratio, rebuilt on sense reads
 
@@ -130,6 +133,12 @@ pushes the ratio down. Unit A's share rises sharply **only where PP_2628 is acti
 there, against 2.6–64.3 % (K3) and 1.9–58.5 % (K2) elsewhere — which inflates A and pushes it up.
 Which one dominates depends on the condition. The low ends of both ranges are the one lineage in
 which the locus is actually on, which is the next paragraph.
+
+A caution on that, since it is the obvious thing to try next: PP_2628 marks where the bias is
+worst but does not predict how bad it is. I had a Spearman of −0.75 over the seven contrasts we
+had at the time; over all eleven it is **−0.05**, and in the four contrasts added since, PP_2628
+is flat or falling while the ratio still shifts by up to −1.25. Read-through is one source of the
+antisense background, not the only one.
 
 No test was applied to any of this: the groups are 2–4 samples and two of the studies are n = 2,
 so it is descriptive throughout.
@@ -207,6 +216,15 @@ That last part is a depth limit before it is a biological one: 9 of the 15 genes
 depth at which DESeq2 returns a statistic at all. Whether that RNA is a transcription start or a
 processing site, and whether the operon ever comes up, is exactly what the public data cannot
 answer.
+
+One more line of evidence, and it is the one I trust most because it uses none of the machinery
+above — no DESeq2, no induction cut, no level statistic. It is the unit ratio from §2, which just
+asks how unit A and unit B move relative to each other. In GSE85475's two salt arms the sense-only
+ratio moves **−1.68 at 7 minutes and −3.59 at 60 minutes** — i.e. unit B rises about three-fold and
+then twelve-fold *more* than unit A (`results/unit_ratio/per_contrast.tsv`; the unstranded ratio
+gives −0.97 and −2.34, understating it). Salt moves one of the two divergent units and not the
+other, which is what a single promoter firing looks like and not what a locus-wide change looks
+like.
 
 **There is one figure that carries this whole section**, and I have attached it:
 `results/controls/gap/gap_K3.png`, strand-split coverage across the 326 bp gap for 45 groups
@@ -383,7 +401,11 @@ request at `docs/T15_wetlab_request.md`; the short version:
    60-minute point, three replicates, ≥ 30 M reads, with UMIs if the kit allows — would settle
    whether the signal is real rather than amplification, and whether anything past tssB3 ever
    comes up. The full design is 39 libraries; the request says which parts are worth dropping
-   first and why. One detail worth repeating: **do not substitute LB**, which already carries
+   first and why. In flasks rather than libraries — which is how bench time actually gets
+   costed, and which the document did not state until I added it — that is **six cultures for
+   the minimum version and nine for the full one**, assuming one culture is sampled serially at
+   every time point. Worth settling with whoever owns the bench before anyone budgets it.
+   One detail worth repeating: **do not substitute LB**, which already carries
    ~170 mM NaCl and whose unchallenged control sits close to our induction band with no salt added.
 6. **Do you have access to the evolved galactose isolates, or to an *mvaT* (turA) mutant in
    KT2440?** A6 is the largest unexplained effect in the project, and moving its *mvaT* allele

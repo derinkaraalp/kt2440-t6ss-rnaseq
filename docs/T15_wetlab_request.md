@@ -28,6 +28,15 @@ transcribed.** A salt time course, 5′ end mapping on the same RNA, and an acut
 untreated series runs at every time point. 15 in the minimum version (§9). The 5′ and 3′
 mapping of §6 runs on RNA from those same cultures and costs no extra libraries.
 
+**In flasks rather than libraries**, since that is what bench time is actually costed in: this
+document counts libraries throughout and never states a culture count, so — *my arithmetic, not
+the protocol's* — if each biological replicate is one culture sampled serially at every time
+point, the full version is **nine cultures** (three salt, three toluene, three untreated) and the
+minimum version is **six** (three salt, three untreated). The library count rises with time
+points; the flask count does not. If the lab would rather run an independent culture per time
+point, the flask count becomes equal to the library count and this is a much larger request —
+worth settling before anyone budgets it.
+
 ---
 
 ## 2. What the public data does establish
