@@ -67,6 +67,16 @@ about our set and not a survey of public KT2440 RNA-seq. But it does say that an
 count is the exception rather than the rule in the data we have both been reading, and that
 `-s 0` over K2/K3 is therefore usually counting the wrong strand.
 
+One practical warning before any of the numbers below, because it is the easiest way to misread
+them. Our two thresholds sit on **different scales**. The antisense ceiling for K3 unit B —
+**0.1853** at the outright maximum over 68 of 77 stranded samples, 0.1593 at the 95th percentile
+(`results/controls/ceiling/per_set.tsv`) — is a level of the *antisense* component. The 0.30
+induction cut in §3 is a *sense-only* level. An unstranded number is the sum of both. So a
+number from your package can be read against 0.1853 — above it, antisense alone cannot account
+for the signal — but it must **not** be read against 0.30, or every rich-medium sample you have
+will look borderline-induced. Clearing the ceiling also never shows the sense part dominates;
+for that you need the strand.
+
 How badly, in one study: in GSE333645 **hcp3 carries 953 antisense read pairs against 20 sense**
 (98 % antisense) and hcp2 **874 against 21** (`results/GSE333645/SUMMARY.md`). I should scope that
 rather than let it sound general — across the nine stranded studies the antisense fraction over
@@ -217,6 +227,11 @@ depth at which DESeq2 returns a statistic at all. Whether that RNA is a transcri
 processing site, and whether the operon ever comes up, is exactly what the public data cannot
 answer.
 
+One caveat on the 161 bp figure before I go on: it was measured from the BAMs and written down,
+but there is **no committed table or figure behind it** — the VM that held those alignments is
+gone, so if you want the underlying coverage I would have to re-run those three libraries. Treat
+it as a measurement we recorded, not as a file you can open.
+
 One more line of evidence, and it is the one I trust most because it uses none of the machinery
 above — no DESeq2, no induction cut, no level statistic. It is the unit ratio from §2, which just
 asks how unit A and unit B move relative to each other. In GSE85475's two salt arms the sense-only
@@ -246,6 +261,21 @@ sense reads** against **0.009–0.028 in its six sister lineages** — 112.7× t
 others (`results/algu/REGULON.md`). For scale, that is above the 7-minute salt shock (1.044) and
 just below the 60-minute one (1.959).
 
+There is a one-line version of §1 hiding in this lineage, and it is the most useful sentence I
+can give you for reading your own K3 numbers. The measured **sense share** of K3 unit B is
+**0.79 in A6 against 0.15–0.22 in its six sisters** (`results/controls/ceiling/per_sample.tsv`).
+Everywhere else, the little signal there is, is mostly antisense; in A6 it is transcription. That
+is what the strand correction is *for* — not to shrink numbers, but to tell those two states
+apart.
+
+Two things have to be said in the same breath as that number. **A6 is one isolate sequenced
+twice** — the two libraries are sequencing replicates, not independent cultures, so nothing here
+carries lineage-level variance. And **A6 lifts K1 as well** (+3.80, 18 of 22 genes): everywhere
+else in this project the diagnostic for a real unit-B event is "unit B up while K1 stays flat",
+and A6 fails it. All three clusters firing at once points at a *trans*-acting regulatory change,
+not at something acting at the K3 gap — which is why A6 is a lead about regulation and not the
+genetic twin of the salt result.
+
 It is not only the T6SS. Taking every gene that is at most 0.10 in all six sisters and at least
 0.30 in A6, the list is K2 and K3 structural genes **plus the entire 12-gene alginate operon,
 every member up 7.6× to 179×**, and the **algU–mucABCD operon** with it. AlgU is the σ22
@@ -259,13 +289,22 @@ not sufficient at anything like A6's effect size. Our own file carried the oppos
 a while and has been corrected in place.
 
 Reading A6's fixed differences out of the RNA-seq reads gives a better lead: a private missense
-in **mvaT** (PP_1366, G99D), a MvaT/MvaU-family xenogeneic silencer — the class of protein that
+in **mvaT** (PP_1366, G99D) — called from the RNA-seq reads themselves, since the 2026-12-21 ENA
+sweep found no DNA-seq for any of these isolates, so agreement between a lineage's two libraries
+rules out a sequencing error but not a mixed culture — a MvaT/MvaU-family xenogeneic silencer — the class of protein that
 keeps horizontally acquired AT-rich DNA switched off, which is what K2 and K3 are. We already
 had a knockout of that gene in another dataset, and deleting it does raise K3 unit B. At the real
 unit of replication — unit B summed to one feature, two cultures against two — that is
 **+0.857, 95 % CI [+0.37, +1.34], p = 0.017**. Against a null that respects the fact that unit B
 is a single operon (expression-matched 15-gene windows) it sits at **p = 0.0501**, i.e. 5 % of
 ordinary loci in this genome move as far.
+
+Two deflations belong with that number. The per-gene headline is +0.786, but the whole
+expression band that unit B sits in moves **+0.323** in the same contrast, so the locus-specific
+excess is **+0.464** — roughly 60 % of the headline, and our own file says plainly that about
+half of every log-phase headline here is a band-wide shift. And measured against its own 25
+flanking genes, K3's excess in that contrast sits at the **77.8th genome percentile** — against
+A6's **99.9th**. The knockout and the lineage are not the same size of event.
 
 And one piece of independent mechanistic evidence holds up: **the genes A6 newly switches on are
 AT-rich**, which is the DNA an H-NS-family protein binds. Median GC 59.9 % against 62.6 %
@@ -281,7 +320,10 @@ ancestral system, sits at the genome average.
   28-sample matrix turned out to be the identical four sequencing runs through the identical
   code — the agreement was arithmetically guaranteed. That is recorded in the file.
 - **Both arms of that contrast carry the pCAR1 plasmid, and A6 does not.** Whether the effect
-  needs the plasmid is neither shown nor excluded (interaction padj 0.58), and it cannot be
+  needs the plasmid is neither shown nor excluded — the turA × plasmid interaction on unit B is
+  +0.843 with 1 of 15 genes significant and p = 0.69 against its own background, and there is no
+  padj or interval for the unit anywhere (the padj 0.58 I would have quoted is tssB3's alone) —
+  and it cannot be
   settled in that dataset: **all six plasmid-free arms sit below our antisense ceiling**, so
   nothing in the entire 28-sample matrix measures K3 transcription in a cell without the plasmid
   — which is exactly the state A6 is in. The inference from knockout to lineage rests on this gap.
@@ -289,12 +331,16 @@ ancestral system, sits at the genome average.
   (+1.73 to +2.57 log2), so a single knockout is a floor on what losing the family does, not a
   measure of it.
 
-**The same figure shows what did *not* change.** In A6 the gap carries a clean divergent pair —
-minus-strand coverage over tssB3, plus-strand over vasI3, crossing over inside the gap — and its
-sister lineage A5 has that identical shape at roughly thirty times lower. The same two
-transitions sit at the same coordinates in K2. So the promoters were already there and already
-pointing outwards in the silent lineages; what changed in A6 is their output, not their position.
-That is consistent with a silencer being released rather than a promoter being created.
+**The same figure shows something about the gap itself**, though less than I first wrote. In A6
+both gaps carry a clean divergent pair: at K3 the minus strand turns over at 3,001,024 and the
+plus at 3,001,314, both inside the 326 bp gap; at K2's 274 bp gap, 4,601,904 and 4,602,144. In
+the silent sister lineages the picture is only half visible — at K2 their minus-strand turnover
+sits at **the same base, 4,601,904**, but their plus-strand profile never rises at all, and at K3
+they have too few fragments to place either transition
+(`results/controls/gap/transitions.tsv`). So one of the two promoters demonstrably sits at the
+same coordinate whether the locus is on or off, and the other simply cannot be located in a
+silent cell. That is consistent with a silencer being released rather than a promoter being
+created — but it is one transition, not two, and I had it as two until I checked.
 
 What is excluded: a simple *cis* lesion. A6's own libraries read all 326 bp of the gap and all
 504 bp of tssB3 end to end and find them reference sequence. And none of this was pre-registered
@@ -310,9 +356,18 @@ stop/start codons, operon median rho **+0.807**, every subunit correlating on it
 The reciprocal test is the part that needs no null and is why I am mentioning it. Rank all
 **5,486 genes against the operon's median** instead of the other way round: **tssB3 comes third**,
 at +0.807, ahead of four of the operon's own six subunits. The best gene that is neither a
-subunit nor tssB3 is PP_2592 at +0.692, against a genome-wide 99th percentile of 0.495. So the
-operon is not a promiscuous correlator — apart from its own subunits, the gene in this genome
-whose fold changes best follow it is the one we have been chasing.
+subunit nor tssB3 is PP_2592 at +0.692, against a permutation null whose 99th percentile is
+0.495. So the operon is not a promiscuous correlator — apart from its own subunits, the gene in
+this genome whose fold changes best follow it is the one we have been chasing.
+
+Two honesty notes, because the committed table is the *other* direction and you would open it
+first. `results/algu/coexpression_rank.tsv` ranks 5,477 genes against **tssB3**, and there the
+0.495 above is not a genome percentile at all — the genome-wide 99th percentile in that
+direction is 0.5475, and PP_2592 itself reads 0.495. And in that direction the second-ranked gene
+is **not** an antiporter subunit: it is PP_3238, a pyr-operon transcriptional regulator, at
+0.775, sitting between two Mrp subunits. Four of the top five are Mrp subunits, which is the
+pattern I am reporting — but this operon is not the only strong correlator, and I have no account
+of the pyrimidine one.
 
 For a locus whose promoter fires on salt and on nothing else (§3), its best genome-wide
 correlate being a **cation/H⁺ antiporter** is at least suggestive of a shared input.
@@ -344,7 +399,23 @@ it is the one thing here I cannot take further from public data.
 - **Our AlgU headline was inverted** for several weeks, as above. It is corrected in the file with
   the error left on the record rather than removed.
 
-## 7. What I would like to ask you
+## 7. One thing about your own HNS contrast, then what I would like to ask you
+
+Before the asks, one observation that is about your analysis rather than ours, and that we only
+found because we built the 2×2 around it. Your HNS1 contrast — the one comparing the *turA*
+deletion carrying pCAR1 against wild-type without the plasmid — changes **two things at once**,
+the gene and the plasmid. When we fitted the full four-arm design it turned out that HNS1 is the
+sum of the two single-factor contrasts by construction: across 5,707 genes the two agree at
+**Pearson 0.99999**, median difference +0.026, maximum 0.050
+(`results/controls/NOTES.md`). So HNS1's K3 numbers (+2.96 on unit A, +1.51 on unit B) are real
+measurements, but they cannot be attributed to *turA* or to pCAR1 separately — and in the split,
+the plasmid's own main effect is the larger of the two (+1.07 against +0.46 on unit B).
+
+That is not a criticism of the contrast; it is the obvious one to run with those four arms, and
+it is *more* precise than the two single-factor ones (its own lfcSE is 0.220 against a propagated
+0.320). It is redundant, not powerless. But if any K3 conclusion in your package rests on HNS1,
+it currently rests on "*turA* deletion **or** plasmid", and the data to separate them is already
+in the same BioProject.
 
 **Four things on the data side.** The first is the one that would change the most:
 
@@ -428,6 +499,7 @@ Derin
 | file | what it shows |
 |---|---|
 | `results/controls/gap/gap_K3.png` | **the best single figure in the project.** Strand-split coverage over the K3 gap, 45 groups, ten studies: the salt peak, the flat negative controls, the second laboratory, and the A6 lineage with both units on — all readable in one column |
+| `results/controls/gap/per_group.tsv` | the table behind that figure: mean depth over each third of the gap, by strand, per group. It is the only committed artefact that *shows* the gap geometry rather than asserting it, and it survives the loss of the alignments |
 | `results/stress_panel/levels.png` | all 16 arms on one axis; the three osmotic bars cross the induction cut and nothing else comes near it |
 | `results/unit_ratio/unit_ratio.png` | unstranded against sense-only, per group |
 | `docs/T15_wetlab_request.md` | the wet-lab request in full, if he is willing to take it to the bench |

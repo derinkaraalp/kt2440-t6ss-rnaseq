@@ -144,9 +144,21 @@ phrasing claimed more than the files support. The recorded reason is not "nothin
 power - 32 of the 41 K3 groups in results/controls/gap/transitions.tsv record `minus_turn_why =
 too few fragments` against pipeline/gap_promoter.py's floor of 20, and only one records
 `profile never rises`. Those groups were not examined and found blank; they were never
-examinable. One out-of-panel group does carry a turn inside the gap - GSE287362 solid-surface
-citrate at 12 h, 3,001,064 - and it clears the fragment floor on one of its two replicates
-only (41 minus-strand fragments against 4).
+examinable. Two out-of-panel groups carry a turn inside the gap. GSE287362 solid-surface
+citrate at 12 h turns at 3,001,064 and clears the fragment floor on one of its two replicates
+only (41 minus-strand fragments against 4). *(**Added 2027-01-01**, and it should have been here
+from the start:* the second is **ALE galETKM_A6 at 3,001,024**, on 779.5 minus-strand fragments -
+the largest minus-strand count of all 41 K3 groups in `results/controls/gap/transitions.tsv`, and
+about 60 bp from the salt arms' 3,001,084. Listing only GSE287362 made the salt arms look like
+the only well-covered groups with a turn, when the single best-covered group in the whole set is
+an unchallenged evolved lineage that turns over in the same place.*)*
+
+For completeness, of the eight K3 groups across all nine studies with enough minus-strand
+fragments to place a turn at all, **six fall inside the 326 bp gap** - both GSE85475 salt arms
+(3,001,084 and 3,001,044), GSE322955's salt arm (3,001,074) and its mixed-carbon arm
+(3,001,084), A6 (3,001,024) and GSE287362 12 h (3,001,064) - and **two fall outside it**, at
+3,000,864 inside tssB3's body, in GSE214391's LB control and its selenite arm. The other 33 of
+41 groups could not be examined.
 
 So: a transcript whose 5' end sits roughly 100 bp inside the gap, upstream of tssB3's start at
 3,000,995, reproducible across replicates, across two laboratories and across two methods. That

@@ -109,9 +109,17 @@ Mean depth over each third of the K3 gap, as a multiple of the sample's median g
 | ALE galETKM_A6 | **0.767** / 0.006 / 0.010 | 0.059 / 0.213 / **1.878** | 3,001,024 | 3,001,314 |
 | ALE galETKM_A5 | 0.003 / 0.000 / 0.000 | 0.001 / 0.007 / 0.021 | outside the gap | outside |
 | ALE galETKM_A8 | 0.005 / 0.000 / 0.000 | 0.014 / 0.014 / 0.018 | outside | outside |
-| GSE85475 NaCl 7 min | **10.19** / 0.007 / 0.000 | 0.055 / 0.266 / 0.313 | 3,001,084 | 3,001,134 |
+| GSE85475 NaCl 7 min | **10.19** / 0.007 / 0.000 | 0.055 / 0.266 / 0.313 | 3,001,084 | not measurable |
 | GSE85475 NaCl 60 min | **3.570** / 0.131 / 0.066 | 0.079 / 0.344 / 0.499 | 3,001,044 | 3,001,134 |
 | GSE85475 0 min control | 0.015 / 0.000 / 0.000 | 0.046 / 0.055 / 0.039 | outside | outside |
+
+*(**Corrected 2027-01-01.** The NaCl 7 min row previously gave a plus-strand turn of 3,001,134.
+`results/controls/gap/transitions.tsv` records no plus turn for that group: `plus_turn` is empty
+with `plus_turn_why = too few fragments`, 15.7 plus-strand fragments against `gap_promoter.py`'s
+floor of 20. 3,001,134 is the **60-minute** arm's plus turn, which does clear the floor at 64
+fragments. Nothing about the minus strand — which is the side the salt result rests on — changes:
+the 7-minute minus turn at 3,001,084 stands on 145.3 fragments. But no claim should be made about
+the unit A side of the gap under salt at 7 minutes.)*
 | GSE322955 glucose + NaCl | **0.750** / 0.009 / 0.012 | 0.014 / 0.058 / 0.247 | 3,001,074 | 3,001,224 |
 | GSE322955 glucose | 0.008 / 0.015 / 0.015 | 0.033 / 0.058 / 0.062 | outside | outside |
 
