@@ -1,5 +1,13 @@
 # Draft reply to João — 2026-12-17
 
+**SUPERSEDED and NEVER SENT.** Replaced by `docs/email_to_joao_2027-01.md` (2027-01-01), which
+carries this draft's unit-ratio section forward with refreshed numbers and adds everything found
+since. Kept for the record; do not send this version.
+
+Two of its figures went stale after it was written, when four contrasts were added to
+`results/unit_ratio/per_contrast.tsv`: "nine contrasts" is now thirteen, and K2's range
+"−0.10 to +0.56" is now −0.65 to +0.56. The superseding draft has the current values.
+
 Not sent. The owner sends it.
 
 Before sending, check the SeqHub paragraph against the regions proposed in the previous mail —

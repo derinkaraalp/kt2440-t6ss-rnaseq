@@ -49,13 +49,23 @@ evolved (−0.84), GSE214391 selenite (−0.89), GSE281821 ppGpp0 (−0.33).
 This is the part that matters for a contrast. `delta` = condition minus control
 (`per_contrast.tsv`):
 
-- **K2: the effect is stable in these contrasts.** Change between −0.65 and +0.56 log2 units, no
-  sign flips in 13 contrasts (T9 added four). This is not immunity by construction: K2 has the same architecture,
+- **K2: the effect is stable in the condition-vs-control contrasts, but not in all of them.**
+  *(Corrected 2027-01-01. This paragraph said "no sign flips in 13 contrasts". The table now
+  holds 16 contrasts per cluster — the ALE lineage comparisons were added after this prose was
+  last written, at T10, and the prose was never updated. Recomputed from the committed
+  `per_contrast.tsv`: K2 changes by −1.42 to +0.56 and **2 of 16 contrasts flip sign**. Both
+  flips are the same comparison, the A6 lineage against its sisters, where the unstranded ratio
+  says unit A rose (+0.77, +0.79) and the sense ratio says it fell (−0.65, −0.41). Outside the
+  ALE lineage comparisons K2 still does not flip, which is the claim this paragraph was
+  originally making.)* This is not immunity by construction: K2 has the same architecture,
   with PP_4070 (4,595,533–4,596,048, + strand) convergent on the tssM2 3′ end and 133 bp from it,
   the counterpart of PP_2628. PP_4070 simply moves less — in GSE281821 its sense counts go from
   31/41/33 (WT) to 78/70/130 (ppGpp0), about 2.4×, against about 6× for PP_2628 — so the unit A
   error stays small here. An unstranded K2 ratio is not safe in an untested contrast.
-- **K3: the effect is not stable.** 3 of 13 contrasts flip sign, and the change reaches 1.98.
+- **K3: the effect is not stable.** **5 of 16 contrasts flip sign**, and the change reaches 1.98.
+  *(Corrected 2027-01-01 from "3 of 13", same cause as above. The two added flips are the ALE
+  A6-versus-sisters comparisons, −1.68 and −1.50. Of the five, one is `near_floor` and one is
+  `cross_study`; dropping both leaves 4 of 14.)*
   None of the four contrasts T9 added flips, but two of them shift a long way (GSE85475 60 min
   −1.25, ALE galactose −0.84).
   - **GSE149827, evolved vs WT:** unstranded says unit A rises by +1.56; sense only says it
@@ -100,3 +110,24 @@ rises far more than unit A (−3.59 at 60 min, −1.68 at 7 min).
 - João's own definition of the ratio was not in the forwarded email, so the definition above is
   ours. If his unit boundaries or normalisation differ, the levels will differ; the direction of
   the unstranded-vs-sense comparison should not.
+
+## Where the unstranded error is largest — an internal control (added 2027-01-01)
+
+The ALE study gives the cleanest available demonstration, because its seven lineages share a
+laboratory, a protocol and a medium and differ only in which one has the locus switched on.
+From `per_group.tsv`:
+
+| | A6 | its six sisters |
+|---|---|---|
+| K2 unit A antisense % | **1.90** | 26.95 – 38.80 |
+| K2 unit B antisense % | **18.80** | 72.60 – 79.80 |
+| K3 unit A antisense % | **2.60** | 30.95 – 40.30 |
+| K3 unit B antisense % | **18.60** | 77.35 – 84.95 |
+| K2 shift (sense − unstranded) | **0.3098** | 1.296 – 1.885 |
+| K3 shift (sense − unstranded) | **0.3001** | 1.582 – 2.133 |
+
+A6 is the one lineage in which K2 and K3 are transcribed (T12). There the antisense share falls
+from about 80 % to about 19 % and the unstranded error falls from about 1.8 log2 units to about
+0.3. The error is therefore not a constant property of the locus: **it is largest exactly where
+the locus is silent**, which is the baseline condition of nearly every contrast anyone runs. An
+unstranded count is least trustworthy in the control arm that anchors the fold change.
